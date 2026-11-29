@@ -1759,11 +1759,11 @@ const A = {
     } catch(e){ toast('Nu am putut citi jurnalul: ' + e.message, 'err'); } },
   shareLink: () => copyText(location.href.split('#')[0]),
   login: () => {
-    if (Sync.mode !== 'cloud') return modal('Mod local', `<p class="muted" style="margin-top:0">Firebase nu este configurat încă (vezi <code>FIREBASE_CONFIG</code> în fișier), deci nu există conturi. Poți intra ca administrator ca să testezi aplicația — datele rămân doar în acest browser.</p>`,
+    if (Sync.mode !== 'cloud') return modal('Mod local', `<p class="muted" style="margin-top:0">Firebase nu este configurat încă, deci nu există conturi reale. Poți intra ca administrator local doar pentru test.</p>`,
       {submit: 'Intră ca admin (test)', onSubmit: () => { auth.role = 'admin'; auth.name = 'Admin local'; render(); toast('Mod local: ești administrator'); }});
     modal('Autentificare administrator', `<div class="fg"><label>Email</label><input type="email" name="email" required autocomplete="username" placeholder="admin@exemplu.com"></div>
     <div class="fg"><label>Parolă</label><input type="password" name="pw" required autocomplete="current-password"></div>
-    <p class="dim" style="font-size:12px;margin:0">Doar pentru cei 5 administratori. Restul pot vedea tot fără cont.</p>
+    <p class="dim" style="font-size:12px;margin:0">Doar conturile aprobate în nodul <code>admins</code> pot crea turnee sau modifica rezultate.</p>
     <button type="button" class="btn ghost sm" data-act="resetPw" style="margin-top:8px;padding-left:0">${ic('lock', 14)}Am uitat parola</button>`, {submit: 'Intră', onSubmit: fd => {
       const btn = $('#mform button[type=submit]'); if (btn) btn.disabled = true;
       fauth.signInWithEmailAndPassword(fd.email.trim(), fd.pw).then(() => { closeModal(); toast('Autentificat — se verifică drepturile…'); setTimeout(() => { if (auth.signedIn && isAdmin()) Sync.audit('Autentificare'); }, 2500); })
@@ -2148,7 +2148,16 @@ const CC = (() => {
 
   function getState(){ return {players, scores, cup, cupUnlocked, draw}; }
 
+  function canEditCC(){
+    if(Sync.mode === 'cloud' && !isAdmin()){
+      toast('Doar administratorii pot modifica Campionatul & Cupa', 'warn');
+      return false;
+    }
+    return true;
+  }
+
   function save(silent){
+    if(!canEditCC()) return;
     try{
       localStorage.setItem(KEY, JSON.stringify(getState()));
       if(!silent) toast('Campionat salvat ✓');
@@ -2195,12 +2204,14 @@ const CC = (() => {
   }
 
   function resetCup(){
+    if(!canEditCC()) return;
     confirmBox('Ștergi toate rezultatele din cupă?', () => {
       cup = {}; cupUnlocked = false; save(true); renderCup(); toast('Cupă resetată');
     }, 'Resetează cupa');
   }
 
   function resetAll(){
+    if(!canEditCC()) return;
     confirmBox('Ștergi TOT din Campionat & Cupă — nume, campionat și cupă? Nu se poate anula.', () => {
       players = players.map((_,i)=>'Jucător '+(i+1));
       scores = {}; cup = {}; cupUnlocked = false; draw = null;
@@ -2211,6 +2222,7 @@ const CC = (() => {
   const hasResults = () => Object.keys(scores).length > 0 || Object.keys(cup).length > 0;
 
   function applyPlayerCount(n){
+    if(!canEditCC()) return;
     if(n > nP()){
       while(players.length < n) players.push('Jucător ' + (players.length + 1));
     } else {
@@ -2279,6 +2291,7 @@ const CC = (() => {
   }
 
   async function executeDraw(){
+    if(!canEditCC()) return;
     const btn = document.getElementById('cc-drawBtn');
     if(btn){ btn.disabled = true; btn.textContent = '🎲 Se trage la sorți…'; }
     let perm, src;
@@ -2328,7 +2341,9 @@ const CC = (() => {
       row.innerHTML = `<span class="num">${i+1}</span>`;
       const inp = document.createElement('input');
       inp.value = p; inp.maxLength = 18; inp.placeholder = 'Nume jucător';
+      if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
       inp.oninput = () => {
+        if(!canEditCC()) return;
         players[i] = inp.value || ('Jucător '+(i+1));
         if(draw && draw.order[i] !== undefined) draw.order[i] = players[i];
         save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderCup();
@@ -2412,7 +2427,9 @@ const CC = (() => {
       el.appendChild(d);
     });
     el.querySelectorAll('input').forEach(inp=>{
+      if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
       inp.oninput = () => {
+        if(!canEditCC()) return;
         const i = inp.dataset.i, row = inp.parentElement;
         const ins = row.querySelectorAll('input');
         const a = ins[0].value, b = ins[1].value;
@@ -2496,7 +2513,7 @@ const CC = (() => {
            || ('Turul ' + (k+1));
   }
 
-  function unlockCup(){ cupUnlocked = true; save(true); renderCup(); }
+  function unlockCup(){ if(!canEditCC()) return; cupUnlocked = true; save(true); renderCup(); }
 
   function tieHTML(B, k, j, title, fbA, fbB){
     const id = B.id(k,j);
@@ -2610,7 +2627,9 @@ const CC = (() => {
 
     el.innerHTML = html;
     el.querySelectorAll('.cc-tie input').forEach(inp=>{
+      if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
       inp.oninput = () => {
+        if(!canEditCC()) return;
         const tid = inp.closest('.cc-tie').dataset.id, f = inp.dataset.f;
         if(!cup[tid]) cup[tid] = {};
         cup[tid][f] = inp.value === '' ? null : Math.max(0, +inp.value);
