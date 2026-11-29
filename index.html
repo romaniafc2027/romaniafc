@@ -509,7 +509,7 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .cc-page.on{display:block}
 .cc-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .cc-prow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:0 10px}
-.cc-prow .num{font-size:11px;color:var(--dim);font-weight:800;min-width:14px}
+.cc-prow .num{font-size:11px;color:var(--dim);font-weight:800;min-width:18px}
 .cc-prow input{background:none;border:none;color:var(--text);padding:9px 0;font-size:14px;width:100%;box-shadow:none}
 .cc-prow input:focus{outline:none;box-shadow:none}
 .cc-prow:focus-within{border-color:var(--acc)}
@@ -2017,7 +2017,7 @@ function saveSheet(next){
 
 
 /* =====================================================================
-   MODUL INTEGRAT: Campionat & Cupă FIFA (3-10 jucători, individual)
+   MODUL INTEGRAT: Campionat & Cupă FIFA (3-36 jucători, individual)
    Toate funcțiile și variabilele sunt încapsulate în obiectul CC
    pentru a nu intra în conflict cu Arena Interligi.
    ===================================================================== */
@@ -2034,6 +2034,7 @@ function vCampionatCupa(){
       <div class="cc-hdr">
         <h3>${ic('users', 16)}Jucători</h3>
         <div class="cc-nsel">
+          <button type="button" class="btn sm" onclick="CC.bulkImport()">${ic('list', 14)}Import listă</button>
           <label for="cc-nplayers">Câți jucători?</label>
           <select id="cc-nplayers"></select>
         </div>
@@ -2100,7 +2101,7 @@ function vCampionatCupa(){
 
 const CC = (() => {
   const KEY = 'fifa_campionat_v3';
-  const MIN_P = 3, MAX_P = 10;
+  const MIN_P = 3, MAX_P = 36;
 
   let players = ['Jucător 1','Jucător 2','Jucător 3','Jucător 4','Jucător 5','Jucător 6'];
   let scores = {};
@@ -2491,7 +2492,7 @@ const CC = (() => {
 
   function roundName(R, k){
     const fromEnd = R - 1 - k;
-    return ['Finala','Semifinale','Sferturi de finală','Optimi de finală','Șaisprezecimi de finală'][fromEnd]
+    return ['Finala','Semifinale','Sferturi de finală','Optimi de finală','Șaisprezecimi de finală','Treizecidoimi de finală'][fromEnd]
            || ('Turul ' + (k+1));
   }
 
@@ -2646,7 +2647,29 @@ const CC = (() => {
     renderAll();
   }
 
-  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup };
+  function bulkImport(){
+    modal('Import listă jucători (max 36)', `<div class="fg"><label>Un jucător pe linie (între 3 și 36 de jucători)</label><textarea name="list" placeholder="Andrei&#10;Mihai&#10;Vlad&#10;...">${players.map(esc).join('\n')}</textarea><span class="hint">Numărul de jucători se ajustează automat după listă (minim 3, maxim 36).</span></div>`, {
+      submit: 'Aplică lista',
+      wide: true,
+      onSubmit: fd => {
+        const lines = fd.list.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, MAX_P);
+        if (lines.length < MIN_P) { toast('Introdu cel puțin ' + MIN_P + ' jucători', 'warn'); return false; }
+        const apply = () => {
+          players = lines.map(s => s.slice(0, 18));
+          scores = {}; cup = {}; cupUnlocked = false; draw = null;
+          rebuildSchedule(); save(true); renderAll();
+          toast(players.length + ' jucători încărcați · ' + totalMatches() + ' meciuri');
+        };
+        if (hasResults()) {
+          confirmBox('Schimbarea listei șterge rezultatele curente din Campionat & Cupă. Continui?', apply, 'Continuă');
+        } else {
+          apply();
+        }
+      }
+    });
+  }
+
+  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
