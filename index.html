@@ -15,16 +15,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0d14;--panel:#131722;--panel2:#191e2d;--panel3:#21283b;--border:#293147;--border2:#36405c;
-  --text:#f4f6fb;--muted:#a8b2c7;--dim:#6d7891;
-  --acc:#fcd116;--acc2:#0047ab;--warn:#f59e0b;--bad:#ce1126;--draw:#94a3b8;
-  --r:8px;--sh:0 10px 30px rgba(0,0,0,.38);
+  --bg:#0d0b12;--panel:#16131d;--panel2:#1d1926;--panel3:#262132;--border:#2c2639;--border2:#3a3349;
+  --text:#f3eff8;--muted:#a59cb6;--dim:#6f6683;
+  --acc:#ffc433;--acc2:#5b7cff;--warn:#ff7a45;--bad:#ff4d6d;--draw:#a0aec0;
+  --r:8px;--sh:0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 h1,h2,h3,.brand b,.big{font-family:Sora,Manrope,system-ui,sans-serif;letter-spacing:-.2px}
 body{background:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px) 0 0/100% 32px,var(--bg);min-height:100vh}
-body:before{content:"";position:fixed;left:0;right:0;top:0;height:4px;z-index:60;background:linear-gradient(90deg,#002b7f 0 33.33%,#fcd116 33.33% 66.66%,#ce1126 66.66% 100%)}
+body:before{content:"";position:fixed;left:0;right:0;top:0;height:3px;z-index:60;background:linear-gradient(90deg,#3b5bff 0 33.3%,#ffc433 33.3% 66.6%,#ff4d6d 66.6%)}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc)}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -32,7 +32,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* sidebar */
 #sidebar{background:var(--panel);border-right:1px solid var(--border);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
-.brand .logo{width:38px;height:38px;border-radius:6px;background:linear-gradient(135deg,#002b7f 0%,#fcd116 52%,#ce1126 100%);display:grid;place-items:center;color:#111;box-shadow:0 6px 18px rgba(252,209,22,.28)}
+.brand .logo{width:38px;height:38px;border-radius:6px;background:linear-gradient(135deg,var(--acc),#ff7a45);display:grid;place-items:center;color:#2b1d00;box-shadow:0 6px 18px rgba(255,196,51,.3)}
 .brand .logo svg{stroke:#2b1d00;width:22px;height:22px}
 .brand b{display:block;font-size:15px;letter-spacing:.2px}
 .brand small{color:var(--muted);font-size:11.5px}
@@ -91,7 +91,7 @@ main{min-width:0}
 .chip.bad{color:var(--bad);border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.08)}
 .chip.blue{color:#a9b9ff;border-color:rgba(91,124,255,.4);background:rgba(91,124,255,.1)}
 .bar{height:8px;border-radius:4px;background:var(--panel3);overflow:hidden}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,#002b7f,#fcd116,#ce1126);border-radius:4px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ff7a45);border-radius:4px}
 .empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed var(--border2);border-radius:var(--r)}
 .banner{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:6px;background:rgba(255,122,69,.08);border:1px solid rgba(255,122,69,.3);color:#ffd0b8;margin-bottom:16px}
 .banner.info{background:rgba(91,124,255,.08);border-color:rgba(91,124,255,.3);color:#b8d2ff}
@@ -280,7 +280,7 @@ html{-webkit-text-size-adjust:100%}
 .rtoc .n{font-weight:900;color:var(--acc);min-width:22px}
 .rsec{margin-top:14px;padding:20px;border-radius:var(--r);border:1px solid var(--border);background:linear-gradient(180deg,var(--panel),rgba(22,19,29,.85));scroll-margin-top:80px}
 .rsec-h{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.rnum{flex:none;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#111;background:linear-gradient(135deg,#002b7f 0%,#fcd116 55%,#ce1126 100%)}
+.rnum{flex:none;width:46px;height:46px;border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#2b1d00;background:linear-gradient(135deg,var(--acc),#ff7a45)}
 .rsec-h h3{margin:0;font-size:17px}
 .rtag{display:inline-block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 .rsec-b{line-height:1.6}
@@ -509,7 +509,7 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .cc-page.on{display:block}
 .cc-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .cc-prow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:0 10px}
-.cc-prow .num{font-size:11px;color:var(--dim);font-weight:800;min-width:14px}
+.cc-prow .num{font-size:11px;color:var(--dim);font-weight:800;min-width:18px}
 .cc-prow input{background:none;border:none;color:var(--text);padding:9px 0;font-size:14px;width:100%;box-shadow:none}
 .cc-prow input:focus{outline:none;box-shadow:none}
 .cc-prow:focus-within{border-color:var(--acc)}
@@ -2017,7 +2017,7 @@ function saveSheet(next){
 
 
 /* =====================================================================
-   MODUL INTEGRAT: Campionat & Cupă FIFA (3-10 jucători, individual)
+   MODUL INTEGRAT: Campionat & Cupă FIFA (3-36 jucători, individual)
    Toate funcțiile și variabilele sunt încapsulate în obiectul CC
    pentru a nu intra în conflict cu Arena Interligi.
    ===================================================================== */
@@ -2034,6 +2034,7 @@ function vCampionatCupa(){
       <div class="cc-hdr">
         <h3>${ic('users', 16)}Jucători</h3>
         <div class="cc-nsel">
+          <button type="button" class="btn sm" onclick="CC.bulkImport()">${ic('list', 14)}Import listă</button>
           <label for="cc-nplayers">Câți jucători?</label>
           <select id="cc-nplayers"></select>
         </div>
@@ -2100,7 +2101,7 @@ function vCampionatCupa(){
 
 const CC = (() => {
   const KEY = 'fifa_campionat_v3';
-  const MIN_P = 3, MAX_P = 10;
+  const MIN_P = 3, MAX_P = 36;
 
   let players = ['Jucător 1','Jucător 2','Jucător 3','Jucător 4','Jucător 5','Jucător 6'];
   let scores = {};
@@ -2491,7 +2492,7 @@ const CC = (() => {
 
   function roundName(R, k){
     const fromEnd = R - 1 - k;
-    return ['Finala','Semifinale','Sferturi de finală','Optimi de finală','Șaisprezecimi de finală'][fromEnd]
+    return ['Finala','Semifinale','Sferturi de finală','Optimi de finală','Șaisprezecimi de finală','Treizecidoimi de finală'][fromEnd]
            || ('Turul ' + (k+1));
   }
 
@@ -2646,7 +2647,29 @@ const CC = (() => {
     renderAll();
   }
 
-  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup };
+  function bulkImport(){
+    modal('Import listă jucători (max 36)', `<div class="fg"><label>Un jucător pe linie (între 3 și 36 de jucători)</label><textarea name="list" placeholder="Andrei&#10;Mihai&#10;Vlad&#10;...">${players.map(esc).join('\n')}</textarea><span class="hint">Numărul de jucători se ajustează automat după listă (minim 3, maxim 36).</span></div>`, {
+      submit: 'Aplică lista',
+      wide: true,
+      onSubmit: fd => {
+        const lines = fd.list.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, MAX_P);
+        if (lines.length < MIN_P) { toast('Introdu cel puțin ' + MIN_P + ' jucători', 'warn'); return false; }
+        const apply = () => {
+          players = lines.map(s => s.slice(0, 18));
+          scores = {}; cup = {}; cupUnlocked = false; draw = null;
+          rebuildSchedule(); save(true); renderAll();
+          toast(players.length + ' jucători încărcați · ' + totalMatches() + ' meciuri');
+        };
+        if (hasResults()) {
+          confirmBox('Schimbarea listei șterge rezultatele curente din Campionat & Cupă. Continui?', apply, 'Continuă');
+        } else {
+          apply();
+        }
+      }
+    });
+  }
+
+  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
