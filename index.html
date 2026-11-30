@@ -627,6 +627,7 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
       <option value="kissfm" data-url="https://www.kissfm.ro/play?streamId=1">Kiss FM</option>
       <option value="taraf_manele" data-url="https://myradioonline.ro/radio-taraf">Radio Taraf · Manele</option>
       <option value="taraf_petrecere" data-url="https://myradioonline.ro/radio-taraf">Radio Taraf · Petrecere</option>
+      <option value="fm_manele" data-url="https://myradioonline.ro/fm-radio-manele">FM Radio Manele</option>
     </select>
     <input type="range" class="rd-vol" id="rdVol" min="0" max="1" step="0.05" value="0.75" title="Volum">
     <a class="rd-ext" id="rdExtLink" href="https://www.kissfm.ro/play?streamId=1" target="_blank" rel="noopener" title="Deschide postul într-o filă nouă">↗</a>
@@ -2890,6 +2891,9 @@ Sync.init(); render();
     taraf_petrecere: [
       'https://petrecere.radiotaraf.ro/stream',
       'http://petrecere.radiotaraf.ro:8383/;'
+    ],
+    fm_manele: [
+      'https://myradioonline.ro/fm-radio-manele'
     ]
   };
 
