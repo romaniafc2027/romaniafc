@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
-<title>Arena FC Mobile · Creata de ROMANIA FC</title>
+<title>ARENA FC MOBILE · Creata de ROMANIA FC</title>
 <meta name="theme-color" content="#0d0b12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1026,7 +1026,7 @@ const NAVLBL = () => isAdmin() ? null : {settings: ['Regulament', 'Regulam.']};
 function renderSidebar(){
   const t = T(); const navKey = ui.view === 'tournaments' ? '' : ui.view === 'fixture' ? 'schedule' : ui.view === 'league' ? 'leagues' : ui.view === 'rules' ? 'settings' : ui.view;
   $('#sidebar').innerHTML = `
-    <div class="brand"><div class="logo">${ic('ball')}</div><div><b>Arena Interligi</b><small>Turnee FC Mobile</small></div></div>
+    <div class="brand"><div class="logo">${ic('ball')}</div><div><b>ARENA FC MOBILE</b><small>Creata de ROMANIA FC</small></div></div>
     <div class="tsel"><label>Turneu</label>${t ? `<button class="tcard ${ui.view === 'tournaments' ? 'on' : ''}" data-act="go" data-v="tournaments"><div style="min-width:0;flex:1"><b>${esc(t.name)}</b><span><span class="chip ${tInfo(t).status.cls}" style="padding:1px 7px;font-size:10.5px">${tInfo(t).status.txt}</span> ${esc(t.season)}</span></div>${ic('chev', 16)}</button>` : ''}
       <button class="tlink" data-act="go" data-v="tournaments">${ic('trophy', 14)}Toate turneele (${state.tournaments.length})</button></div>
     <nav class="nav">${NAV.map(([k, i, l, sl]) => { const o = NAVLBL()?.[k]; if (o) [l, sl] = o; return [k, i, l, sl]; }).map(([k, i, l, sl]) => `<button class="${navKey === k ? 'on' : ''}" data-act="go" data-v="${k}" title="${l}">${ic(i)}<span class="fl">${l}</span><span class="sl">${sl}</span></button>`).join('')}</nav>
@@ -1035,7 +1035,7 @@ function renderSidebar(){
 function renderTop(){
   const t = T();
   const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
-  $('#topbar').innerHTML = `<div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena Interligi')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
+  $('#topbar').innerHTML = `<div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'ARENA FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
     <div class="sp"></div><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
     ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : isAdmin() ? esc(auth.name || 'Admin') : 'Fără drepturi'}</span></button>`
       : `<button class="btn sm primary" data-act="login">${ic('lock', 15)}<span class="btxt">Autentificare</span></button>`}`;
@@ -1596,7 +1596,7 @@ async function makeShot(W, H, t, draw){
   g = x.createRadialGradient(0, H, 0, 0, H, W * .75); g.addColorStop(0, 'rgba(91,124,255,.12)'); g.addColorStop(1, 'rgba(91,124,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   await draw(x);
   x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(30, H - 54, W - 60, 1);
-  tx(x, `Arena Interligi · ${t.name} · ${t.season}`, 40, H - 28, {font: FT(600, 14), color: CV.dim, max: W - 300});
+  tx(x, `ARENA FC MOBILE · ${t.name} · ${t.season}`, 40, H - 28, {font: FT(600, 14), color: CV.dim, max: W - 300});
   tx(x, new Date().toLocaleString('ro-RO', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}), W - 40, H - 28, {font: FT(500, 14), color: CV.dim, align: 'right'});
   return c;
 }
