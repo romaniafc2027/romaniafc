@@ -636,6 +636,7 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
     <select class="rd-ch" id="rdChannel" title="Alege postul / canalul">
       <option value="kissfm" data-url="https://www.kissfm.ro/play?streamId=1">Kiss FM</option>
       <option value="muzicaok" data-url="https://asculta.muzicaok.de:8046/stream">MuzicaOK</option>
+      <option value="urbanfm" data-url="https://urbanfm.ro:8777/live">Urban FM</option>
     </select>
     <input type="range" class="rd-vol" id="rdVol" min="0" max="1" step="0.05" value="0.75" title="Volum">
     <a class="rd-ext" id="rdExtLink" href="https://www.kissfm.ro/play?streamId=1" target="_blank" rel="noopener" title="Deschide postul într-o filă nouă">↗</a>
@@ -2929,6 +2930,9 @@ Sync.init(); render();
     ],
     muzicaok: [
       'https://asculta.muzicaok.de:8046/stream'
+    ],
+    urbanfm: [
+      'https://urbanfm.ro:8777/live'
     ]
   };
 
