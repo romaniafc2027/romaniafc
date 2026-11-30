@@ -2810,17 +2810,30 @@ const CC = (() => {
 
   const playedCount = () => Object.keys(scores).length;
 
+  function euZoneBadge(pos, total){
+    if(total < 2) return '';
+    const cut = Math.ceil(total / 2);
+    if(pos <= cut){
+      return '<span class="chip ok" style="margin-left:6px">UCL</span>';
+    }
+    return '<span class="chip warn" style="margin-left:6px">UEL</span>';
+  }
+
   function renderTable(){
     const tb = document.getElementById('cc-tbl');
     if(!tb) return;
     const t = computeTable();
     tb.innerHTML = '';
     const any = t.some(r=>r.mj>0);
+    const cut = Math.ceil(t.length / 2);
     t.forEach((r,pos)=>{
       const tr = document.createElement('tr');
       if(any && pos===0) tr.className='p1';
+      if(t.length >= 2 && pos === cut - 1){
+        tr.style.borderBottom = '2px solid var(--accent)';
+      }
       const cls = r.ga>0?'cc-gd-pos':(r.ga<0?'cc-gd-neg':'');
-      tr.innerHTML = `<td class="cc-pos">${pos+1}</td><td class="cc-name"><span class="cc-pl-cell">${playerEmblem(r.i, 22)}<span>${esc(r.n)}</span></span></td>
+      tr.innerHTML = `<td class="cc-pos">${pos+1}</td><td class="cc-name"><span class="cc-pl-cell">${playerEmblem(r.i, 22)}<span>${esc(r.n)}</span>${euZoneBadge(pos+1, t.length)}</span></td>
         <td>${r.mj}</td><td>${r.v}</td><td>${r.e}</td><td>${r.p}</td>
         <td class="hide">${r.gm}</td><td class="hide">${r.gp}</td>
         <td class="${cls}">${r.ga>0?'+'+r.ga:r.ga}</td><td class="cc-pts">${r.pct}</td>`;
