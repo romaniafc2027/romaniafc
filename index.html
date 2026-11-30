@@ -782,7 +782,7 @@ const Sync = {
       clearTimeout(this.to); this.err = ''; this.empty = false;
       state.tournaments = Object.values(v.tournaments).filter(Boolean).map(normT).sort((a, b) => a.createdAt - b.createdAt);
       state.activeId = v.activeId && v.tournaments[v.activeId] ? v.activeId : state.tournaments[0]?.id;
-      this.loaded = true; softRender();
+      this.loaded = true; if (typeof CC !== 'undefined' && CC.mount) { /* lazy */ } softRender();
     }, e => this.fail(e));
   },
   createInitial(){
@@ -1935,7 +1935,7 @@ document.addEventListener('change', async e => {
     if (!['duelMode', 'tiebreak'].includes(k)){ v = parseInt(v, 10); if (isNaN(v)) return render(); v = Math.max(+el.min || 0, Math.min(+el.max || 999, v)); }
     t.settings[k] = v; commit(); Sync.audit(`Setare ${k} = ${v}`); toast('Setare salvată'); }
   else if (c === 'fxDate'){ const f = t.fixtures.find(x => x.id === ui.fxId); f.date = el.value; Sync.saveFx(t, f); }
-  else if (c === 'forfeit'){ const f = t.fixtures.find(x => x.id === ui.fxId), d = f.duels.find(x => x.id === el.dataset.duel); d.forfeit = el.value || null; Sync.saveDuel(t, f, d); render(); Sync.audit(`Neprezentare ${fxLabel(t, f)} duel ${f.duels.indexOf(d) + 1}: ${d.forfeit || 'anulată'}`); }
+  else if (c === 'forfeit'){ const f = t.fixtures.find(x => x.id === ui.fxId), d = f.duels.find(x => x.id === el.dataset.duel); d.forfeit = el.value || null; Sync.saveDuel(t, f, d); if (d.forfeit) CC.onDuelUpdated(t, f, d); render(); Sync.audit(`Neprezentare ${fxLabel(t, f)} duel ${f.duels.indexOf(d) + 1}: ${d.forfeit || 'anulată'}`); }
 });
 document.addEventListener('input', e => {
   const el = e.target;
@@ -1947,7 +1947,7 @@ document.addEventListener('input', e => {
     const before = fixtureRes(t, f).complete;
     let v = el.value === '' ? null : Math.max(0, Math.min(99, parseInt(el.value, 10))); if (Number.isNaN(v)) v = null;
     d.games[+el.dataset.g][el.dataset.s] = v;
-    clearTimeout(duelTimers[d.id]); duelTimers[d.id] = setTimeout(() => { Sync.saveDuel(t, f, d); const dr = duelRes(d, t.settings); if (dr.complete) Sync.audit(`Scor ${fxLabel(t, f)} · duel ${f.duels.indexOf(d) + 1} (${Pl(t, d.homePid)?.name} – ${Pl(t, d.awayPid)?.name}): ${d.games.map(g => g.h + '-' + g.a).join(' / ')}`); }, 600);
+    clearTimeout(duelTimers[d.id]); duelTimers[d.id] = setTimeout(() => { Sync.saveDuel(t, f, d); const dr = duelRes(d, t.settings); if (dr.complete) { Sync.audit(`Scor ${fxLabel(t, f)} · duel ${f.duels.indexOf(d) + 1} (${Pl(t, d.homePid)?.name} – ${Pl(t, d.awayPid)?.name}): ${d.games.map(g => g.h + '-' + g.a).join(' / ')}`); CC.onDuelUpdated(t, f, d); } }, 600);
     const r = liveUpdate(t, f, d);
     if (!before && r.complete){ const w = r.out === 'H' ? Lg(t, f.homeId).name : r.out === 'A' ? Lg(t, f.awayId).name : null; toast(w ? `Meci încheiat: ${w} câștigă ${Math.max(r.uH, r.uA)}-${Math.min(r.uH, r.uA)}` : `Meci încheiat la egalitate ${r.uH}-${r.uA}`); }
   }
@@ -2001,6 +2001,7 @@ function saveSheet(next){
   const before = fixtureRes(t, f).complete;
   d.games = s.games.map(g => ({h: g.h, a: g.a})); d.forfeit = s.forfeit || null;
   Sync.saveDuel(t, f, d);
+  CC.onDuelUpdated(t, f, d);
   Sync.audit(`Scor ${fxLabel(t, f)} · duel ${f.duels.indexOf(d) + 1} (${Pl(t, d.homePid)?.name} – ${Pl(t, d.awayPid)?.name}): ${d.forfeit ? 'W.O. ' + d.forfeit : d.games.map(g => (g.h ?? '-') + '-' + (g.a ?? '-')).join(' / ')}`);
   const r = fixtureRes(t, f);
   if (!before && r.complete){ const w = r.out === 'H' ? Lg(t, f.homeId).name : r.out === 'A' ? Lg(t, f.awayId).name : null; toast(w ? `Meci încheiat: ${w} câștigă ${Math.max(r.uH, r.uA)}-${Math.min(r.uH, r.uA)}` : `Meci încheiat la egalitate ${r.uH}-${r.uA}`); }
@@ -2090,6 +2091,7 @@ function vCampionatCupa(){
 
     <div class="cc-bar">
       <button type="button" class="btn primary" onclick="CC.save()">${ic('save', 15)}Salvează</button>
+      <button type="button" class="btn blue" onclick="CC.syncAllFromLeague()">${ic('swap', 15)}Sincronizează meciurile din ligă</button>
       <button type="button" class="btn" onclick="CC.exportJSON()">${ic('down', 15)}Export backup</button>
       <button type="button" class="btn" onclick="document.getElementById('cc-imp').click()">${ic('up', 15)}Import backup</button>
       <input type="file" id="cc-imp" accept=".json" style="display:none" onchange="CC.importJSON(this)">
@@ -2156,10 +2158,34 @@ const CC = (() => {
     return true;
   }
 
+  function pushCloud(){
+    if(Sync.mode === 'cloud' && isAdmin() && fdb){
+      fdb.ref(`${DB_ROOT}/cupaCampionat`).set(clean(getState())).catch(e => Sync.fail(e));
+    }
+  }
+
+  function bindCloud(){
+    if(Sync.mode !== 'cloud' || !fdb || CC._bound) return;
+    CC._bound = true;
+    fdb.ref(`${DB_ROOT}/cupaCampionat`).on('value', snap => {
+      const v = snap.val();
+      if(!v || !Array.isArray(v.players) || v.players.length < MIN_P) return;
+      players = v.players.slice(0, MAX_P);
+      scores = v.scores || {};
+      cup = v.cup || {};
+      cupUnlocked = !!v.cupUnlocked;
+      draw = v.draw || null;
+      try { localStorage.setItem(KEY, JSON.stringify(getState())); } catch {}
+      rebuildSchedule();
+      if(ui.view === 'cupa') renderAll();
+    });
+  }
+
   function save(silent){
     if(!canEditCC()) return;
     try{
       localStorage.setItem(KEY, JSON.stringify(getState()));
+      pushCloud();
       if(!silent) toast('Campionat salvat ✓');
     }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
   }
@@ -2647,6 +2673,7 @@ const CC = (() => {
 
   function mount(){
     load();
+    bindCloud();
     document.querySelectorAll('.cc-tab').forEach(t=>{
       t.onclick = () => {
         activeTab = t.dataset.ccp;
@@ -2688,7 +2715,69 @@ const CC = (() => {
     });
   }
 
-  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport };
+  function ensurePlayerIndex(rawName){
+    const cleanName = String(rawName || '').trim().slice(0, 18);
+    if(!cleanName) return -1;
+    const existing = players.findIndex(p => p.trim().toLowerCase() === cleanName.toLowerCase());
+    if(existing !== -1) return existing;
+    if(players.length >= MAX_P) return -1;
+    players.push(cleanName);
+    rebuildSchedule();
+    return players.length - 1;
+  }
+
+  function applyDuelToCC(t, f, d, silent){
+    if(!t || !f || !d) return false;
+    const r = duelRes(d, t.settings);
+    if(!r.complete) return false;
+    const hp = Pl(t, d.homePid);
+    const ap = Pl(t, d.awayPid);
+    if(!hp?.name || !ap?.name) return false;
+
+    load();
+    const hIdx = ensurePlayerIndex(hp.name);
+    const aIdx = ensurePlayerIndex(ap.name);
+    if(hIdx === -1 || aIdx === -1 || hIdx === aIdx) return false;
+
+    const hg = Math.max(0, Math.min(99, r.hg));
+    const ag = Math.max(0, Math.min(99, r.ag));
+
+    let flatIdx = FLAT.findIndex((m, idx) => m.h === hIdx && m.a === aIdx && scores[idx] == null);
+    if(flatIdx === -1) flatIdx = FLAT.findIndex(m => m.h === hIdx && m.a === aIdx);
+    if(flatIdx === -1){
+      flatIdx = FLAT.length;
+      FLAT.push({ round: Math.max(0, (f.round || 1) - 1), h: hIdx, a: aIdx });
+    }
+    scores[flatIdx] = [hg, ag];
+    if(!silent){
+      save(true);
+      if(ui.view === 'cupa') renderAll();
+    }
+    return true;
+  }
+
+  function onDuelUpdated(t, f, d){
+    if(!canEditCC()) return;
+    applyDuelToCC(t, f, d, false);
+  }
+
+  function syncAllFromLeague(){
+    if(!canEditCC()) return;
+    const t = T();
+    if(!t) return;
+    load();
+    let count = 0;
+    t.fixtures.slice().sort((a, b) => a.round - b.round).forEach(f => {
+      f.duels.forEach(d => {
+        if(applyDuelToCC(t, f, d, true)) count++;
+      });
+    });
+    save(true);
+    if(ui.view === 'cupa') renderAll();
+    toast(count ? `${count} meciuri sincronizate în Campionat & Cupă ✓` : 'Nu există dueluri finalizate de sincronizat');
+  }
+
+  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport, onDuelUpdated, syncAllFromLeague };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
