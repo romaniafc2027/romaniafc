@@ -2359,7 +2359,6 @@ function vCampionatCupa(){
 
     <div class="cc-tabs">
       <button type="button" class="cc-tab on" data-ccp="liga">🏅 Campionat</button>
-      <button type="button" class="cc-tab" data-ccp="cupa">🏆 Cupă</button>
       <button type="button" class="cc-tab" data-ccp="ucl">⭐ Champions League</button>
       <button type="button" class="cc-tab" data-ccp="uel">🟠 Europa League</button>
       <button type="button" class="cc-tab" data-ccp="stats">📊 Statistici</button>
@@ -2388,17 +2387,6 @@ function vCampionatCupa(){
       <div class="cc-card">
         <h3>${ic('cal', 16)}Program meciuri</h3>
         <div id="cc-fixtures"></div>
-      </div>
-    </div>
-
-    <!-- ============ CUPA ============ -->
-    <div class="cc-page" id="cc-p-cupa">
-      <div id="cc-champ-box"></div>
-      <div id="cc-cup-lock"></div>
-      <div class="cc-card">
-        <h3>${ic('trophy', 16)}Tablou eliminatoriu</h3>
-        <div id="cc-bracket"></div>
-        <div class="cc-stats" id="cc-cup-note"></div>
       </div>
     </div>
 
@@ -2443,7 +2431,6 @@ function vCampionatCupa(){
       <button type="button" class="btn" onclick="CC.exportJSON()">${ic('down', 15)}Export backup</button>
       <button type="button" class="btn" onclick="document.getElementById('cc-imp').click()">${ic('up', 15)}Import backup</button>
       <input type="file" id="cc-imp" accept=".json" style="display:none" onchange="CC.importJSON(this)">
-      <button type="button" class="btn danger" onclick="CC.resetCup()">${ic('undo', 15)}Resetează cupa</button>
       <button type="button" class="btn danger" onclick="CC.resetAll()">${ic('trash', 15)}Resetează tot</button>
     </div>
   </div>`;
@@ -2610,7 +2597,7 @@ const CC = (() => {
   function resetCup(){
     if(!canEditCC()) return;
     confirmBox('Ștergi toate rezultatele din cupă?', () => {
-      cup = {}; cupUnlocked = false; save(true); renderCup(); toast('Cupă resetată');
+      cup = {}; cupUnlocked = false; save(true); toast('Cupă resetată');
     }, 'Resetează cupa');
   }
 
@@ -2619,7 +2606,7 @@ const CC = (() => {
     confirmBox('Ștergi TOT din Campionat & Cupă — nume, campionat și cupă? Nu se poate anula.', () => {
       players = players.map((_,i)=>'Jucător '+(i+1));
       emblems = players.map((_,i)=>defaultEmblem(i));
-      scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; draw = null; customTur = null;
+      scores = {}; ucl = {}; uel = {}; draw = null; customTur = null;
       rebuildSchedule(); save(true); renderAll(); toast('Resetare completă');
     }, 'Resetează tot');
   }
@@ -2637,7 +2624,7 @@ const CC = (() => {
       players = players.slice(0, n);
       emblems = emblems.slice(0, n);
     }
-    scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; draw = null; customTur = null;
+    scores = {}; ucl = {}; uel = {}; draw = null; customTur = null;
     rebuildSchedule(); save(true); renderAll();
     toast(n + ' jucători · ' + totalMatches() + ' meciuri');
   }
@@ -2799,7 +2786,7 @@ const CC = (() => {
         players[i] = inp.value || ('Jucător '+(i+1));
         if(draw && draw.order[i] !== undefined) draw.order[i] = players[i];
         embBtn.innerHTML = playerEmblem(i, 24);
-        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderCup(); renderStats();
+        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderStats();
       };
       row.appendChild(inp);
       el.appendChild(row);
@@ -2912,7 +2899,7 @@ const CC = (() => {
         const a = ins[0].value, b = ins[1].value;
         if(a==='' || b==='') delete scores[i];
         else scores[i] = [Math.max(0,+a), Math.max(0,+b)];
-        save(true); renderTable(); renderCup(); renderStats();
+        save(true); renderTable(); renderStats();
         const done = a!=='' && b!=='';
         row.classList.toggle('done', done);
         row.children[0].className = 'cc-m-home' + (done && +a>+b ? ' cc-win':'');
@@ -2990,136 +2977,6 @@ const CC = (() => {
            || ('Turul ' + (k+1));
   }
 
-  function unlockCup(){ if(!canEditCC()) return; cupUnlocked = true; save(true); renderCup(); }
-
-  function tieHTML(B, k, j, title, fbA, fbB){
-    const id = B.id(k,j);
-    const [hi, ai] = B.parts(k,j);
-    const live = hi != null && ai != null && hi !== 'BYE' && ai !== 'BYE';
-    const m = cup[id] || {};
-    const eq = live && m.h != null && m.a != null && m.h === m.a;
-    const res = live ? resolveTie(id, hi, ai) : null;
-    const hw = res && res.w === hi, aw = res && res.w === ai;
-    const sA = live ? `<span class="cc-seed">L${B.seedOfPlayer(hi)}</span>` : '';
-    const sB = live ? `<span class="cc-seed">L${B.seedOfPlayer(ai)}</span>` : '';
-    const nameA = (hi == null || hi === 'BYE') ? (fbA || '—') : players[hi];
-    const nameB = (ai == null || ai === 'BYE') ? (fbB || '—') : players[ai];
-    const embA = (hi != null && hi !== 'BYE') ? playerEmblem(hi, 22) : '';
-    const embB = (ai != null && ai !== 'BYE') ? playerEmblem(ai, 22) : '';
-    return `<div class="cc-tie ${live?'':'pending'} ${res?'decided':''}" data-id="${id}">
-      <div class="cc-tie-h">${esc(title)}</div>
-      <div class="cc-tie-row">
-        <div class="cc-m-home ${hw?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(nameA)}</span>${sA}${embA}</span></div>
-        <input type="number" min="0" max="99" data-f="h" ${live?'':'disabled'} value="${m.h??''}">
-        <div class="cc-dash">–</div>
-        <input type="number" min="0" max="99" data-f="a" ${live?'':'disabled'} value="${m.a??''}">
-        <div class="cc-m-away ${aw?'cc-win':''}"><span class="cc-pl-cell">${embB}${sB}<span>${esc(nameB)}</span></span></div>
-      </div>
-      <div class="cc-pens ${eq?'on':''}">
-        <div class="lbl">după penalty-uri</div>
-        <input type="number" min="0" max="99" data-f="ph" ${live?'':'disabled'} value="${m.ph??''}">
-        <div class="cc-dash">–</div>
-        <input type="number" min="0" max="99" data-f="pa" ${live?'':'disabled'} value="${m.pa??''}">
-        <div class="note">prelungiri, apoi 11 m</div>
-      </div>
-    </div>`;
-  }
-
-  function renderCup(){
-    const el = document.getElementById('cc-bracket');
-    if(!el) return;
-    const B = buildBracket();
-    const pl = playedCount(), tot = totalMatches();
-    const ready = pl === tot || cupUnlocked;
-
-    const lock = document.getElementById('cc-cup-lock');
-    lock.innerHTML = ready ? '' :
-      `<div class="cc-locked">Campionatul e la <b>${pl}/${tot}</b> de meciuri. Capii de serie se iau din clasamentul final.<br>
-       <button type="button" class="btn" style="margin-top:10px" onclick="CC.unlockCup()">Începe cupa oricum, cu clasamentul de acum</button></div>`;
-
-    const champWinner = B.win(B.R - 1, 0);
-    const cb = document.getElementById('cc-champ-box');
-    cb.innerHTML = (ready && champWinner != null && champWinner !== 'BYE')
-      ? `<div class="cc-champ"><div class="lbl">🏆 Câștigătorul cupei</div>
-         <div style="margin:10px auto 4px;display:flex;justify-content:center">${playerEmblem(champWinner, 56)}</div>
-         <div class="who">${esc(players[champWinner])}</div></div>` : '';
-
-    const byeCount = B.S - B.n;
-    document.getElementById('cc-cup-note').innerHTML = ready
-      ? `<span>Tablou de ${B.S}${byeCount ? ` · primele ${byeCount} locuri din campionat sar peste primul tur` : ' · fără bye-uri, toți intră din primul tur'}</span>`
-      : '';
-
-    if(!ready){
-      el.innerHTML = '<div style="color:var(--dim);font-size:13.5px">Tabloul apare după ce se deblochează.</div>';
-      return;
-    }
-
-    let html = '';
-    for(let k = 0; k < B.R; k++){
-      const ties = [], byes = [];
-      for(let j = 0; j < B.count(k); j++){
-        const [x,y] = B.parts(k,j);
-        if(x === 'BYE' && y === 'BYE') continue;
-        if(x === 'BYE' || y === 'BYE'){
-          const who = x === 'BYE' ? y : x;
-          if(who != null && who !== 'BYE') byes.push(players[who]);
-          continue;
-        }
-        const fbA = k === 0 ? null : 'câștigător ' + roundName(B.R, k-1).toLowerCase();
-        ties.push(tieHTML(B, k, j, `${roundName(B.R,k)} — meciul ${ties.length+1}`, fbA, fbA));
-      }
-      if(!ties.length && !byes.length) continue;
-      html += `<div class="cc-stage"><div class="cc-stage-t">${k===B.R-1?'🏆 ':''}${roundName(B.R,k)}<span class="fill"></span></div>`;
-      html += ties.join('');
-      if(byes.length) html += `<div class="cc-byes">Intră direct în etapa următoare: <b>${byes.map(esc).join('</b>, <b>')}</b></div>`;
-      html += `</div>`;
-    }
-
-    if(B.R >= 2){
-      const k = B.R - 2;
-      const real = j => { const [x,y] = B.parts(k,j); return x !== 'BYE' && y !== 'BYE'; };
-      if(B.count(k) === 2 && real(0) && real(1)){
-        const l0 = B.lose(k,0), l1 = B.lose(k,1);
-        const m = cup['tp'] || {};
-        const live = l0 != null && l1 != null;
-        const eq = live && m.h != null && m.a != null && m.h === m.a;
-        const res = resolveTie('tp', l0, l1);
-        html += `<div class="cc-stage"><div class="cc-stage-t">Finala mică (locul 3)<span class="fill"></span></div>
-          <div class="cc-tie ${live?'':'pending'} ${res?'decided':''}" data-id="tp">
-            <div class="cc-tie-h">Învinșii din semifinale</div>
-            <div class="cc-tie-row">
-              <div class="cc-m-home ${res&&res.w===l0?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(l0!=null?players[l0]:'învins semifinala 1')}</span>${l0!=null?playerEmblem(l0,22):''}</span></div>
-              <input type="number" min="0" max="99" data-f="h" ${live?'':'disabled'} value="${m.h??''}">
-              <div class="cc-dash">–</div>
-              <input type="number" min="0" max="99" data-f="a" ${live?'':'disabled'} value="${m.a??''}">
-              <div class="cc-m-away ${res&&res.w===l1?'cc-win':''}"><span class="cc-pl-cell">${l1!=null?playerEmblem(l1,22):''}<span>${esc(l1!=null?players[l1]:'învins semifinala 2')}</span></span></div>
-            </div>
-            <div class="cc-pens ${eq?'on':''}">
-              <div class="lbl">după penalty-uri</div>
-              <input type="number" min="0" max="99" data-f="ph" ${live?'':'disabled'} value="${m.ph??''}">
-              <div class="cc-dash">–</div>
-              <input type="number" min="0" max="99" data-f="pa" ${live?'':'disabled'} value="${m.pa??''}">
-              <div class="note">prelungiri, apoi 11 m</div>
-            </div>
-          </div></div>`;
-      }
-    }
-
-    el.innerHTML = html;
-    el.querySelectorAll('.cc-tie input').forEach(inp=>{
-      if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
-      inp.oninput = () => {
-        if(!canEditCC()) return;
-        const tid = inp.closest('.cc-tie').dataset.id, f = inp.dataset.f;
-        if(!cup[tid]) cup[tid] = {};
-        cup[tid][f] = inp.value === '' ? null : Math.max(0, +inp.value);
-        save(true); renderCup(); renderStats();
-        const again = document.querySelector(`.cc-tie[data-id="${tid}"] input[data-f="${f}"]`);
-        if(again) again.focus();
-      };
-    });
-  }
-
   function computeStats(scope = 'all'){
     const list = players.map((name, idx) => ({idx, name, d: 0, w: 0, dr: 0, l: 0, gf: 0, ga: 0}));
     const addMatch = (hi, ai, hg, ag) => {
@@ -3139,30 +2996,6 @@ const CC = (() => {
         if (!s) return;
         addMatch(m.h, m.a, s[0], s[1]);
       });
-    }
-
-    if (scope === 'all' || scope === 'cupa'){
-      const B = buildBracket();
-      for (let k = 0; k < B.R; k++){
-        for (let j = 0; j < B.count(k); j++){
-          const [hi, ai] = B.parts(k, j);
-          if (hi == null || ai == null || hi === 'BYE' || ai === 'BYE') continue;
-          const m = cup[B.id(k, j)];
-          if (!m || m.h == null || m.a == null) continue;
-          addMatch(hi, ai, m.h, m.a);
-        }
-      }
-      if (B.R >= 2){
-        const k = B.R - 2;
-        const real = j => { const [x, y] = B.parts(k, j); return x !== 'BYE' && y !== 'BYE'; };
-        if (B.count(k) === 2 && real(0) && real(1)){
-          const l0 = B.lose(k, 0), l1 = B.lose(k, 1);
-          const m = cup['tp'];
-          if (l0 != null && l1 != null && m && m.h != null && m.a != null){
-            addMatch(l0, l1, m.h, m.a);
-          }
-        }
-      }
     }
 
     return list.map(x => ({
@@ -3219,7 +3052,7 @@ const CC = (() => {
 
   function renderAll(){
     renderCountSelect(); renderPlayers(); renderDrawInfo();
-    renderTable(); renderFixtures(); renderCup(); renderEuComp('ucl'); renderEuComp('uel'); renderStats();
+    renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderStats();
   }
 
   function mount(){
@@ -3598,7 +3431,7 @@ const CC = (() => {
     });
   }
 
-  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport, openManualSchedule, resetEu: resetEuComp };
+  return { mount, save, exportJSON, importJSON, resetAll, bulkImport, openManualSchedule, resetEu: resetEuComp };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
