@@ -855,6 +855,18 @@ html[data-theme="light"] .cc-pens .lbl {
 .cc-eu-seeds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .cc-eu-seed{font-size:11.5px;padding:4px 9px;border-radius:5px;background:var(--bg);border:1px solid var(--border);color:var(--muted)}
 .cc-eu-seed b{color:var(--text)}
+
+/* Faza grupelor Champions League / Europa League */
+.cc-eu-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.cc-eu-group{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}
+.cc-eu-group .cc-tbl{font-size:12px}
+.cc-eu-group .cc-tbl th,.cc-eu-group .cc-tbl td{padding:7px 6px}
+.cc-eu-rounds{margin-top:14px}
+.cc-eu-rounds .cc-match{grid-template-columns:minmax(0,1fr) 42px 12px 42px minmax(0,1fr);gap:6px;padding:8px}
+.cc-eu-rounds .cc-m-home,.cc-eu-rounds .cc-m-away{font-size:12px}
+.cc-eu-rounds input{min-width:0}
+@media(max-width:980px){.cc-eu-groups{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1302,7 +1314,7 @@ function closeModal(){ $('#modal-root').innerHTML = ''; modalSubmit = null; }
 const confirmBox = (msg, onYes, yes = 'Confirmă') => modal('Confirmare', `<p style="margin:0">${msg}</p>`, {submit: yes, danger: true, onSubmit: () => { onYes(); }});
 
 /* ---------- randare generală ---------- */
-const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['leagues', 'shield', 'Ligi & embleme', 'Ligi'], ['players', 'users', 'Jucători', 'Jucători'], ['schedule', 'cal', 'Program & meciuri', 'Program'], ['standings', 'trophy', 'Clasament', 'Clasam.'], ['stats', 'chart', 'Statistici', 'Statist.'], ['cupa', 'star', 'Campionat & Cupă', 'Cupă'], ['settings', 'cog', 'Setări turneu', 'Setări']];
+const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['leagues', 'shield', 'Ligi & embleme', 'Ligi'], ['players', 'users', 'Jucători', 'Jucători'], ['schedule', 'cal', 'Program & meciuri', 'Program'], ['standings', 'trophy', 'Clasament', 'Clasam.'], ['stats', 'chart', 'Statistici', 'Statist.'], ['cupa', 'star', 'Campionat & Europa', 'Europa'], ['settings', 'cog', 'Setări turneu', 'Setări']];
 function render(){ document.body.className = 'role-' + auth.role + (isFinished() ? ' locked' : ''); renderSidebar(); renderTop(); renderView(); }
 const NAVLBL = () => isAdmin() ? null : {settings: ['Regulament', 'Regulam.']};
 function renderSidebar(){
@@ -2335,7 +2347,7 @@ function vCampionatCupa(){
   return `<div class="cc-wrap">
     <div class="ph">
       <div>
-        <h2>Campionat &amp; Cupă FIFA</h2>
+        <h2>Campionat &amp; Competiții Europene</h2>
         <p id="cc-subline" style="margin:4px 0 0;color:var(--muted)"></p>
       </div>
     </div>
@@ -2361,6 +2373,7 @@ function vCampionatCupa(){
       <button type="button" class="cc-tab on" data-ccp="liga">🏅 Campionat</button>
       <button type="button" class="cc-tab" data-ccp="ucl">⭐ Champions League</button>
       <button type="button" class="cc-tab" data-ccp="uel">🟠 Europa League</button>
+      <button type="button" class="cc-tab" data-ccp="supercup">🏆 Supercupa</button>
       <button type="button" class="cc-tab" data-ccp="stats">📊 Statistici</button>
     </div>
 
@@ -2414,6 +2427,11 @@ function vCampionatCupa(){
       </div>
     </div>
 
+    <!-- ============ SUPERCUPA ============ -->
+    <div class="cc-page" id="cc-p-supercup">
+      <div id="cc-supercup-content"></div>
+    </div>
+
     <!-- ============ STATISTICI ============ -->
     <div class="cc-page" id="cc-p-stats">
       <div class="row between" style="margin-bottom:14px">
@@ -2445,7 +2463,7 @@ const CC = (() => {
   let scores = {};
   let cup = {};
   let cupUnlocked = false;
-  let ucl = {}, uel = {};
+  let ucl = {}, uel = {}, supercup = {};
   let draw = null;
   let customTur = null;
 
@@ -2531,7 +2549,7 @@ const CC = (() => {
     SCHEDULE.forEach((L, ri) => L.matches.forEach(m => FLAT.push({round:ri, h:m[0], a:m[1]})));
   }
 
-  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, ucl, uel, draw, customTur}; }
+  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, ucl, uel, supercup, draw, customTur}; }
 
   function canEditCC(allowEmblemOnly = false){
     if(allowEmblemOnly) return true;
@@ -2561,7 +2579,7 @@ const CC = (() => {
         emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
         ensureEmblems();
         scores = d.scores || {}; cup = d.cup || {};
-        cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; draw = d.draw || null;
+        cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
         customTur = Array.isArray(d.customTur) ? d.customTur : null;
       }
     }catch(e){}
@@ -2586,7 +2604,7 @@ const CC = (() => {
         emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
         ensureEmblems();
         scores = d.scores || {}; cup = d.cup || {};
-        cupUnlocked = !!d.cupUnlocked; draw = d.draw || null;
+        cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
         rebuildSchedule(); save(true); renderAll(); toast('Import reușit ✓');
       }catch(err){ toast('Fișier invalid', 'err'); }
     };
@@ -2606,7 +2624,7 @@ const CC = (() => {
     confirmBox('Ștergi TOT din Campionat & Cupă — nume, campionat și cupă? Nu se poate anula.', () => {
       players = players.map((_,i)=>'Jucător '+(i+1));
       emblems = players.map((_,i)=>defaultEmblem(i));
-      scores = {}; ucl = {}; uel = {}; draw = null; customTur = null;
+      scores = {}; ucl = {}; uel = {}; supercup = {}; draw = null; customTur = null;
       rebuildSchedule(); save(true); renderAll(); toast('Resetare completă');
     }, 'Resetează tot');
   }
@@ -2624,7 +2642,7 @@ const CC = (() => {
       players = players.slice(0, n);
       emblems = emblems.slice(0, n);
     }
-    scores = {}; ucl = {}; uel = {}; draw = null; customTur = null;
+    scores = {}; ucl = {}; uel = {}; supercup = {}; draw = null; customTur = null;
     rebuildSchedule(); save(true); renderAll();
     toast(n + ' jucători · ' + totalMatches() + ' meciuri');
   }
@@ -2701,7 +2719,7 @@ const CC = (() => {
     ensureEmblems();
     players = perm.map(i => players[i]);
     emblems = perm.map(i => emblems[i]);
-    scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; customTur = null;
+    scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; supercup = {}; customTur = null;
     draw = { src, when: new Date().toISOString(), order: players.slice() };
     if(btn){ btn.disabled = false; btn.textContent = '🎲 Trage la sorți programul'; }
     rebuildSchedule(); save(true); renderAll(); toast('Program tras la sorți ✓');
@@ -2786,7 +2804,7 @@ const CC = (() => {
         players[i] = inp.value || ('Jucător '+(i+1));
         if(draw && draw.order[i] !== undefined) draw.order[i] = players[i];
         embBtn.innerHTML = playerEmblem(i, 24);
-        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderStats();
+        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
       };
       row.appendChild(inp);
       el.appendChild(row);
@@ -2811,12 +2829,10 @@ const CC = (() => {
   const playedCount = () => Object.keys(scores).length;
 
   function euZoneBadge(pos, total){
-    if(total < 2) return '';
-    const cut = Math.ceil(total / 2);
-    if(pos <= cut){
-      return '<span class="chip ok" style="margin-left:6px">UCL</span>';
-    }
-    return '<span class="chip warn" style="margin-left:6px">UEL</span>';
+    if(total < 16) return '';
+    if(pos <= 8) return '<span class="chip ok" style="margin-left:6px">UCL</span>';
+    if(pos <= 16) return '<span class="chip warn" style="margin-left:6px">UEL</span>';
+    return '';
   }
 
   function renderTable(){
@@ -2848,7 +2864,7 @@ const CC = (() => {
       document.getElementById('cc-goals').textContent = goals;
       document.getElementById('cc-avg').textContent = pl ? (goals/pl).toFixed(2) : '0';
       document.getElementById('cc-subline').textContent =
-        `${nP()} jucători · campionat tur-retur (${totalMatches()} meciuri, ${SCHEDULE.length} etape) + cupă eliminatorie`;
+        `${nP()} jucători · campionat tur-retur (${totalMatches()} meciuri, ${SCHEDULE.length} etape) · calificare UCL / UEL pentru primele 16 locuri`;
     }
   }
 
@@ -2912,7 +2928,7 @@ const CC = (() => {
         const a = ins[0].value, b = ins[1].value;
         if(a==='' || b==='') delete scores[i];
         else scores[i] = [Math.max(0,+a), Math.max(0,+b)];
-        save(true); renderTable(); renderStats();
+        save(true); renderTable(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
         const done = a!=='' && b!=='';
         row.classList.toggle('done', done);
         row.children[0].className = 'cc-m-home' + (done && +a>+b ? ' cc-win':'');
@@ -3063,9 +3079,37 @@ const CC = (() => {
     });
   }
 
+  function renderSuperCup(){
+    const el = document.getElementById('cc-supercup-content');
+    if(!el) return;
+    const winnerOf = comp => {
+      const groups = getEuGroups(comp);
+      if(!groups || !euGroupComplete(comp,'A') || !euGroupComplete(comp,'B')) return null;
+      const a = euGroupTable(comp,'A',groups.A), b = euGroupTable(comp,'B',groups.B);
+      const s1 = euResolveKnockout(comp,`${comp}_semi1`,a[0]?.pid,b[1]?.pid);
+      const s2 = euResolveKnockout(comp,`${comp}_semi2`,b[0]?.pid,a[1]?.pid);
+      return euResolveKnockout(comp,`${comp}_final`,s1,s2);
+    };
+    const u = winnerOf('ucl'), e = winnerOf('uel');
+    if(u == null || e == null){
+      el.innerHTML = `<div class="cc-card"><h3>🏆 Supercupa</h3><div class="empty">Supercupa va fi disponibilă după ce se încheie finalele Champions League și Europa League.</div><div class="cc-eu-seeds"><span class="cc-eu-seed">⭐ Champions League: ${u == null ? 'în așteptare' : esc(players[u])}</span><span class="cc-eu-seed">🟠 Europa League: ${e == null ? 'în așteptare' : esc(players[e])}</span></div></div>`;
+      return;
+    }
+    if(supercup.homePid !== u || supercup.awayPid !== e){ supercup = {homePid:u, awayPid:e}; save(true); }
+    const m = supercup;
+    const eq = m.h != null && m.a != null && m.h === m.a;
+    const champ = m.h == null || m.a == null ? null : m.h > m.a ? u : m.a > m.h ? e : m.ph == null || m.pa == null || m.ph === m.pa ? null : m.ph > m.pa ? u : e;
+    el.innerHTML = `<div class="cc-card"><div class="cc-eu-banner ready"><div><b>🏆 Supercupa</b><div class="muted" style="font-size:12px;margin-top:3px">Un singur meci · câștigătoarea Champions League vs câștigătoarea Europa League</div></div><button type="button" class="btn sm danger adm" id="cc-supercup-reset">Resetează Supercupa</button></div>
+      <div class="cc-eu-champ" style="display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap"><div><div class="lbl">⭐ Champions League</div>${playerEmblem(u,48)}<div class="who">${esc(players[u])}</div></div><div style="font-size:24px;font-weight:900">VS</div><div><div class="lbl">🟠 Europa League</div>${playerEmblem(e,48)}<div class="who">${esc(players[e])}</div></div></div>
+      <div class="cc-tie" style="max-width:620px;margin:0 auto"><div class="cc-tie-h">Finala Supercupei</div><div class="cc-tie-row"><div class="cc-m-home"><span class="cc-pl-cell">${esc(players[u])}</span></div><input type="number" min="0" max="99" data-scf="h" value="${m.h ?? ''}"><div class="cc-dash">–</div><input type="number" min="0" max="99" data-scf="a" value="${m.a ?? ''}"><div class="cc-m-away"><span class="cc-pl-cell">${esc(players[e])}</span></div></div><div class="cc-pens ${eq ? 'on' : ''}"><div class="lbl">după penalty-uri</div><input type="number" min="0" max="99" data-scf="ph" value="${m.ph ?? ''}"><div class="cc-dash">–</div><input type="number" min="0" max="99" data-scf="pa" value="${m.pa ?? ''}"><div class="note">penalty-uri dacă scorul este egal</div></div></div>
+      ${champ != null ? `<div class="cc-eu-champ" style="margin-top:16px"><div class="lbl">🏆 Câștigătoarea Supercupei</div>${playerEmblem(champ,54)}<div class="who">${esc(players[champ])}</div></div>` : ''}</div>`;
+    el.querySelectorAll('[data-scf]').forEach(inp=>{ inp.oninput=()=>{ if(!canEditCC()) return; m[inp.dataset.scf]=inp.value===''?null:Math.max(0,+inp.value); if(inp.dataset.scf==='h'||inp.dataset.scf==='a'){m.ph=null;m.pa=null;} save(true); renderSuperCup(); }; });
+    document.getElementById('cc-supercup-reset')?.addEventListener('click',()=>{ if(!canEditCC()) return; confirmBox('Ștergi rezultatul Supercupei?',()=>{supercup={homePid:u,awayPid:e};save(true);renderSuperCup();toast('Supercupă resetată');},'Resetează'); });
+  }
+
   function renderAll(){
     renderCountSelect(); renderPlayers(); renderDrawInfo();
-    renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderStats();
+    renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
   }
 
   function mount(){
@@ -3184,6 +3228,7 @@ const CC = (() => {
           cupUnlocked = false;
           ucl = {};
           uel = {};
+          supercup = {};
           rebuildSchedule();
           save(true);
           renderAll();
@@ -3236,14 +3281,126 @@ const CC = (() => {
     return tot > 0 && playedCount() === tot;
   }
 
+  // Pentru formatul cu 18 jucători: locurile 1-8 merg în UCL,
+  // locurile 9-16 în UEL, iar locurile 17-18 nu se califică.
+  // Păstrăm aceeași regulă și dacă numărul de participanți este mai mare.
   function getEuParticipants(comp){
-    const table = computeTable();
-    const ranked = table.map(r => r.i);
-    const n = ranked.length;
-    if (n < 2) return [];
-    const half = Math.ceil(n / 2);
-    if (comp === 'ucl') return ranked.slice(0, half);
-    return ranked.slice(half);
+    const ranked = computeTable().map(r => r.i);
+    if (ranked.length < 16) return [];
+    return comp === 'ucl' ? ranked.slice(0, 8) : ranked.slice(8, 16);
+  }
+
+  function getEuGroups(comp){
+    const q = getEuParticipants(comp);
+    if (q.length !== 8) return null;
+    // Tragere tip „șarpe” după clasamentul campionatului:
+    // Grupa A: capii 1,4,5,8; Grupa B: capii 2,3,6,7.
+    return { A: [q[0], q[3], q[4], q[7]], B: [q[1], q[2], q[5], q[6]] };
+  }
+
+  function euGroupRounds(ids){
+    const [a,b,c,d] = ids;
+    return [
+      [[a,d],[b,c]], [[a,c],[d,b]], [[a,b],[c,d]],
+      [[d,a],[c,b]], [[c,a],[b,d]], [[b,a],[d,c]]
+    ];
+  }
+
+  function euGroupMatchId(comp, group, round, match){
+    return `${comp}_group_${group}_r${round+1}_m${match+1}`;
+  }
+
+  function euGroupTable(comp, group, ids){
+    const store = comp === 'ucl' ? ucl : uel;
+    const rows = ids.map(pid => ({pid, pj:0, v:0, e:0, i:0, gm:0, gp:0, pct:0}));
+    euGroupRounds(ids).forEach((round, ri) => round.forEach((pair, mi) => {
+      const m = store[euGroupMatchId(comp, group, ri, mi)];
+      if (!m || m.h == null || m.a == null) return;
+      const H = rows.find(x => x.pid === pair[0]);
+      const A = rows.find(x => x.pid === pair[1]);
+      if (!H || !A) return;
+      H.pj++; A.pj++; H.gm += m.h; H.gp += m.a; A.gm += m.a; A.gp += m.h;
+      if (m.h > m.a) { H.v++; A.i++; }
+      else if (m.h < m.a) { A.v++; H.i++; }
+      else { H.e++; A.e++; }
+    }));
+    rows.forEach(r => { r.pct = r.v*3 + r.e; r.ga = r.gm-r.gp; });
+    return rows.sort((a,b) => b.pct-a.pct || b.ga-a.ga || b.gm-a.gm || ids.indexOf(a.pid)-ids.indexOf(b.pid));
+  }
+
+  function euGroupComplete(comp, group){
+    const store = comp === 'ucl' ? ucl : uel;
+    return euGroupRounds(getEuGroups(comp)?.[group] || []).every((round, ri) =>
+      round.every((_, mi) => { const m = store[euGroupMatchId(comp, group, ri, mi)]; return m && m.h != null && m.a != null; })
+    );
+  }
+
+  function euResolveKnockout(comp, id, home, away){
+    if (home == null || away == null) return null;
+    const store = comp === 'ucl' ? ucl : uel;
+    const m = store[id];
+    if (!m || m.h == null || m.a == null) return null;
+    if (m.h > m.a) return home;
+    if (m.a > m.h) return away;
+    if (m.ph == null || m.pa == null || m.ph === m.pa) return null;
+    return m.ph > m.pa ? home : away;
+  }
+
+  function euKnockoutHTML(comp, id, title, home, away, enabled){
+    const store = comp === 'ucl' ? ucl : uel;
+    const m = store[id] || {};
+    const live = home != null && away != null;
+    const equal = live && m.h != null && m.a != null && m.h === m.a;
+    const winner = euResolveKnockout(comp, id, home, away);
+    const nameH = home == null ? 'Se stabilește după grupe' : players[home];
+    const nameA = away == null ? 'Se stabilește după grupe' : players[away];
+    const disabled = !enabled || !live;
+    return `<div class="cc-tie ${live ? '' : 'pending'} ${winner != null ? 'decided' : ''}" data-euid="${id}" data-eucomp="${comp}">
+      <div class="cc-tie-h">${title}</div>
+      <div class="cc-tie-row">
+        <div class="cc-m-home ${winner === home && home != null ? 'cc-win' : ''}"><span class="cc-pl-cell">${home == null ? '' : playerEmblem(home,22)}<span>${esc(nameH)}</span></span></div>
+        <input type="number" min="0" max="99" data-f="h" ${disabled ? 'disabled' : ''} value="${m.h ?? ''}">
+        <div class="cc-dash">–</div>
+        <input type="number" min="0" max="99" data-f="a" ${disabled ? 'disabled' : ''} value="${m.a ?? ''}">
+        <div class="cc-m-away ${winner === away && away != null ? 'cc-win' : ''}"><span class="cc-pl-cell">${away == null ? '' : playerEmblem(away,22)}<span>${esc(nameA)}</span></span></div>
+      </div>
+      <div class="cc-pens ${equal ? 'on' : ''}">
+        <div class="lbl">după penalty-uri</div>
+        <input type="number" min="0" max="99" data-f="ph" ${disabled || !equal ? 'disabled' : ''} value="${m.ph ?? ''}">
+        <div class="cc-dash">–</div>
+        <input type="number" min="0" max="99" data-f="pa" ${disabled || !equal ? 'disabled' : ''} value="${m.pa ?? ''}">
+        <div class="note">la egalitate, departajare la penalty-uri</div>
+      </div>
+    </div>`;
+  }
+
+  function euGroupHTML(comp, group, ids, enabled){
+    const store = comp === 'ucl' ? ucl : uel;
+    const rounds = euGroupRounds(ids);
+    const table = euGroupTable(comp, group, ids);
+    const allDone = euGroupComplete(comp, group);
+    const rows = table.map((r, i) => `<tr class="${i===0 ? 'p1' : ''}">
+      <td class="cc-pos">${i+1}</td><td class="cc-name"><span class="cc-pl-cell">${playerEmblem(r.pid,20)}<span>${esc(players[r.pid])}</span></span></td>
+      <td>${r.pj}</td><td>${r.v}</td><td>${r.e}</td><td>${r.i}</td><td>${r.gm}</td><td>${r.gp}</td><td>${r.ga>0?'+'+r.ga:r.ga}</td><td class="cc-pts">${r.pct}</td></tr>`).join('');
+    const matches = rounds.map((round, ri) => `<div class="cc-round">
+      <div class="cc-rlabel">Etapa ${ri+1}<span class="fill"></span><span class="cc-leg">${ri<3 ? 'TUR' : 'RETUR'}</span></div>
+      ${round.map((pair, mi) => {
+        const id = euGroupMatchId(comp, group, ri, mi), m = store[id] || {};
+        const done = m.h != null && m.a != null;
+        return `<div class="cc-match ${done ? 'done' : ''}" data-eugroup="${comp}" data-euid="${id}">
+          <div class="cc-m-home ${done && m.h>m.a ? 'cc-win' : ''}"><span class="cc-pl-cell"><span>${esc(players[pair[0]])}</span>${playerEmblem(pair[0],20)}</span></div>
+          <input type="number" min="0" max="99" data-f="h" ${enabled ? '' : 'disabled'} value="${m.h ?? ''}">
+          <div class="cc-dash">–</div>
+          <input type="number" min="0" max="99" data-f="a" ${enabled ? '' : 'disabled'} value="${m.a ?? ''}">
+          <div class="cc-m-away ${done && m.a>m.h ? 'cc-win' : ''}"><span class="cc-pl-cell">${playerEmblem(pair[1],20)}<span>${esc(players[pair[1]])}</span></span></div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+    return `<div class="cc-eu-group">
+      <div class="cc-stage-t">Grupa ${group}<span class="fill"></span><span class="cc-leg">${allDone ? 'COMPLETĂ' : 'ÎN DESFĂȘURARE'}</span></div>
+      <div class="tw"><table class="cc-tbl"><thead><tr><th>#</th><th>Jucător</th><th>MJ</th><th>V</th><th>E</th><th>Î</th><th>GM</th><th>GP</th><th>GD</th><th>PCT</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="cc-eu-rounds">${matches}</div>
+    </div>`;
   }
 
   function buildEuBracket(comp){
@@ -3349,7 +3506,7 @@ const CC = (() => {
     confirmBox(`Ștergi toate rezultatele din <b>${label}</b>?`, () => {
       if (comp === 'ucl') ucl = {}; else uel = {};
       save(true);
-      renderEuComp(comp);
+      renderEuComp(comp); renderSuperCup();
       toast(`${label} resetată`);
     }, 'Resetează');
   }
@@ -3365,80 +3522,81 @@ const CC = (() => {
     const isUcl = comp === 'ucl';
     const title = isUcl ? 'Champions League' : 'Europa League';
     const finished = isLeagueFinished();
-    const B = buildEuBracket(comp);
-    const entrants = B ? B.entrants : [];
+    const table = computeTable();
+    const ranked = table.map(r => r.i);
+    const entrants = getEuParticipants(comp);
+    const groups = getEuGroups(comp);
+    const store = isUcl ? ucl : uel;
+    const enoughPlayers = players.length >= 16;
+    const enabled = finished && enoughPlayers;
 
     seedsEl.innerHTML = entrants.length
-      ? entrants.map((pid, idx) => `<span class="cc-eu-seed"><b>#${idx + 1}</b> ${esc(players[pid])}</span>`).join('')
+      ? entrants.map((pid, idx) => `<span class="cc-eu-seed"><b>${idx+1}.</b> ${esc(players[pid])}</span>`).join('')
       : '';
 
-    statusEl.innerHTML = `
-      <div class="cc-eu-banner ${finished ? 'ready' : ''} ${!isUcl ? 'uel' : ''}">
-        <div>
-          <b>${title}</b> · ${isUcl ? 'Jumătatea superioară a clasamentului campionatului' : 'Jumătatea inferioară a clasamentului campionatului'}
-          <div class="muted" style="font-size:12px;margin-top:2px">${finished
-            ? `Campionatul este gata (${playedCount()}/${totalMatches()} meciuri jucate) — tabloul ${title} este activ.`
-            : `Se activează automat după finalizarea campionatului (${playedCount()}/${totalMatches()} meciuri jucate). Poți consulta tabloul provizoriu.`
-          }</div>
-        </div>
-        <button type="button" class="btn sm danger adm" onclick="CC.resetEu('${comp}')">${ic('undo', 13)}Resetează ${title}</button>
-      </div>`;
+    statusEl.innerHTML = `<div class="cc-eu-banner ${enabled ? 'ready' : ''} ${!isUcl ? 'uel' : ''}">
+      <div><b>${title}</b> · ${isUcl ? 'Locurile 1–8 din campionat' : 'Locurile 9–16 din campionat'}
+        <div class="muted" style="font-size:12px;margin-top:2px">${!enoughPlayers
+          ? 'Sunt necesari minimum 16 jucători pentru ambele competiții europene.'
+          : !finished
+            ? `Calificarea se stabilește după ultima etapă (${playedCount()}/${totalMatches()} meciuri jucate). Rezultatele europene sunt blocate până atunci.`
+            : `Calificare confirmată · 8 jucători · două grupe de câte 4 · tur-retur · semifinale și finală.`
+        }</div>
+      </div>
+      <button type="button" class="btn sm danger adm" onclick="CC.resetEu('${comp}')">${ic('undo',13)}Resetează ${title}</button>
+    </div>`;
 
-    if (!B || B.n < 2){
+    if (!enoughPlayers || !groups){
       champEl.innerHTML = '';
-      bracketEl.innerHTML = '<div style="color:var(--dim);font-size:13.5px">Sunt necesari cel puțin 2 jucători în această competiție.</div>';
+      bracketEl.innerHTML = '<div class="empty">Pentru Champions League și Europa League sunt necesari cel puțin 16 jucători în campionat.</div>';
       noteEl.innerHTML = '';
       return;
     }
 
-    const winner = B.win(B.R - 1, 0);
-    champEl.innerHTML = (winner != null && winner !== 'BYE')
-      ? `<div class="cc-eu-champ ${!isUcl ? 'uel' : ''}">
-          <div class="lbl">${isUcl ? '⭐ Campioana Champions League' : '🟠 Câștigătoarea Europa League'}</div>
-          <div style="margin:10px auto 4px;display:flex;justify-content:center">${playerEmblem(winner, 52)}</div>
-          <div class="who">${esc(players[winner])}</div>
-        </div>`
+    const groupA = euGroupTable(comp, 'A', groups.A);
+    const groupB = euGroupTable(comp, 'B', groups.B);
+    const groupsDone = euGroupComplete(comp, 'A') && euGroupComplete(comp, 'B');
+    const semi1Home = groupsDone ? groupA[0].pid : null;
+    const semi1Away = groupsDone ? groupB[1].pid : null;
+    const semi2Home = groupsDone ? groupB[0].pid : null;
+    const semi2Away = groupsDone ? groupA[1].pid : null;
+    const semi1Winner = euResolveKnockout(comp, `${comp}_semi1`, semi1Home, semi1Away);
+    const semi2Winner = euResolveKnockout(comp, `${comp}_semi2`, semi2Home, semi2Away);
+    const finalWinner = euResolveKnockout(comp, `${comp}_final`, semi1Winner, semi2Winner);
+
+    champEl.innerHTML = finalWinner != null
+      ? `<div class="cc-eu-champ ${!isUcl ? 'uel' : ''}"><div class="lbl">${isUcl ? '⭐ Câștigătoarea Champions League' : '🟠 Câștigătoarea Europa League'}</div><div style="margin:10px auto 4px;display:flex;justify-content:center">${playerEmblem(finalWinner,52)}</div><div class="who">${esc(players[finalWinner])}</div></div>`
       : '';
 
-    const byeCount = B.S - B.n;
-    noteEl.innerHTML = `<span>${B.n} participanți · tablou de ${B.S}${byeCount ? ` · primii ${byeCount} capi de serie au BYE în primul tur` : ''}</span>`;
+    const groupHtml = `<div class="cc-eu-groups">${euGroupHTML(comp,'A',groups.A,enabled)}${euGroupHTML(comp,'B',groups.B,enabled)}</div>`;
+    const knockoutHtml = `<div class="cc-stage"><div class="cc-stage-t">${isUcl ? '⭐' : '🏆'} Semifinale<span class="fill"></span></div>
+      ${euKnockoutHTML(comp,`${comp}_semi1`,'Semifinala 1 · Locul 1 Grupa A vs Locul 2 Grupa B',semi1Home,semi1Away,enabled && groupsDone)}
+      ${euKnockoutHTML(comp,`${comp}_semi2`,'Semifinala 2 · Locul 1 Grupa B vs Locul 2 Grupa A',semi2Home,semi2Away,enabled && groupsDone)}
+      </div>
+      <div class="cc-stage"><div class="cc-stage-t">${isUcl ? '🏆' : '🥇'} Finala<span class="fill"></span></div>
+      ${euKnockoutHTML(comp,`${comp}_final`,'Finala competiției',semi1Winner,semi2Winner,enabled && groupsDone && semi1Winner != null && semi2Winner != null)}
+      </div>`;
 
-    let html = '';
-    for (let k = 0; k < B.R; k++){
-      const ties = [], byes = [];
-      for (let j = 0; j < B.count(k); j++){
-        const [x, y] = B.parts(k, j);
-        if (x === 'BYE' && y === 'BYE') continue;
-        if (x === 'BYE' || y === 'BYE'){
-          const who = x === 'BYE' ? y : x;
-          if (who != null && who !== 'BYE') byes.push(players[who]);
-          continue;
-        }
-        const fbA = k === 0 ? null : 'câștigător ' + roundName(B.R, k - 1).toLowerCase();
-        ties.push(euTieHTML(B, k, j, `${roundName(B.R, k)} — meciul ${ties.length + 1}`, fbA, fbA));
-      }
-      if (!ties.length && !byes.length) continue;
-      html += `<div class="cc-stage"><div class="cc-stage-t">${k === B.R - 1 ? (isUcl ? '⭐ ' : '🏆 ') : ''}${roundName(B.R, k)}<span class="fill"></span></div>`;
-      html += ties.join('');
-      if (byes.length) html += `<div class="cc-byes">Avansează direct: <b>${byes.map(esc).join('</b>, <b>')}</b></div>`;
-      html += `</div>`;
-    }
+    bracketEl.innerHTML = groupHtml + knockoutHtml;
+    noteEl.innerHTML = `<span>8 participanți · 2 grupe · 6 etape în grupe · 12 meciuri de grupă · 2 semifinale · 1 finală</span>`;
 
-    bracketEl.innerHTML = html || '<div style="color:var(--dim);font-size:13.5px">Niciun meci eliminatoriu disponibil.</div>';
-    bracketEl.querySelectorAll('.cc-tie input').forEach(inp => {
+    bracketEl.querySelectorAll('.cc-match[data-eugroup] input, .cc-tie input').forEach(inp => {
       if (Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
       inp.oninput = () => {
         if (!canEditCC()) return;
-        const card = inp.closest('.cc-tie');
-        const tid = card.dataset.euid;
-        const cName = card.dataset.eucomp;
-        const targetStore = cName === 'ucl' ? ucl : uel;
-        const f = inp.dataset.f;
-        if (!targetStore[tid]) targetStore[tid] = {};
-        targetStore[tid][f] = inp.value === '' ? null : Math.max(0, +inp.value);
+        const card = inp.closest('.cc-match[data-eugroup], .cc-tie');
+        if (!card) return;
+        const id = card.dataset.euid;
+        const cName = card.dataset.eugroup || card.dataset.eucomp;
+        const target = cName === 'ucl' ? ucl : uel;
+        const field = inp.dataset.f;
+        if (!target[id]) target[id] = {};
+        target[id][field] = inp.value === '' ? null : Math.max(0, +inp.value);
+        if (id.includes('_group_')) { delete target[`${cName}_semi1`]; delete target[`${cName}_semi2`]; delete target[`${cName}_final`]; }
+        else if (id.endsWith('_semi1') || id.endsWith('_semi2')) delete target[`${cName}_final`];
         save(true);
-        renderEuComp(cName);
-        const again = document.querySelector(`.cc-tie[data-euid="${tid}"] input[data-f="${f}"]`);
+        renderEuComp(cName); renderSuperCup();
+        const again = document.querySelector(`[data-euid="${id}"] input[data-f="${field}"]`);
         if (again) again.focus();
       };
     });
