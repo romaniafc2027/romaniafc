@@ -577,6 +577,31 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
   .cc-champ .who{font-size:21px}
 }
 
+
+/* --- Radio Taraf Player --- */
+.radio-dock{position:fixed;right:18px;bottom:18px;z-index:85;background:rgba(22,19,29,.96);backdrop-filter:blur(12px);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);transition:.2s}
+.radio-dock.min{padding:8px 12px}
+.radio-dock.min .rd-body{display:none}
+.rd-play{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),#ff7a45);color:#2b1d00;display:grid;place-items:center;cursor:pointer;flex:none;font-weight:900;box-shadow:0 4px 12px rgba(255,196,51,.3)}
+.rd-play:hover{filter:brightness(1.08)}
+.rd-play.on{animation:rdpulse 1.8s infinite}
+@keyframes rdpulse{50%{box-shadow:0 0 0 6px rgba(255,196,51,0)}}
+.rd-body{display:flex;align-items:center;gap:10px;min-width:0}
+.rd-info{min-width:0}
+.rd-title{font-size:12.5px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rd-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+.rd-dot.live{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.rd-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:175px}
+.rd-ch{background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:5px;padding:4px 7px;font-size:11.5px;font-weight:600;cursor:pointer;width:auto}
+.rd-vol{width:64px;accent-color:var(--acc);cursor:pointer}
+.rd-ext{color:var(--muted);display:grid;place-items:center;padding:4px;border-radius:4px;text-decoration:none}
+.rd-ext:hover{color:var(--acc);background:var(--panel3)}
+@media (max-width:860px){
+  .radio-dock{right:10px;bottom:calc(68px + env(safe-area-inset-bottom));padding:8px 10px;gap:8px}
+  .rd-vol{display:none}
+  .rd-sub{max-width:130px}
+}
+
 </style>
 </head>
 <body>
@@ -589,6 +614,26 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 </div>
 <div id="modal-root"></div>
 <div id="toasts"></div>
+
+<!-- Player Radio Arena (Kiss FM + Radio Taraf) -->
+<div class="radio-dock" id="radioDock" aria-label="Player Radio Kiss FM și Radio Taraf">
+  <button type="button" class="rd-play" id="rdPlay" title="Pornește / Oprește Radio" aria-label="Play/Pause">▶</button>
+  <div class="rd-body">
+    <div class="rd-info">
+      <div class="rd-title"><span class="rd-dot" id="rdDot"></span><span id="rdStationName">Kiss FM</span></div>
+      <div class="rd-sub" id="rdStatus">Oprit · Apasă Play</div>
+    </div>
+    <select class="rd-ch" id="rdChannel" title="Alege postul / canalul">
+      <option value="kissfm" data-url="https://www.kissfm.ro/play?streamId=1">Kiss FM</option>
+      <option value="taraf_manele" data-url="https://myradioonline.ro/radio-taraf">Radio Taraf · Manele</option>
+      <option value="taraf_petrecere" data-url="https://myradioonline.ro/radio-taraf">Radio Taraf · Petrecere</option>
+    </select>
+    <input type="range" class="rd-vol" id="rdVol" min="0" max="1" step="0.05" value="0.75" title="Volum">
+    <a class="rd-ext" id="rdExtLink" href="https://www.kissfm.ro/play?streamId=1" target="_blank" rel="noopener" title="Deschide postul într-o filă nouă">↗</a>
+  </div>
+  <button type="button" class="icon-btn" id="rdMin" title="Minimizează / Extinde" style="width:26px;height:26px">–</button>
+</div>
+
 <input type="file" id="importInput" accept="application/json,.json" hidden>
 
 <script>
@@ -2817,6 +2862,132 @@ function mountCampionatCupa(){ CC.mount(); }
 
 /* ---------- start ---------- */
 Sync.init(); render();
+
+/* ---------- Radio Mini-Player (Kiss FM + Radio Taraf) ---------- */
+(() => {
+  const dock = document.getElementById('radioDock');
+  const btn = document.getElementById('rdPlay');
+  const ch = document.getElementById('rdChannel');
+  const vol = document.getElementById('rdVol');
+  const st = document.getElementById('rdStatus');
+  const dot = document.getElementById('rdDot');
+  const nameEl = document.getElementById('rdStationName');
+  const extLink = document.getElementById('rdExtLink');
+  const minBtn = document.getElementById('rdMin');
+  if (!dock || !btn || !ch) return;
+
+  const STREAMS = {
+    kissfm: [
+      'https://live.kissfm.ro/kissfm.aacp',
+      'https://live.kissfm.ro/kissfm.mp3',
+      'https://www.kissfm.ro/play?streamId=1'
+    ],
+    taraf_manele: [
+      'https://listen.radiotaraf.ro/stream',
+      'http://live.radiotaraf.ro:8181/;',
+      'http://asculta.radiotaraf.ro:8181/;'
+    ],
+    taraf_petrecere: [
+      'https://petrecere.radiotaraf.ro/stream',
+      'http://petrecere.radiotaraf.ro:8383/;'
+    ]
+  };
+
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.volume = parseFloat(localStorage.getItem('rt_vol') || '0.75');
+  vol.value = audio.volume;
+
+  const savedCh = localStorage.getItem('arena_radio_ch');
+  if (savedCh && STREAMS[savedCh]) {
+    ch.value = savedCh;
+  }
+
+  let playing = false;
+  let tryIdx = 0;
+
+  function syncStationMeta() {
+    const opt = ch.options[ch.selectedIndex];
+    if (nameEl && opt) nameEl.textContent = opt.text;
+    if (extLink && opt && opt.dataset.url) extLink.href = opt.dataset.url;
+  }
+
+  function currentList() {
+    return STREAMS[ch.value] || STREAMS.kissfm;
+  }
+
+  function setUI(isOn, text, isLive) {
+    playing = isOn;
+    btn.textContent = isOn ? '❚❚' : '▶';
+    btn.classList.toggle('on', isOn);
+    st.textContent = text;
+    dot.classList.toggle('live', !!isLive);
+  }
+
+  function startStream() {
+    const list = currentList();
+    if (tryIdx >= list.length) {
+      setUI(false, 'Deschide cu ↗ (stream blocat)', false);
+      return;
+    }
+    setUI(true, 'Se conectează…', false);
+    audio.src = list[tryIdx];
+    audio.play().then(() => {
+      setUI(true, ch.options[ch.selectedIndex].text + ' · LIVE', true);
+    }).catch(() => {
+      tryIdx++;
+      startStream();
+    });
+  }
+
+  function stopStream() {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    setUI(false, 'Oprit · Apasă Play', false);
+  }
+
+  syncStationMeta();
+
+  btn.onclick = () => {
+    if (playing) {
+      stopStream();
+    } else {
+      tryIdx = 0;
+      startStream();
+    }
+  };
+
+  ch.onchange = () => {
+    localStorage.setItem('arena_radio_ch', ch.value);
+    syncStationMeta();
+    tryIdx = 0;
+    if (playing) startStream();
+    else setUI(false, 'Oprit · Apasă Play', false);
+  };
+
+  vol.oninput = () => {
+    audio.volume = parseFloat(vol.value);
+    localStorage.setItem('rt_vol', vol.value);
+  };
+
+  audio.addEventListener('error', () => {
+    if (!playing) return;
+    tryIdx++;
+    startStream();
+  });
+
+  if (localStorage.getItem('rt_min') === '1') {
+    dock.classList.add('min');
+    minBtn.textContent = '+';
+  }
+  minBtn.onclick = () => {
+    const isMin = dock.classList.toggle('min');
+    minBtn.textContent = isMin ? '+' : '–';
+    localStorage.setItem('rt_min', isMin ? '1' : '0');
+  };
+})();
+
 </script>
 </body>
 </html>
