@@ -3155,7 +3155,7 @@ const CC = (() => {
         const a = ins[0].value, b = ins[1].value;
         if(a==='' || b==='') delete scores[i];
         else scores[i] = [Math.max(0,+a), Math.max(0,+b)];
-        save(true); renderTable(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
+        save(true); renderTable(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
         const done = a!=='' && b!=='';
         row.classList.toggle('done', done);
         row.children[0].className = 'cc-m-home' + (done && +a>+b ? ' cc-win':'');
@@ -3336,7 +3336,7 @@ const CC = (() => {
 
   function renderAll(){
     renderCountSelect(); renderPlayers(); renderDrawInfo();
-    renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
+    renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
   }
 
   function mount(){
@@ -3363,6 +3363,7 @@ const CC = (() => {
     });
     const drawBtn = document.getElementById('cc-drawBtn');
     if(drawBtn) drawBtn.onclick = drawLots;
+    updateEuropeanTabs();
     renderAll();
   }
 
@@ -3535,6 +3536,23 @@ const CC = (() => {
   function isLeagueFinished(){
     const tot = totalMatches();
     return tot > 0 && playedCount() === tot;
+  }
+
+  // Competițiile europene devin vizibile automat numai după încheierea
+  // campionatului și dacă există numărul minim de participanți.
+  function updateEuropeanTabs(){
+    const available = isLeagueFinished() && players.length >= 16;
+    ['ucl','uel'].forEach(comp => {
+      const tab = document.querySelector(`.cc-tab[data-ccp="${comp}"]`);
+      const page = document.getElementById(`cc-p-${comp}`);
+      if (tab) tab.style.display = available ? '' : 'none';
+      if (page) page.style.display = available ? '' : 'none';
+    });
+    if (!available && (activeTab === 'ucl' || activeTab === 'uel')) {
+      activeTab = 'liga';
+      document.querySelectorAll('.cc-tab').forEach(t => t.classList.toggle('on', t.dataset.ccp === activeTab));
+      document.querySelectorAll('.cc-page').forEach(page => page.classList.toggle('on', page.id === 'cc-p-liga'));
+    }
   }
 
   // Pentru formatul cu 18 jucători: locurile 1-8 merg în UCL,
