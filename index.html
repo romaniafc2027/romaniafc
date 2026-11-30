@@ -1821,6 +1821,8 @@ const A = {
         const displayName = (fd.name || '').trim();
         if (!email || !pw){ showAuthErr('Completează adresa de email și parola.'); return false; }
         if (mode === 'register' && pw.length < 6){ showAuthErr('Parola trebuie să aibă cel puțin 6 caractere.'); return false; }
+        const subBtn = $('#mform button[type=submit]');
+        if (subBtn) subBtn.disabled = true;
         try {
           if (mode === 'register'){
             const cred = await fauth.createUserWithEmailAndPassword(email, pw);
@@ -1833,6 +1835,7 @@ const A = {
             await fauth.signInWithEmailAndPassword(email, pw);
             toast('Te-ai autentificat');
           }
+          return true;
         } catch(e){
           const code = e?.code || '';
           const map = {
@@ -1846,6 +1849,7 @@ const A = {
             'auth/network-request-failed': 'Eroare de rețea. Verifică conexiunea la internet.'
           };
           showAuthErr(map[code] || e?.message || 'Eroare de autentificare.');
+          if (subBtn) subBtn.disabled = false;
           return false;
         }
       }
