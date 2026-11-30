@@ -124,7 +124,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .fg label{font-size:12px;color:var(--muted);font-weight:600}
 .fg .hint{font-size:11.5px;color:var(--dim)}
-input[type=text],input[type=number],input[type=search],input[type=datetime-local],select,textarea{background:var(--bg);border:1px solid var(--border2);border-radius:5px;padding:9px 11px;outline:none;width:100%}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=search],input[type=datetime-local],select,textarea{background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:6px;padding:11px 13px;outline:none;width:100%;color-scheme:dark;transition:border-color .15s,box-shadow .15s}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 1000px var(--bg) inset;transition:background-color 5000s ease-in-out 0s}
 input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,196,51,.15)}
 input[type=color]{width:48px;height:38px;border:1px solid var(--border2);border-radius:5px;background:var(--bg);padding:3px;cursor:pointer}
 textarea{min-height:160px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
@@ -1761,10 +1762,14 @@ const A = {
   login: () => {
     if (Sync.mode !== 'cloud') return modal('Mod local', `<p class="muted" style="margin-top:0">Firebase nu este configurat încă, deci nu există conturi reale. Poți intra ca administrator local doar pentru test.</p>`,
       {submit: 'Intră ca admin (test)', onSubmit: () => { auth.role = 'admin'; auth.name = 'Admin local'; render(); toast('Mod local: ești administrator'); }});
-    modal('Autentificare administrator', `<div class="fg"><label>Email</label><input type="email" name="email" required autocomplete="username" placeholder="admin@exemplu.com"></div>
-    <div class="fg"><label>Parolă</label><input type="password" name="pw" required autocomplete="current-password"></div>
-    <p class="dim" style="font-size:12px;margin:0">Doar conturile aprobate în nodul <code>admins</code> pot crea turnee sau modifica rezultate.</p>
-    <button type="button" class="btn ghost sm" data-act="resetPw" style="margin-top:8px;padding-left:0">${ic('lock', 14)}Am uitat parola</button>`, {submit: 'Intră', onSubmit: fd => {
+    modal('Autentificare administrator', `
+      <div class="fg"><label>Adresă de email</label><input type="email" name="email" required autocomplete="username" placeholder="admin@exemplu.com"></div>
+      <div class="fg" style="margin-bottom:8px"><label>Parolă</label><input type="password" name="pw" required autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="row between" style="margin-bottom:14px">
+        <button type="button" class="btn ghost sm" data-act="resetPw" style="padding:4px 0;color:var(--acc)">${ic('lock', 13)} Am uitat parola</button>
+      </div>
+      <div class="banner info" style="margin:0;font-size:12px;padding:10px 12px">${ic('shield', 16)}<div>Doar conturile aprobate în nodul <code>admins</code> pot crea turnee sau modifica rezultate.</div></div>`,
+      {submit: 'Intră în cont', onSubmit: fd => {
       const btn = $('#mform button[type=submit]'); if (btn) btn.disabled = true;
       fauth.signInWithEmailAndPassword(fd.email.trim(), fd.pw).then(() => { closeModal(); toast('Autentificat — se verifică drepturile…'); setTimeout(() => { if (auth.signedIn && isAdmin()) Sync.audit('Autentificare'); }, 2500); })
         .catch(e => { if (btn) btn.disabled = false; const c = e && e.code || '';
