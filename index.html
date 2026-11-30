@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
 <title>Arena FC MOBILE · Creata de ROMANIA FC</title>
-<meta name="theme-color" content="#0d0b12">
+<meta name="theme-color" content="#171422">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -496,7 +496,7 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 /* --- Campionat & Cupa FIFA (integrat) --- */
 .cc-wrap{max-width:1080px;margin:0 auto}
 .cc-sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
-.cc-card{background:linear-gradient(180deg,var(--panel),rgba(22,19,29,.85));border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:18px}
+.cc-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:18px;box-shadow:var(--sh)}
 .cc-card h3{font-size:14px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .cc-hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .cc-hdr h3{margin:0}
@@ -509,7 +509,7 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .cc-page{display:none}
 .cc-page.on{display:block}
 .cc-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-.cc-prow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:0 10px}
+.cc-prow{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:0 10px}
 .cc-prow .num{font-size:11px;color:var(--dim);font-weight:800;min-width:18px}
 .cc-prow input{background:none;border:none;color:var(--text);padding:9px 0;font-size:14px;width:100%;box-shadow:none}
 .cc-prow input:focus{outline:none;box-shadow:none}
@@ -524,11 +524,15 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .cc-tbl td{padding:10px 8px;text-align:right;border-bottom:1px solid rgba(44,38,57,.6);font-variant-numeric:tabular-nums}
 .cc-tbl td:nth-child(1),.cc-tbl td:nth-child(2){text-align:left}
 .cc-tbl tbody tr:last-child td{border-bottom:none}
-.cc-tbl tbody tr:hover td{background:rgba(38,33,50,.45)}
-.cc-pos{color:var(--dim);width:28px;font-weight:700}
+.cc-tbl tbody tr:hover td{background:var(--panel2)}
+html[data-theme="light"] .cc-tbl tbody tr:hover td{background:#eae5f5}
+.cc-pos{color:var(--muted);width:28px;font-weight:700}
 .cc-name{font-weight:700}
 .cc-pts{font-weight:800;color:var(--acc);font-size:15px}
 .cc-tbl tr.p1 .cc-name,.cc-tbl tr.p1 .cc-pos{color:var(--acc);font-weight:800}
+html[data-theme="light"] .cc-pts,
+html[data-theme="light"] .cc-tbl tr.p1 .cc-name,
+html[data-theme="light"] .cc-tbl tr.p1 .cc-pos{color:#9e6b00}
 .cc-gd-pos{color:#22c55e;font-weight:600}
 .cc-gd-neg{color:var(--bad);font-weight:600}
 .cc-round{margin-bottom:18px}
@@ -537,6 +541,8 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .cc-leg{font-size:10px;background:var(--panel2);border:1px solid var(--border2);padding:2px 8px;border-radius:4px;color:var(--muted)}
 .cc-rest{font-size:11.5px;color:var(--muted);font-style:italic;text-transform:none;letter-spacing:0;font-weight:500}
 .cc-match{display:grid;grid-template-columns:1fr 48px 14px 48px 1fr;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--border);padding:9px 12px;border-radius:6px;margin-bottom:6px;transition:.12s}
+html[data-theme="light"] .cc-match.done{background:rgba(229,161,0,.08);border-color:rgba(229,161,0,.45)}
+html[data-theme="light"] .cc-win{color:#9e6b00}
 .cc-match.done{border-color:rgba(255,196,51,.4);background:rgba(255,196,51,.04)}
 .cc-m-home{text-align:right;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc-m-away{text-align:left;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -621,6 +627,234 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
   .rd-sub{max-width:130px}
 }
 
+
+/* === Temă Zi (Light) & Noapte (Dark) === */
+html[data-theme="light"] {
+  --bg: #f6f5fa;
+  --panel: #ffffff;
+  --panel2: #f0eef7;
+  --panel3: #e5e1f0;
+  --border: #d8d2e6;
+  --border2: #bfb6d4;
+  --text: #181426;
+  --muted: #4f4763;
+  --dim: #756b8c;
+  --acc: #e5a100;
+  --acc2: #4364f7;
+  --warn: #e85d22;
+  --bad: #e12d4e;
+  --draw: #64748b;
+  --sh: 0 10px 28px rgba(24, 20, 38, .08);
+}
+
+html[data-theme="light"] body {
+  background: linear-gradient(rgba(24, 20, 38, .028) 1px, transparent 1px) 0 0/100% 32px, var(--bg);
+}
+
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  color-scheme: light;
+}
+
+html[data-theme="light"] input:-webkit-autofill,
+html[data-theme="light"] input:-webkit-autofill:hover,
+html[data-theme="light"] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg) inset;
+}
+
+html[data-theme="light"] .btn.primary,
+html[data-theme="light"] .brand .logo,
+html[data-theme="light"] .mlogo,
+html[data-theme="light"] .rd-play,
+html[data-theme="light"] .rnum,
+html[data-theme="light"] .nav button.on,
+html[data-theme="light"] .cc-tab.on {
+  color: #ffffff;
+}
+html[data-theme="light"] .brand .logo svg,
+html[data-theme="light"] .mlogo svg,
+html[data-theme="light"] .nav button.on svg {
+  stroke: #ffffff;
+  color: #ffffff;
+}
+html[data-theme="light"] .form b.V,
+html[data-theme="light"] .pos.p1,
+html[data-theme="light"] .pick.on .box:after,
+html[data-theme="light"] .setup .step.ok .n {
+  color: #ffffff;
+}
+html[data-theme="light"] .pick.on .box:after {
+  border-color: #ffffff;
+}
+html[data-theme="light"] .mx.V {
+  background: rgba(229, 161, 0, .16);
+  color: #9e6b00;
+}
+html[data-theme="light"] .mx.E {
+  background: rgba(100, 116, 139, .14);
+  color: #334155;
+}
+html[data-theme="light"] .mx.I {
+  background: rgba(225, 45, 78, .14);
+  color: #b91c3c;
+}
+html[data-theme="light"] .chip.ok {
+  color: #966400;
+  border-color: rgba(229, 161, 0, .45);
+  background: rgba(229, 161, 0, .12);
+}
+html[data-theme="light"] .chip.blue {
+  color: #2f4fd6;
+  border-color: rgba(67, 100, 247, .35);
+  background: rgba(67, 100, 247, .1);
+}
+html[data-theme="light"] .banner {
+  color: #8c2f09;
+  background: rgba(232, 93, 34, .1);
+  border-color: rgba(232, 93, 34, .32);
+}
+html[data-theme="light"] .banner.info {
+  color: #243fa8;
+  background: rgba(67, 100, 247, .09);
+  border-color: rgba(67, 100, 247, .28);
+}
+html[data-theme="light"] .banner.bad {
+  color: #9f1239;
+  background: rgba(225, 45, 78, .09);
+  border-color: rgba(225, 45, 78, .3);
+}
+html[data-theme="light"] #topbar {
+  background: rgba(246, 245, 250, 0.88);
+}
+html[data-theme="light"] .radio-dock {
+  background: rgba(255, 255, 255, 0.96);
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .cc-card {
+  background: #ffffff;
+  border-color: #d8d2e6;
+}
+html[data-theme="light"] .cc-tbl th {
+  background: #f0eef7;
+  color: #4f4763;
+  border-bottom-color: #d8d2e6;
+}
+html[data-theme="light"] .cc-tbl td {
+  border-bottom-color: #e6e1f2;
+}
+html[data-theme="light"] .cc-gd-pos {
+  color: #15803d;
+}
+html[data-theme="light"] .cc-pens .lbl {
+  color: #6d28d9;
+}
+
+/* Buton comutare Zi / Noapte */
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border2);
+  background: var(--panel2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: .15s;
+}
+.theme-btn:hover {
+  border-color: var(--acc);
+  background: var(--panel3);
+}
+.theme-btn .ticon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* === Ajustări confort vizual pe telefon === */
+@media (max-width: 860px) {
+  .theme-btn {
+    padding: 7px 9px;
+  }
+  .theme-btn .tlbl {
+    display: none;
+  }
+  html[data-theme="dark"] {
+    --bg: #171422;
+    --panel: #221e31;
+    --panel2: #2b263d;
+    --panel3: #36304c;
+    --border: #3f3754;
+    --border2: #52486c;
+    --text: #f7f4fc;
+    --muted: #c2b8d4;
+    --dim: #9589ab;
+  }
+  html[data-theme="dark"] body {
+    background: #171422 !important;
+    color: var(--text);
+  }
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .cc-card,
+  html[data-theme="dark"] .fx,
+  html[data-theme="dark"] .rsec,
+  html[data-theme="dark"] .h2h-hero,
+  html[data-theme="dark"] .rclose,
+  html[data-theme="dark"] .rcard,
+  html[data-theme="dark"] .rflow .st {
+    background: var(--panel) !important;
+    border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] .cc-match,
+  html[data-theme="dark"] .cc-tie,
+  html[data-theme="dark"] .cc-byes {
+    background: var(--panel2) !important;
+    border-color: var(--border) !important;
+  }
+  html[data-theme="dark"] .cc-prow,
+  html[data-theme="dark"] .scorebtn,
+  html[data-theme="dark"] .sp-game,
+  html[data-theme="dark"] .steps li,
+  html[data-theme="dark"] .lcard .stats div {
+    background: #1b1728 !important;
+    border-color: var(--border2) !important;
+  }
+  html[data-theme="dark"] #topbar {
+    background: rgba(23, 20, 34, 0.92) !important;
+    border-bottom-color: var(--border) !important;
+  }
+  html[data-theme="dark"] #sidebar {
+    background: rgba(28, 24, 41, 0.98) !important;
+    border-top-color: var(--border) !important;
+  }
+  html[data-theme="dark"] .radio-dock {
+    background: rgba(34, 30, 49, 0.98) !important;
+    border-color: var(--border2) !important;
+  }
+  html[data-theme="light"] #sidebar {
+    background: rgba(255, 255, 255, 0.97) !important;
+    border-top-color: var(--border) !important;
+  }
+}
+
+
+/* --- Post-League Champions League & Europa League --- */
+.cc-eu-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);margin-bottom:14px}
+.cc-eu-banner.ready{border-color:rgba(255,196,51,.45);background:rgba(255,196,51,.07)}
+.cc-eu-banner.uel{border-color:rgba(255,122,69,.45);background:rgba(255,122,69,.07)}
+.cc-eu-champ{background:linear-gradient(135deg,rgba(255,196,51,.16),rgba(91,124,255,.08)),var(--panel);border:1px solid rgba(255,196,51,.5);border-radius:8px;padding:18px;text-align:center;margin-bottom:16px}
+.cc-eu-champ.uel{background:linear-gradient(135deg,rgba(255,122,69,.16),rgba(255,196,51,.06)),var(--panel);border-color:rgba(255,122,69,.5)}
+.cc-eu-champ .lbl{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:var(--acc)}
+.cc-eu-champ.uel .lbl{color:var(--warn)}
+.cc-eu-champ .who{font-size:24px;font-weight:900;margin-top:6px;font-family:Sora,Manrope,sans-serif}
+.cc-eu-seeds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cc-eu-seed{font-size:11.5px;padding:4px 9px;border-radius:5px;background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+.cc-eu-seed b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -1084,7 +1318,7 @@ function renderTop(){
   const t = T();
   const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
   $('#topbar').innerHTML = `<div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
-    <div class="sp"></div><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
+    <div class="sp"></div><button type="button" class="theme-btn" data-act="toggleTheme" title="Comută între versiunea de zi și versiunea de noapte"><span class="ticon" id="themeIcon">${currentTheme() === 'light' ? '🌙' : '☀️'}</span><span class="tlbl" id="themeLabel">${currentTheme() === 'light' ? 'Noapte' : 'Zi'}</span></button><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
     ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : isAdmin() ? esc(auth.name || 'Admin') : 'Fără drepturi'}</span></button>`
       : `<button class="btn sm primary" data-act="login">${ic('lock', 15)}<span class="btxt">Autentificare</span></button>`}`;
 }
@@ -1617,7 +1851,14 @@ function drawFixture(t, f){
 }
 
 /* ---------- capturi imagine (PNG) ---------- */
-const CV = {bg: '#0d0b12', panel: '#16131d', panel2: '#1f1a29', border: '#352e45', text: '#f3eff8', muted: '#a59cb6', dim: '#6f6683', acc: '#ffc433', warn: '#ff7a45', bad: '#ff4d6d'};
+const CV_DARK = {bg: '#0d0b12', panel: '#16131d', panel2: '#1f1a29', border: '#352e45', text: '#f3eff8', muted: '#a59cb6', dim: '#6f6683', acc: '#ffc433', warn: '#ff7a45', bad: '#ff4d6d'};
+const CV_LIGHT = {bg: '#f6f5fa', panel: '#ffffff', panel2: '#ece8f5', border: '#cfc8e0', text: '#181426', muted: '#4f4763', dim: '#756b8c', acc: '#d99800', warn: '#e85d22', bad: '#e12d4e'};
+const CV = new Proxy({}, {
+  get(_, prop) {
+    const pal = currentTheme() === 'light' ? CV_LIGHT : CV_DARK;
+    return pal[prop];
+  }
+});
 const FT = (w, px) => `${w} ${px}px Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
 function hexA(h, a){ const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return `rgba(100,116,139,${a})`; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 function rr(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
@@ -2119,6 +2360,8 @@ function vCampionatCupa(){
     <div class="cc-tabs">
       <button type="button" class="cc-tab on" data-ccp="liga">🏅 Campionat</button>
       <button type="button" class="cc-tab" data-ccp="cupa">🏆 Cupă</button>
+      <button type="button" class="cc-tab" data-ccp="ucl">⭐ Champions League</button>
+      <button type="button" class="cc-tab" data-ccp="uel">🟠 Europa League</button>
       <button type="button" class="cc-tab" data-ccp="stats">📊 Statistici</button>
     </div>
 
@@ -2159,6 +2402,30 @@ function vCampionatCupa(){
       </div>
     </div>
 
+    <!-- ============ CHAMPIONS LEAGUE (DUPĂ CAMPIONAT) ============ -->
+    <div class="cc-page" id="cc-p-ucl">
+      <div id="cc-ucl-champ"></div>
+      <div id="cc-ucl-status"></div>
+      <div class="cc-card">
+        <h3>${ic('star', 16)}Champions League · Tablou eliminatoriu</h3>
+        <div id="cc-ucl-seeds" class="cc-eu-seeds"></div>
+        <div id="cc-ucl-bracket"></div>
+        <div class="cc-stats" id="cc-ucl-note"></div>
+      </div>
+    </div>
+
+    <!-- ============ EUROPA LEAGUE (DUPĂ CAMPIONAT) ============ -->
+    <div class="cc-page" id="cc-p-uel">
+      <div id="cc-uel-champ"></div>
+      <div id="cc-uel-status"></div>
+      <div class="cc-card">
+        <h3>${ic('trophy', 16)}Europa League · Tablou eliminatoriu</h3>
+        <div id="cc-uel-seeds" class="cc-eu-seeds"></div>
+        <div id="cc-uel-bracket"></div>
+        <div class="cc-stats" id="cc-uel-note"></div>
+      </div>
+    </div>
+
     <!-- ============ STATISTICI ============ -->
     <div class="cc-page" id="cc-p-stats">
       <div class="row between" style="margin-bottom:14px">
@@ -2191,6 +2458,7 @@ const CC = (() => {
   let scores = {};
   let cup = {};
   let cupUnlocked = false;
+  let ucl = {}, uel = {};
   let draw = null;
   let customTur = null;
 
@@ -2276,7 +2544,7 @@ const CC = (() => {
     SCHEDULE.forEach((L, ri) => L.matches.forEach(m => FLAT.push({round:ri, h:m[0], a:m[1]})));
   }
 
-  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, draw, customTur}; }
+  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, ucl, uel, draw, customTur}; }
 
   function canEditCC(allowEmblemOnly = false){
     if(allowEmblemOnly) return true;
@@ -2306,7 +2574,7 @@ const CC = (() => {
         emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
         ensureEmblems();
         scores = d.scores || {}; cup = d.cup || {};
-        cupUnlocked = !!d.cupUnlocked; draw = d.draw || null;
+        cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; draw = d.draw || null;
         customTur = Array.isArray(d.customTur) ? d.customTur : null;
       }
     }catch(e){}
@@ -2351,7 +2619,7 @@ const CC = (() => {
     confirmBox('Ștergi TOT din Campionat & Cupă — nume, campionat și cupă? Nu se poate anula.', () => {
       players = players.map((_,i)=>'Jucător '+(i+1));
       emblems = players.map((_,i)=>defaultEmblem(i));
-      scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
+      scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; draw = null; customTur = null;
       rebuildSchedule(); save(true); renderAll(); toast('Resetare completă');
     }, 'Resetează tot');
   }
@@ -2369,7 +2637,7 @@ const CC = (() => {
       players = players.slice(0, n);
       emblems = emblems.slice(0, n);
     }
-    scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
+    scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; draw = null; customTur = null;
     rebuildSchedule(); save(true); renderAll();
     toast(n + ' jucători · ' + totalMatches() + ' meciuri');
   }
@@ -2446,7 +2714,7 @@ const CC = (() => {
     ensureEmblems();
     players = perm.map(i => players[i]);
     emblems = perm.map(i => emblems[i]);
-    scores = {}; cup = {}; cupUnlocked = false; customTur = null;
+    scores = {}; cup = {}; cupUnlocked = false; ucl = {}; uel = {}; customTur = null;
     draw = { src, when: new Date().toISOString(), order: players.slice() };
     if(btn){ btn.disabled = false; btn.textContent = '🎲 Trage la sorți programul'; }
     rebuildSchedule(); save(true); renderAll(); toast('Program tras la sorți ✓');
@@ -2951,7 +3219,7 @@ const CC = (() => {
 
   function renderAll(){
     renderCountSelect(); renderPlayers(); renderDrawInfo();
-    renderTable(); renderFixtures(); renderCup(); renderStats();
+    renderTable(); renderFixtures(); renderCup(); renderEuComp('ucl'); renderEuComp('uel'); renderStats();
   }
 
   function mount(){
@@ -3068,6 +3336,8 @@ const CC = (() => {
           scores = {};
           cup = {};
           cupUnlocked = false;
+          ucl = {};
+          uel = {};
           rebuildSchedule();
           save(true);
           renderAll();
@@ -3114,11 +3384,249 @@ const CC = (() => {
     }
   }
 
-  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport, openManualSchedule };
+
+  function isLeagueFinished(){
+    const tot = totalMatches();
+    return tot > 0 && playedCount() === tot;
+  }
+
+  function getEuParticipants(comp){
+    const table = computeTable();
+    const ranked = table.map(r => r.i);
+    const n = ranked.length;
+    if (n < 2) return [];
+    const half = Math.ceil(n / 2);
+    if (comp === 'ucl') return ranked.slice(0, half);
+    return ranked.slice(half);
+  }
+
+  function buildEuBracket(comp){
+    const store = comp === 'ucl' ? ucl : uel;
+    const entrants = getEuParticipants(comp);
+    const n = entrants.length;
+    if (n < 2) return null;
+    const S = Math.max(2, 1 << Math.ceil(Math.log2(n)));
+    const R = Math.round(Math.log2(S));
+    const order = seedOrder(S);
+    const memo = {};
+    const id = (k, j) => comp + '_r' + k + 'm' + j;
+    const seedPlayer = s => s <= n ? entrants[s - 1] : 'BYE';
+
+    function resolveEuTie(tid, hi, ai){
+      if (hi == null || ai == null || hi === 'BYE' || ai === 'BYE') return null;
+      const m = store[tid];
+      if (!m || m.h == null || m.a == null) return null;
+      if (m.h > m.a) return {w: hi, l: ai};
+      if (m.a > m.h) return {w: ai, l: hi};
+      if (m.ph == null || m.pa == null || m.ph === m.pa) return null;
+      return m.ph > m.pa ? {w: hi, l: ai} : {w: ai, l: hi};
+    }
+
+    function parts(k, j){
+      const key = 'p' + k + '_' + j;
+      if (key in memo) return memo[key];
+      const v = (k === 0)
+        ? [seedPlayer(order[2 * j]), seedPlayer(order[2 * j + 1])]
+        : [win(k - 1, 2 * j), win(k - 1, 2 * j + 1)];
+      memo[key] = v;
+      return v;
+    }
+
+    function win(k, j){
+      const key = 'w' + k + '_' + j;
+      if (key in memo) return memo[key];
+      const [x, y] = parts(k, j);
+      let r;
+      if (x === 'BYE' && y === 'BYE') r = 'BYE';
+      else if (x === 'BYE') r = y;
+      else if (y === 'BYE') r = x;
+      else {
+        const t = resolveEuTie(id(k, j), x, y);
+        r = t ? t.w : null;
+      }
+      memo[key] = r;
+      return r;
+    }
+
+    function lose(k, j){
+      const [x, y] = parts(k, j);
+      if (x === 'BYE' || y === 'BYE' || x == null || y == null) return null;
+      const t = resolveEuTie(id(k, j), x, y);
+      return t ? t.l : null;
+    }
+
+    const seedOfPlayer = pid => {
+      if (pid == null || pid === 'BYE') return null;
+      const pos = entrants.indexOf(pid);
+      return pos >= 0 ? pos + 1 : null;
+    };
+
+    return {comp, store, entrants, n, S, R, parts, win, lose, id, seedOfPlayer, resolveEuTie, count: k => S >> (k + 1)};
+  }
+
+  function euTieHTML(B, k, j, title, fbA, fbB){
+    const id = B.id(k, j);
+    const [hi, ai] = B.parts(k, j);
+    const live = hi != null && ai != null && hi !== 'BYE' && ai !== 'BYE';
+    const m = B.store[id] || {};
+    const eq = live && m.h != null && m.a != null && m.h === m.a;
+    const res = live ? B.resolveEuTie(id, hi, ai) : null;
+    const hw = res && res.w === hi, aw = res && res.w === ai;
+    const sA = live ? `<span class="cc-seed">#${B.seedOfPlayer(hi)}</span>` : '';
+    const sB = live ? `<span class="cc-seed">#${B.seedOfPlayer(ai)}</span>` : '';
+    const nameA = (hi == null || hi === 'BYE') ? (fbA || '—') : players[hi];
+    const nameB = (ai == null || ai === 'BYE') ? (fbB || '—') : players[ai];
+    const embA = (hi != null && hi !== 'BYE') ? playerEmblem(hi, 22) : '';
+    const embB = (ai != null && ai !== 'BYE') ? playerEmblem(ai, 22) : '';
+    return `<div class="cc-tie ${live ? '' : 'pending'} ${res ? 'decided' : ''}" data-euid="${id}" data-eucomp="${B.comp}">
+      <div class="cc-tie-h">${esc(title)}</div>
+      <div class="cc-tie-row">
+        <div class="cc-m-home ${hw ? 'cc-win' : ''}"><span class="cc-pl-cell"><span>${esc(nameA)}</span>${sA}${embA}</span></div>
+        <input type="number" min="0" max="99" data-f="h" ${live ? '' : 'disabled'} value="${m.h ?? ''}">
+        <div class="cc-dash">–</div>
+        <input type="number" min="0" max="99" data-f="a" ${live ? '' : 'disabled'} value="${m.a ?? ''}">
+        <div class="cc-m-away ${aw ? 'cc-win' : ''}"><span class="cc-pl-cell">${embB}${sB}<span>${esc(nameB)}</span></span></div>
+      </div>
+      <div class="cc-pens ${eq ? 'on' : ''}">
+        <div class="lbl">după penalty-uri</div>
+        <input type="number" min="0" max="99" data-f="ph" ${live ? '' : 'disabled'} value="${m.ph ?? ''}">
+        <div class="cc-dash">–</div>
+        <input type="number" min="0" max="99" data-f="pa" ${live ? '' : 'disabled'} value="${m.pa ?? ''}">
+        <div class="note">prelungiri, apoi 11 m</div>
+      </div>
+    </div>`;
+  }
+
+  function resetEuComp(comp){
+    if (!canEditCC()) return;
+    const label = comp === 'ucl' ? 'Champions League' : 'Europa League';
+    confirmBox(`Ștergi toate rezultatele din <b>${label}</b>?`, () => {
+      if (comp === 'ucl') ucl = {}; else uel = {};
+      save(true);
+      renderEuComp(comp);
+      toast(`${label} resetată`);
+    }, 'Resetează');
+  }
+
+  function renderEuComp(comp){
+    const bracketEl = document.getElementById(`cc-${comp}-bracket`);
+    const statusEl = document.getElementById(`cc-${comp}-status`);
+    const champEl = document.getElementById(`cc-${comp}-champ`);
+    const seedsEl = document.getElementById(`cc-${comp}-seeds`);
+    const noteEl = document.getElementById(`cc-${comp}-note`);
+    if (!bracketEl || !statusEl || !champEl || !seedsEl || !noteEl) return;
+
+    const isUcl = comp === 'ucl';
+    const title = isUcl ? 'Champions League' : 'Europa League';
+    const finished = isLeagueFinished();
+    const B = buildEuBracket(comp);
+    const entrants = B ? B.entrants : [];
+
+    seedsEl.innerHTML = entrants.length
+      ? entrants.map((pid, idx) => `<span class="cc-eu-seed"><b>#${idx + 1}</b> ${esc(players[pid])}</span>`).join('')
+      : '';
+
+    statusEl.innerHTML = `
+      <div class="cc-eu-banner ${finished ? 'ready' : ''} ${!isUcl ? 'uel' : ''}">
+        <div>
+          <b>${title}</b> · ${isUcl ? 'Jumătatea superioară a clasamentului campionatului' : 'Jumătatea inferioară a clasamentului campionatului'}
+          <div class="muted" style="font-size:12px;margin-top:2px">${finished
+            ? `Campionatul este gata (${playedCount()}/${totalMatches()} meciuri jucate) — tabloul ${title} este activ.`
+            : `Se activează automat după finalizarea campionatului (${playedCount()}/${totalMatches()} meciuri jucate). Poți consulta tabloul provizoriu.`
+          }</div>
+        </div>
+        <button type="button" class="btn sm danger adm" onclick="CC.resetEu('${comp}')">${ic('undo', 13)}Resetează ${title}</button>
+      </div>`;
+
+    if (!B || B.n < 2){
+      champEl.innerHTML = '';
+      bracketEl.innerHTML = '<div style="color:var(--dim);font-size:13.5px">Sunt necesari cel puțin 2 jucători în această competiție.</div>';
+      noteEl.innerHTML = '';
+      return;
+    }
+
+    const winner = B.win(B.R - 1, 0);
+    champEl.innerHTML = (winner != null && winner !== 'BYE')
+      ? `<div class="cc-eu-champ ${!isUcl ? 'uel' : ''}">
+          <div class="lbl">${isUcl ? '⭐ Campioana Champions League' : '🟠 Câștigătoarea Europa League'}</div>
+          <div style="margin:10px auto 4px;display:flex;justify-content:center">${playerEmblem(winner, 52)}</div>
+          <div class="who">${esc(players[winner])}</div>
+        </div>`
+      : '';
+
+    const byeCount = B.S - B.n;
+    noteEl.innerHTML = `<span>${B.n} participanți · tablou de ${B.S}${byeCount ? ` · primii ${byeCount} capi de serie au BYE în primul tur` : ''}</span>`;
+
+    let html = '';
+    for (let k = 0; k < B.R; k++){
+      const ties = [], byes = [];
+      for (let j = 0; j < B.count(k); j++){
+        const [x, y] = B.parts(k, j);
+        if (x === 'BYE' && y === 'BYE') continue;
+        if (x === 'BYE' || y === 'BYE'){
+          const who = x === 'BYE' ? y : x;
+          if (who != null && who !== 'BYE') byes.push(players[who]);
+          continue;
+        }
+        const fbA = k === 0 ? null : 'câștigător ' + roundName(B.R, k - 1).toLowerCase();
+        ties.push(euTieHTML(B, k, j, `${roundName(B.R, k)} — meciul ${ties.length + 1}`, fbA, fbA));
+      }
+      if (!ties.length && !byes.length) continue;
+      html += `<div class="cc-stage"><div class="cc-stage-t">${k === B.R - 1 ? (isUcl ? '⭐ ' : '🏆 ') : ''}${roundName(B.R, k)}<span class="fill"></span></div>`;
+      html += ties.join('');
+      if (byes.length) html += `<div class="cc-byes">Avansează direct: <b>${byes.map(esc).join('</b>, <b>')}</b></div>`;
+      html += `</div>`;
+    }
+
+    bracketEl.innerHTML = html || '<div style="color:var(--dim);font-size:13.5px">Niciun meci eliminatoriu disponibil.</div>';
+    bracketEl.querySelectorAll('.cc-tie input').forEach(inp => {
+      if (Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
+      inp.oninput = () => {
+        if (!canEditCC()) return;
+        const card = inp.closest('.cc-tie');
+        const tid = card.dataset.euid;
+        const cName = card.dataset.eucomp;
+        const targetStore = cName === 'ucl' ? ucl : uel;
+        const f = inp.dataset.f;
+        if (!targetStore[tid]) targetStore[tid] = {};
+        targetStore[tid][f] = inp.value === '' ? null : Math.max(0, +inp.value);
+        save(true);
+        renderEuComp(cName);
+        const again = document.querySelector(`.cc-tie[data-euid="${tid}"] input[data-f="${f}"]`);
+        if (again) again.focus();
+      };
+    });
+  }
+
+  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport, openManualSchedule, resetEu: resetEuComp };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
+/* ---------- temă zi / noapte ---------- */
+const THEME_KEY = 'arena_fc_theme_v1';
+function currentTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  return saved === 'light' || saved === 'dark' ? saved : 'dark';
+}
+function applyTheme(theme) {
+  const tMode = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', tMode);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', tMode === 'light' ? '#f6f5fa' : '#171422');
+  const icon = document.getElementById('themeIcon');
+  const lbl = document.getElementById('themeLabel');
+  if (icon) icon.textContent = tMode === 'light' ? '🌙' : '☀️';
+  if (lbl) lbl.textContent = tMode === 'light' ? 'Noapte' : 'Zi';
+}
+A.toggleTheme = () => {
+  const next = currentTheme() === 'light' ? 'dark' : 'light';
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+  toast(next === 'light' ? 'Versiunea de zi activată ☀️' : 'Versiunea de noapte activată 🌙');
+};
+
 /* ---------- start ---------- */
+applyTheme(currentTheme());
 Sync.init(); render();
 
 /* ---------- Radio Mini-Player (Kiss FM + Radio Taraf) ---------- */
