@@ -588,6 +588,15 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 }
 
 
+
+/* Embleme jucatori in Campionat & Cupa */
+.cc-emb{object-fit:contain;flex:none;display:inline-block;vertical-align:middle}
+.cc-emb-btn{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;transition:transform .12s}
+.cc-emb-btn:hover{transform:scale(1.12)}
+.cc-pl-cell{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.cc-m-home .cc-pl-cell{justify-content:flex-end}
+.cc-m-away .cc-pl-cell{justify-content:flex-start}
+
 /* --- Radio Taraf Player --- */
 .radio-dock{position:fixed;right:18px;bottom:18px;z-index:85;background:rgba(22,19,29,.96);backdrop-filter:blur(12px);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);transition:.2s}
 .radio-dock.min{padding:8px 12px}
@@ -2178,11 +2187,36 @@ const CC = (() => {
   const MIN_P = 3, MAX_P = 36;
 
   let players = ['Jucător 1','Jucător 2','Jucător 3','Jucător 4','Jucător 5','Jucător 6'];
+  let emblems = [];
   let scores = {};
   let cup = {};
   let cupUnlocked = false;
   let draw = null;
   let customTur = null;
+
+  const defaultEmblem = (i) => ({
+    color: COLORS[i % COLORS.length],
+    short: '',
+    img: ''
+  });
+
+  function ensureEmblems(){
+    while(emblems.length < players.length) emblems.push(defaultEmblem(emblems.length));
+    if(emblems.length > players.length) emblems = emblems.slice(0, players.length);
+  }
+
+  function playerEmblem(idx, size = 24){
+    ensureEmblems();
+    const name = players[idx] || ('J' + (idx + 1));
+    const em = emblems[idx] || defaultEmblem(idx);
+    if (em.img) {
+      return `<img class="cc-emb" src="${em.img}" alt="" style="width:${size}px;height:${size}px">`;
+    }
+    const cleanIni = (em.short || name.replace(/[^a-zA-Z0-9ĂÂÎȘȚăâîșț]/g, '').slice(0, 3) || ('J' + (idx + 1))).slice(0, 3).toUpperCase();
+    const uidG = 'ccg_' + idx + '_' + size;
+    const col = em.color || COLORS[idx % COLORS.length];
+    return `<svg class="cc-emb" width="${size}" height="${size}" viewBox="0 0 40 44"><defs><linearGradient id="${uidG}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${esc(col)}"/><stop offset="1" stop-color="${esc(col)}" stop-opacity=".6"/></linearGradient></defs><path d="M20 1.5 L37.5 7.5 V20 C37.5 31.5 30 38.5 20 42.5 C10 38.5 2.5 31.5 2.5 20 V7.5 Z" fill="url(#${uidG})" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/><text x="20" y="25.5" text-anchor="middle" font-family="system-ui,Arial" font-size="${cleanIni.length > 2 ? 10 : 12.5}" font-weight="900" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.4)" stroke-width="2">${esc(cleanIni)}</text></svg>`;
+  }
   let activeTab = 'liga';
   let statsScope = 'all';
   let statsSort = {key: 'pts', dir: -1};
@@ -2242,9 +2276,10 @@ const CC = (() => {
     SCHEDULE.forEach((L, ri) => L.matches.forEach(m => FLAT.push({round:ri, h:m[0], a:m[1]})));
   }
 
-  function getState(){ return {players, scores, cup, cupUnlocked, draw, customTur}; }
+  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, draw, customTur}; }
 
-  function canEditCC(){
+  function canEditCC(allowEmblemOnly = false){
+    if(allowEmblemOnly) return true;
     if(Sync.mode === 'cloud' && !isAdmin()){
       toast('Doar administratorii pot modifica Campionatul & Cupa', 'warn');
       return false;
@@ -2252,8 +2287,8 @@ const CC = (() => {
     return true;
   }
 
-  function save(silent){
-    if(!canEditCC()) return;
+  function save(silent, allowEmblemOnly = false){
+    if(!canEditCC(allowEmblemOnly)) return;
     try{
       localStorage.setItem(KEY, JSON.stringify(getState()));
       if(!silent) toast('Campionat salvat ✓');
@@ -2268,6 +2303,8 @@ const CC = (() => {
       const d = JSON.parse(raw);
       if(d && Array.isArray(d.players) && d.players.length >= MIN_P){
         players = d.players.slice(0, MAX_P);
+        emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+        ensureEmblems();
         scores = d.scores || {}; cup = d.cup || {};
         cupUnlocked = !!d.cupUnlocked; draw = d.draw || null;
         customTur = Array.isArray(d.customTur) ? d.customTur : null;
@@ -2291,6 +2328,8 @@ const CC = (() => {
         const d = JSON.parse(e.target.result);
         if(!Array.isArray(d.players) || d.players.length < MIN_P) throw new Error('fără jucători');
         players = d.players.slice(0, MAX_P);
+        emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+        ensureEmblems();
         scores = d.scores || {}; cup = d.cup || {};
         cupUnlocked = !!d.cupUnlocked; draw = d.draw || null;
         rebuildSchedule(); save(true); renderAll(); toast('Import reușit ✓');
@@ -2311,6 +2350,7 @@ const CC = (() => {
     if(!canEditCC()) return;
     confirmBox('Ștergi TOT din Campionat & Cupă — nume, campionat și cupă? Nu se poate anula.', () => {
       players = players.map((_,i)=>'Jucător '+(i+1));
+      emblems = players.map((_,i)=>defaultEmblem(i));
       scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
       rebuildSchedule(); save(true); renderAll(); toast('Resetare completă');
     }, 'Resetează tot');
@@ -2321,9 +2361,13 @@ const CC = (() => {
   function applyPlayerCount(n){
     if(!canEditCC()) return;
     if(n > nP()){
-      while(players.length < n) players.push('Jucător ' + (players.length + 1));
+      while(players.length < n){
+        emblems.push(defaultEmblem(players.length));
+        players.push('Jucător ' + (players.length + 1));
+      }
     } else {
       players = players.slice(0, n);
+      emblems = emblems.slice(0, n);
     }
     scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
     rebuildSchedule(); save(true); renderAll();
@@ -2399,7 +2443,9 @@ const CC = (() => {
       perm = cryptoPerm(nP());
       src = 'generator criptografic din browser';
     }
+    ensureEmblems();
     players = perm.map(i => players[i]);
+    emblems = perm.map(i => emblems[i]);
     scores = {}; cup = {}; cupUnlocked = false; customTur = null;
     draw = { src, when: new Date().toISOString(), order: players.slice() };
     if(btn){ btn.disabled = false; btn.textContent = '🎲 Trage la sorți programul'; }
@@ -2432,14 +2478,51 @@ const CC = (() => {
       Ordinea trasă: ${draw.order.map((p,i)=>`<b>${i+1}.</b> ${esc(p)}`).join(' · ')}`;
   }
 
+  function editEmblem(idx){
+    ensureEmblems();
+    const em = emblems[idx] || defaultEmblem(idx);
+    const pName = players[idx] || ('Jucător ' + (idx + 1));
+    modal('Emblemă · ' + esc(pName), `
+      <div class="frow">
+        <div class="fg"><label>Inițiale scut (max 3)</label><input type="text" name="short" maxlength="3" value="${esc(em.short || '')}" placeholder="ex: RFC"></div>
+        <div class="fg"><label>Culoare scut</label><div class="row"><input type="color" name="color" value="${esc(em.color || COLORS[idx % COLORS.length])}"><span class="hint">culoarea fundalului</span></div></div>
+      </div>
+      <div class="fg"><label>Sau încarcă o emblemă (PNG/JPG/SVG)</label>
+        <div class="uploader">
+          <div class="prev" id="ccEmbPrev">${em.img ? `<img src="${em.img}">` : playerEmblem(idx, 46)}</div>
+          <div>
+            <input type="file" accept="image/*" data-img="img" data-prev="ccEmbPrev">
+            <input type="hidden" name="img" value="${esc(em.img || '')}">
+            <div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-act="clearImg" data-f="img" data-prev="ccEmbPrev">Elimină imaginea</button></div>
+            <div class="hint">Fără imagine se folosește scutul colorat cu inițiale.</div>
+          </div>
+        </div>
+      </div>`, {
+      submit: 'Salvează emblema',
+      onSubmit: fd => {
+        emblems[idx] = {
+          color: fd.color || COLORS[idx % COLORS.length],
+          short: (fd.short || '').trim().toUpperCase().slice(0, 3),
+          img: fd.img || ''
+        };
+        save(true, true);
+        renderAll();
+        toast('Emblema a fost actualizată ✓');
+      }
+    });
+  }
+
   function renderPlayers(){
     const el = document.getElementById('cc-players');
     if(!el) return;
+    ensureEmblems();
     el.innerHTML = '';
     players.forEach((p,i)=>{
       const row = document.createElement('div');
       row.className = 'cc-prow';
-      row.innerHTML = `<span class="num">${i+1}</span>`;
+      row.innerHTML = `<span class="num">${i+1}</span><button type="button" class="cc-emb-btn" title="Personalizează emblema">${playerEmblem(i, 24)}</button>`;
+      const embBtn = row.querySelector('.cc-emb-btn');
+      embBtn.onclick = () => editEmblem(i);
       const inp = document.createElement('input');
       inp.value = p; inp.maxLength = 18; inp.placeholder = 'Nume jucător';
       if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
@@ -2447,7 +2530,8 @@ const CC = (() => {
         if(!canEditCC()) return;
         players[i] = inp.value || ('Jucător '+(i+1));
         if(draw && draw.order[i] !== undefined) draw.order[i] = players[i];
-        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderCup();
+        embBtn.innerHTML = playerEmblem(i, 24);
+        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderCup(); renderStats();
       };
       row.appendChild(inp);
       el.appendChild(row);
@@ -2481,7 +2565,7 @@ const CC = (() => {
       const tr = document.createElement('tr');
       if(any && pos===0) tr.className='p1';
       const cls = r.ga>0?'cc-gd-pos':(r.ga<0?'cc-gd-neg':'');
-      tr.innerHTML = `<td class="cc-pos">${pos+1}</td><td class="cc-name">${esc(r.n)}</td>
+      tr.innerHTML = `<td class="cc-pos">${pos+1}</td><td class="cc-name"><span class="cc-pl-cell">${playerEmblem(r.i, 22)}<span>${esc(r.n)}</span></span></td>
         <td>${r.mj}</td><td>${r.v}</td><td>${r.e}</td><td>${r.p}</td>
         <td class="hide">${r.gm}</td><td class="hide">${r.gp}</td>
         <td class="${cls}">${r.ga>0?'+'+r.ga:r.ga}</td><td class="cc-pts">${r.pct}</td>`;
@@ -2522,11 +2606,11 @@ const CC = (() => {
         const row = document.createElement('div');
         row.className = 'cc-match' + (s ? ' done' : '');
         row.innerHTML = `
-          <div class="cc-m-home ${s&&s[0]>s[1]?'cc-win':''}">${esc(players[m[0]])}</div>
+          <div class="cc-m-home ${s&&s[0]>s[1]?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(players[m[0]])}</span>${playerEmblem(m[0], 22)}</span></div>
           <input type="number" min="0" max="99" value="${s?s[0]:''}" data-i="${idx}">
           <div class="cc-dash">–</div>
           <input type="number" min="0" max="99" value="${s?s[1]:''}" data-i="${idx}">
-          <div class="cc-m-away ${s&&s[1]>s[0]?'cc-win':''}">${esc(players[m[1]])}</div>`;
+          <div class="cc-m-away ${s&&s[1]>s[0]?'cc-win':''}"><span class="cc-pl-cell">${playerEmblem(m[1], 22)}<span>${esc(players[m[1]])}</span></span></div>`;
         d.appendChild(row);
       });
       return d;
@@ -2652,14 +2736,16 @@ const CC = (() => {
     const sB = live ? `<span class="cc-seed">L${B.seedOfPlayer(ai)}</span>` : '';
     const nameA = (hi == null || hi === 'BYE') ? (fbA || '—') : players[hi];
     const nameB = (ai == null || ai === 'BYE') ? (fbB || '—') : players[ai];
+    const embA = (hi != null && hi !== 'BYE') ? playerEmblem(hi, 22) : '';
+    const embB = (ai != null && ai !== 'BYE') ? playerEmblem(ai, 22) : '';
     return `<div class="cc-tie ${live?'':'pending'} ${res?'decided':''}" data-id="${id}">
       <div class="cc-tie-h">${esc(title)}</div>
       <div class="cc-tie-row">
-        <div class="cc-m-home ${hw?'cc-win':''}">${esc(nameA)}${sA}</div>
+        <div class="cc-m-home ${hw?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(nameA)}</span>${sA}${embA}</span></div>
         <input type="number" min="0" max="99" data-f="h" ${live?'':'disabled'} value="${m.h??''}">
         <div class="cc-dash">–</div>
         <input type="number" min="0" max="99" data-f="a" ${live?'':'disabled'} value="${m.a??''}">
-        <div class="cc-m-away ${aw?'cc-win':''}">${sB}${esc(nameB)}</div>
+        <div class="cc-m-away ${aw?'cc-win':''}"><span class="cc-pl-cell">${embB}${sB}<span>${esc(nameB)}</span></span></div>
       </div>
       <div class="cc-pens ${eq?'on':''}">
         <div class="lbl">după penalty-uri</div>
@@ -2687,6 +2773,7 @@ const CC = (() => {
     const cb = document.getElementById('cc-champ-box');
     cb.innerHTML = (ready && champWinner != null && champWinner !== 'BYE')
       ? `<div class="cc-champ"><div class="lbl">🏆 Câștigătorul cupei</div>
+         <div style="margin:10px auto 4px;display:flex;justify-content:center">${playerEmblem(champWinner, 56)}</div>
          <div class="who">${esc(players[champWinner])}</div></div>` : '';
 
     const byeCount = B.S - B.n;
@@ -2733,11 +2820,11 @@ const CC = (() => {
           <div class="cc-tie ${live?'':'pending'} ${res?'decided':''}" data-id="tp">
             <div class="cc-tie-h">Învinșii din semifinale</div>
             <div class="cc-tie-row">
-              <div class="cc-m-home ${res&&res.w===l0?'cc-win':''}">${esc(l0!=null?players[l0]:'învins semifinala 1')}</div>
+              <div class="cc-m-home ${res&&res.w===l0?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(l0!=null?players[l0]:'învins semifinala 1')}</span>${l0!=null?playerEmblem(l0,22):''}</span></div>
               <input type="number" min="0" max="99" data-f="h" ${live?'':'disabled'} value="${m.h??''}">
               <div class="cc-dash">–</div>
               <input type="number" min="0" max="99" data-f="a" ${live?'':'disabled'} value="${m.a??''}">
-              <div class="cc-m-away ${res&&res.w===l1?'cc-win':''}">${esc(l1!=null?players[l1]:'învins semifinala 2')}</div>
+              <div class="cc-m-away ${res&&res.w===l1?'cc-win':''}"><span class="cc-pl-cell">${l1!=null?playerEmblem(l1,22):''}<span>${esc(l1!=null?players[l1]:'învins semifinala 2')}</span></span></div>
             </div>
             <div class="cc-pens ${eq?'on':''}">
               <div class="lbl">după penalty-uri</div>
@@ -2824,7 +2911,7 @@ const CC = (() => {
     const all = computeStats(statsScope);
     const played = all.filter(x => x.d > 0);
     const top = (arr, fn, n = 6) => arr.slice().sort(fn).slice(0, n);
-    const plBadge = x => `<div class="pl"><span class="av" style="width:30px;height:30px;background:${COLORS[x.idx % COLORS.length]};font-size:11px">${esc(x.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div style="min-width:0"><div class="n">${esc(x.name)}</div><div class="t">${x.d} ${x.d === 1 ? 'meci' : 'meciuri'}</div></div></div>`;
+    const plBadge = x => `<div class="pl">${playerEmblem(x.idx, 30)}<div style="min-width:0"><div class="n">${esc(x.name)}</div><div class="t">${x.d} ${x.d === 1 ? 'meci' : 'meciuri'}</div></div></div>`;
     const cardBox = (title, icn, arr, val) => `<div class="card"><h3>${ic(icn)}${title}</h3>${arr.length ? `<div class="list">${arr.map((x, i) => `<div class="li"><span class="rank">${i + 1}</span><div class="sp">${plBadge(x)}</div><b>${val(x)}</b></div>`).join('')}</div>` : '<div class="empty">Fără date</div>'}</div>`;
 
     const minD = Math.max(1, Math.floor(Math.max(0, ...played.map(x => x.d)) / 2));
@@ -2903,6 +2990,7 @@ const CC = (() => {
         if (lines.length < MIN_P) { toast('Introdu cel puțin ' + MIN_P + ' jucători', 'warn'); return false; }
         const apply = () => {
           players = lines.map(s => s.slice(0, 18));
+          emblems = players.map((_, i) => defaultEmblem(i));
           scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
           rebuildSchedule(); save(true); renderAll();
           toast(players.length + ' jucători încărcați · ' + totalMatches() + ' meciuri');
