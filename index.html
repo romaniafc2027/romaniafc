@@ -2102,6 +2102,7 @@ function vCampionatCupa(){
       <div class="cc-players" id="cc-players"></div>
       <div class="cc-drawbar">
         <button type="button" class="btn" id="cc-drawBtn">🎲 Trage la sorți programul</button>
+        <button type="button" class="btn primary adm" id="cc-manualBtn" onclick="CC.openManualSchedule()">✏️ Alege cine cu cine joacă</button>
         <div class="cc-drawinfo" id="cc-drawInfo"></div>
       </div>
     </div>
@@ -2181,6 +2182,7 @@ const CC = (() => {
   let cup = {};
   let cupUnlocked = false;
   let draw = null;
+  let customTur = null;
   let activeTab = 'liga';
   let statsScope = 'all';
   let statsSort = {key: 'pts', dir: -1};
@@ -2216,12 +2218,31 @@ const CC = (() => {
   }
 
   function rebuildSchedule(){
-    SCHEDULE = buildSchedule(nP());
+    if (Array.isArray(customTur) && customTur.length > 0) {
+      const legs = customTur.map(matches => {
+        const used = new Set(matches.flat());
+        const resting = [];
+        for (let i = 0; i < nP(); i++) {
+          if (!used.has(i)) resting.push(i);
+        }
+        return {
+          matches: matches.map(([h, a]) => [h, a]),
+          resting: resting.length === 1 ? resting[0] : null
+        };
+      });
+      const ret = legs.map(L => ({
+        matches: L.matches.map(([h, a]) => [a, h]),
+        resting: L.resting
+      }));
+      SCHEDULE = [...legs, ...ret];
+    } else {
+      SCHEDULE = buildSchedule(nP());
+    }
     FLAT = [];
     SCHEDULE.forEach((L, ri) => L.matches.forEach(m => FLAT.push({round:ri, h:m[0], a:m[1]})));
   }
 
-  function getState(){ return {players, scores, cup, cupUnlocked, draw}; }
+  function getState(){ return {players, scores, cup, cupUnlocked, draw, customTur}; }
 
   function canEditCC(){
     if(Sync.mode === 'cloud' && !isAdmin()){
@@ -2249,6 +2270,7 @@ const CC = (() => {
         players = d.players.slice(0, MAX_P);
         scores = d.scores || {}; cup = d.cup || {};
         cupUnlocked = !!d.cupUnlocked; draw = d.draw || null;
+        customTur = Array.isArray(d.customTur) ? d.customTur : null;
       }
     }catch(e){}
     rebuildSchedule();
@@ -2289,7 +2311,7 @@ const CC = (() => {
     if(!canEditCC()) return;
     confirmBox('Ștergi TOT din Campionat & Cupă — nume, campionat și cupă? Nu se poate anula.', () => {
       players = players.map((_,i)=>'Jucător '+(i+1));
-      scores = {}; cup = {}; cupUnlocked = false; draw = null;
+      scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
       rebuildSchedule(); save(true); renderAll(); toast('Resetare completă');
     }, 'Resetează tot');
   }
@@ -2303,7 +2325,7 @@ const CC = (() => {
     } else {
       players = players.slice(0, n);
     }
-    scores = {}; cup = {}; cupUnlocked = false; draw = null;
+    scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
     rebuildSchedule(); save(true); renderAll();
     toast(n + ' jucători · ' + totalMatches() + ' meciuri');
   }
@@ -2378,7 +2400,7 @@ const CC = (() => {
       src = 'generator criptografic din browser';
     }
     players = perm.map(i => players[i]);
-    scores = {}; cup = {}; cupUnlocked = false;
+    scores = {}; cup = {}; cupUnlocked = false; customTur = null;
     draw = { src, when: new Date().toISOString(), order: players.slice() };
     if(btn){ btn.disabled = false; btn.textContent = '🎲 Trage la sorți programul'; }
     rebuildSchedule(); save(true); renderAll(); toast('Program tras la sorți ✓');
@@ -2396,7 +2418,11 @@ const CC = (() => {
     const el = document.getElementById('cc-drawInfo');
     if(!el) return;
     if(!draw){
-      el.innerHTML = 'În campionat joacă oricum fiecare cu fiecare — sorții stabilesc <b>ordinea etapelor</b> și cine e gazdă în fiecare meci.';
+      if(Array.isArray(customTur) && customTur.length){
+        el.innerHTML = 'Program configurat <b>manual de administrator</b> (Tur-Retur). Poți modifica oricând meciurile din butonul alăturat.';
+      } else {
+        el.innerHTML = 'În campionat joacă oricum fiecare cu fiecare — sorții stabilesc <b>ordinea etapelor</b> și cine e gazdă în fiecare meci.';
+      }
       return;
     }
     const d = new Date(draw.when);
@@ -2877,7 +2903,7 @@ const CC = (() => {
         if (lines.length < MIN_P) { toast('Introdu cel puțin ' + MIN_P + ' jucători', 'warn'); return false; }
         const apply = () => {
           players = lines.map(s => s.slice(0, 18));
-          scores = {}; cup = {}; cupUnlocked = false; draw = null;
+          scores = {}; cup = {}; cupUnlocked = false; draw = null; customTur = null;
           rebuildSchedule(); save(true); renderAll();
           toast(players.length + ' jucători încărcați · ' + totalMatches() + ' meciuri');
         };
@@ -2890,7 +2916,117 @@ const CC = (() => {
     });
   }
 
-  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport };
+  function openManualSchedule(){
+    if(!canEditCC()) return;
+    const half = Math.ceil(SCHEDULE.length / 2);
+    const initialRounds = (Array.isArray(customTur) && customTur.length)
+      ? customTur.map(r => r.map(m => [...m]))
+      : SCHEDULE.slice(0, half).map(L => L.matches.map(m => [...m]));
+
+    const optsHtml = (sel) => players.map((p, idx) =>
+      `<option value="${idx}" ${idx === sel ? 'selected' : ''}>${esc(p)}</option>`
+    ).join('');
+
+    const matchRowHtml = (h = 0, a = 1) => `
+      <div class="cc-man-row" style="display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:center;margin-bottom:8px">
+        <select class="cc-man-h">${optsHtml(h)}</select>
+        <span class="dim" style="font-weight:700">vs</span>
+        <select class="cc-man-a">${optsHtml(a)}</select>
+        <button type="button" class="icon-btn danger cc-man-del" title="Șterge meciul">${ic('trash', 15)}</button>
+      </div>`;
+
+    const roundsHtml = initialRounds.map((matches, ri) => `
+      <div class="card cc-man-round" style="padding:14px;margin-bottom:12px">
+        <div class="row between" style="margin-bottom:10px">
+          <b>Etapa ${ri + 1} (TUR) <span class="dim" style="font-weight:500">· în RETUR se inversează automat</span></b>
+          <button type="button" class="btn sm cc-man-add">${ic('plus', 14)}Adaugă meci</button>
+        </div>
+        <div class="cc-man-list">
+          ${matches.map(([h, a]) => matchRowHtml(h, a)).join('')}
+        </div>
+      </div>`).join('');
+
+    modal('Alege cine cu cine joacă (Tur & Retur)', `
+      <p class="muted" style="margin-top:0">Configurează meciurile pentru fiecare etapă din <b>TUR</b>. Meciurile din <b>RETUR</b> se generează automat cu gazdele și oaspeții inversați.</p>
+      <div id="cc-man-rounds">${roundsHtml}</div>
+      <button type="button" class="btn sm" id="cc-man-add-round">${ic('plus', 14)}Adaugă etapă nouă</button>
+    `, {
+      submit: 'Salvează programul',
+      wide: true,
+      onSubmit: () => {
+        const roundEls = [...document.querySelectorAll('#cc-man-rounds .cc-man-round')];
+        const newTur = [];
+        for (let ri = 0; ri < roundEls.length; ri++) {
+          const rows = [...roundEls[ri].querySelectorAll('.cc-man-row')];
+          const matches = [];
+          for (const r of rows) {
+            const h = +r.querySelector('.cc-man-h').value;
+            const a = +r.querySelector('.cc-man-a').value;
+            if (h === a) {
+              toast(`În Etapa ${ri + 1} un jucător nu poate juca împotriva lui însuși!`, 'warn');
+              return false;
+            }
+            matches.push([h, a]);
+          }
+          if (matches.length) newTur.push(matches);
+        }
+        if (!newTur.length) {
+          toast('Adaugă cel puțin un meci în program', 'warn');
+          return false;
+        }
+        const applyManual = () => {
+          customTur = newTur;
+          draw = null;
+          scores = {};
+          cup = {};
+          cupUnlocked = false;
+          rebuildSchedule();
+          save(true);
+          renderAll();
+          toast('Programul manual (Tur-Retur) a fost salvat ✓');
+        };
+        if (hasResults()) {
+          confirmBox('Salvarea noului program șterge scorurile introduse până acum. Continui?', applyManual, 'Salvează');
+        } else {
+          applyManual();
+        }
+      }
+    });
+
+    const container = document.getElementById('cc-man-rounds');
+    if (container) {
+      container.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.cc-man-del');
+        if (delBtn) {
+          delBtn.closest('.cc-man-row')?.remove();
+          return;
+        }
+        const addBtn = e.target.closest('.cc-man-add');
+        if (addBtn) {
+          const list = addBtn.closest('.cc-man-round')?.querySelector('.cc-man-list');
+          if (list) list.insertAdjacentHTML('beforeend', matchRowHtml(0, players.length > 1 ? 1 : 0));
+        }
+      });
+    }
+    const addRoundBtn = document.getElementById('cc-man-add-round');
+    if (addRoundBtn && container) {
+      addRoundBtn.onclick = () => {
+        const nextIdx = container.querySelectorAll('.cc-man-round').length + 1;
+        container.insertAdjacentHTML('beforeend', `
+          <div class="card cc-man-round" style="padding:14px;margin-bottom:12px">
+            <div class="row between" style="margin-bottom:10px">
+              <b>Etapa ${nextIdx} (TUR) <span class="dim" style="font-weight:500">· în RETUR se inversează automat</span></b>
+              <button type="button" class="btn sm cc-man-add">${ic('plus', 14)}Adaugă meci</button>
+            </div>
+            <div class="cc-man-list">
+              ${matchRowHtml(0, players.length > 1 ? 1 : 0)}
+            </div>
+          </div>`);
+      };
+    }
+  }
+
+  return { mount, save, exportJSON, importJSON, resetCup, resetAll, unlockCup, bulkImport, openManualSchedule };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
