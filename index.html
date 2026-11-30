@@ -257,6 +257,10 @@ html{-webkit-text-size-adjust:100%}
 .setup .step.ok{opacity:.6}.setup .step.ok .n{background:var(--acc);color:#2b1d00}
 .rules ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.55}
 .dlbtn{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:4px;border:1px solid var(--border2);background:var(--bg);color:var(--muted);font-size:12px;cursor:pointer;white-space:nowrap;text-align:left}
+.roombtn{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:4px;border:1px solid rgba(91,124,255,.4);background:rgba(91,124,255,.1);color:#b8d2ff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:4px}
+.roombtn:hover{border-color:var(--acc2);background:rgba(91,124,255,.18)}
+.roombtn.empty{border-style:dashed;border-color:var(--border2);background:var(--bg);color:var(--dim);font-weight:600}
+.sp-room{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--bg);border:1px solid var(--border)}
 .dlbtn .dlt{display:flex;flex-direction:column;line-height:1.25}
 .dlbtn .dlt>span{font-size:11px;color:var(--dim)}
 .dlbtn.bad{color:var(--bad);border-color:rgba(255,77,109,.45)}.dlbtn.warn{color:var(--warn);border-color:rgba(255,122,69,.45)}.dlbtn.blue{color:#a9b9ff}
@@ -749,7 +753,7 @@ function normT(t){
   t.fixtures = arr(t.fixtures).map(f => {
     f.date = f.date || ''; f.lineupHome = f.lineupHome ? arr(f.lineupHome) : null; f.lineupAway = f.lineupAway ? arr(f.lineupAway) : null;
     f.duels = arr(f.duels).map(d => { const g = d.games || {}; const n = d.n || Math.max(t.settings.matchesPerDuel, ...Object.keys(g).map(k => +k + 1), 1);
-      return {...d, n, forfeit: d.forfeit || null, deadline: d.deadline || '', homePid: d.homePid || null, awayPid: d.awayPid || null,
+      return {...d, n, roomCode: d.roomCode || '', forfeit: d.forfeit || null, deadline: d.deadline || '', homePid: d.homePid || null, awayPid: d.awayPid || null,
         games: Array.from({length: n}, (_, k) => ({h: numOrNull(g[k]?.h), a: numOrNull(g[k]?.a)}))}; });
     return f; });
   t.deadlines = (t.deadlines && typeof t.deadlines === 'object' && !Array.isArray(t.deadlines)) ? t.deadlines : {};
@@ -1232,7 +1236,7 @@ function vFixture(t){
   const gh = Array.from({length: S.matchesPerDuel}, (_, i) => `<th class="c">Meci ${i + 1}</th>`).join('');
   return head + `<div class="card"><h3>${ic('swap')}Dueluri · ${f.duels.length} perechi<span class="sp"></span>
       ${!r.touched ? `<button class="btn sm edt" data-act="redraw">${ic('shuffle', 14)}Re-extrage</button>` : ''}<button class="btn sm ghost edt" data-act="undoDraw">${ic('undo', 14)}Anulează extragerea</button></h3>
-    <div class="tw"><table class="tbl duels ${ui.justDrawn === f.id ? 'reveal' : ''}"><thead><tr><th class="c">#</th><th>${esc(H?.name)}</th>${gh}<th class="c">Total</th><th>${esc(A?.name)}</th><th class="c">Termen finalizare</th><th class="c">Captură / Neprezentare</th></tr></thead><tbody>
+    <div class="tw"><table class="tbl duels ${ui.justDrawn === f.id ? 'reveal' : ''}"><thead><tr><th class="c">#</th><th>${esc(H?.name)}</th>${gh}<th class="c">Total</th><th>${esc(A?.name)}</th><th class="c">Room / Termen</th><th class="c">Captură / Neprezentare</th></tr></thead><tbody>
     ${f.duels.map((d, i) => duelRow(t, f, d, i)).join('')}</tbody></table></div>
     <p class="dim" style="font-size:12px;margin:12px 0 0">Scorul se salvează pe loc. ${S.duelMode === 'aggregate' ? 'Duelul îl câștigă cine are mai multe goluri cumulat din cele ' + S.matchesPerDuel + ' meciuri; egalitate = duel egal.' : S.duelMode === 'wins' ? 'Duelul îl câștigă cine ia mai multe meciuri; la egalitate decide golaverajul.' : 'Fiecare meci se numără separat pentru ligă.'} Neprezentare = ${S.forfeitGoals}-0 la fiecare meci.</p></div>`;
 }
@@ -1247,7 +1251,11 @@ function duelRow(t, f, d, i){
   const S = t.settings, r = duelRes(d, S), hp = Pl(t, d.homePid), ap = Pl(t, d.awayPid);
   const cls = r.complete ? r.out : '';
   const dl = duelDl(t, f, d), dst = dlState(dl, r.complete);
-  const dlCell = `<td class="c dlc"><span class="glbl">Termen</span>${dl ? `<button type="button" class="dlbtn ${dst?.cls || ''}" ${canEdit() ? `data-act="duelDl" data-duel="${d.id}"` : 'disabled'} title="${d.deadline ? 'Termen propriu al duelului' : 'Termenul etapei'}">${ic('clock', 13)}<span class="dlt">${dst && dst.k !== 'done' ? cdSpan(dl, dst) : ''}<span>${esc(dlShort(dl))}${d.deadline ? '' : ' · etapă'}</span></span></button>` : canEdit() ? `<button type="button" class="dlbtn" data-act="duelDl" data-duel="${d.id}">${ic('clock', 13)}<span>Setează</span></button>` : '<span class="dim">–</span>'}</td>`;
+  const rc = (d.roomCode || '').trim();
+  const roomBtn = rc
+    ? `<div class="row" style="gap:4px;justify-content:center;margin-top:4px"><button type="button" class="roombtn" ${canEdit() ? `data-act="duelRoom" data-duel="${d.id}"` : ''} title="Cod cameră FC Mobile — click pentru a modifica">${ic('ball', 12)}<span>${esc(rc)}</span></button><button type="button" class="icon-btn noprint" data-act="copyRoom" data-duel="${d.id}" title="Copiază codul camerei">${ic('copy', 13)}</button></div>`
+    : (canEdit() ? `<div style="margin-top:4px"><button type="button" class="roombtn empty" data-act="duelRoom" data-duel="${d.id}">${ic('ball', 12)}<span>+ Cod room</span></button></div>` : '');
+  const dlCell = `<td class="c dlc"><span class="glbl">Termen</span><div>${dl ? `<button type="button" class="dlbtn ${dst?.cls || ''}" ${canEdit() ? `data-act="duelDl" data-duel="${d.id}"` : 'disabled'} title="${d.deadline ? 'Termen propriu al duelului' : 'Termenul etapei'}">${ic('clock', 13)}<span class="dlt">${dst && dst.k !== 'done' ? cdSpan(dl, dst) : ''}<span>${esc(dlShort(dl))}${d.deadline ? '' : ' · etapă'}</span></span></button>` : canEdit() ? `<button type="button" class="dlbtn" data-act="duelDl" data-duel="${d.id}">${ic('clock', 13)}<span>Setează</span></button>` : '<span class="dim">–</span>'}${roomBtn}</div></td>`;
   const games = d.games.map((g, gi) => `<td class="c g"><span class="glbl">Meci ${gi + 1}</span><span class="gi"><input type="number" min="0" max="99" inputmode="numeric" value="${g.h ?? ''}" data-in="score" data-duel="${d.id}" data-g="${gi}" data-s="h" ${d.forfeit || !canEdit() ? 'disabled' : ''}><span class="dim">:</span><input type="number" min="0" max="99" inputmode="numeric" value="${g.a ?? ''}" data-in="score" data-duel="${d.id}" data-g="${gi}" data-s="a" ${d.forfeit || !canEdit() ? 'disabled' : ''}></span></td>`).join('');
   return `<tr id="dr-${d.id}" class="${cls}" style="${ui.justDrawn === f.id ? `animation-delay:${i * 110}ms` : ''}"><td class="c dim num">${i + 1}</td>
     <td class="hcell"><div class="row pr" style="flex-wrap:nowrap;gap:4px">${plCell(t, hp)}<button class="icon-btn noprint edt" title="Înlocuiește jucătorul" data-act="sub" data-duel="${d.id}" data-side="home">${ic('swap', 14)}</button></div></td>
@@ -1272,7 +1280,7 @@ function fixtureText(t, f){
   s += '\n';
   f.duels.forEach((d, i) => { const dr = duelRes(d, S), hp = Pl(t, d.homePid), ap = Pl(t, d.awayPid);
     const sc = d.forfeit ? `W.O. ${dr.hg}-${dr.ag}` : d.games.map(g => g.h == null || g.a == null ? '_-_' : `${g.h}-${g.a}`).join(' / ');
-    s += `${i + 1}. ${hp?.name || '?'} vs ${ap?.name || '?'}   ${sc}${dr.complete && !d.forfeit ? `  (total ${dr.hg}-${dr.ag})` : ''}${d.deadline ? `  [termen ${dlShort(d.deadline)}]` : ''}\n`; });
+    s += `${i + 1}. ${hp?.name || '?'} vs ${ap?.name || '?'}   ${sc}${d.roomCode ? `  [Room: ${d.roomCode}]` : ''}${dr.complete && !d.forfeit ? `  (total ${dr.hg}-${dr.ag})` : ''}${d.deadline ? `  [termen ${dlShort(d.deadline)}]` : ''}\n`; });
   if (r.complete) s += `\nRezultat: ${r.out === 'H' ? H.name + ' câștigă' : r.out === 'A' ? A.name + ' câștigă' : 'Egal'} (${unitLbl(S).toLowerCase()} ${r.uH}-${r.uA}, goluri ${r.gH}-${r.gA})`;
   return s;
 }
@@ -1729,6 +1737,21 @@ const A = {
         if (v) t.deadlines['r' + r] = v; else delete t.deadlines['r' + r];
         Sync.w(`${Sync.tp(t)}/deadlines/r${r}`, v || null); Sync.audit(`Termen etapa ${r}: ${v ? fmtDl(v) : 'eliminat'}`);
         toast(v ? 'Termen salvat' : 'Termen eliminat'); render(); }}); },
+  duelRoom: d => { const t = T(), f = t.fixtures.find(x => x.id === ui.fxId), du = f?.duels.find(x => x.id === d.duel); if (!du) return;
+    const i = f.duels.indexOf(du), hp = Pl(t, du.homePid)?.name || '?', ap = Pl(t, du.awayPid)?.name || '?';
+    modal(`Cod Room FC Mobile · Duel ${i + 1}`, `<p class="muted" style="margin-top:0"><b>${esc(hp)}</b> vs <b>${esc(ap)}</b> · ${esc(fxLabel(t, f))}</p>
+      <div class="fg"><label>Codul camerei din FC Mobile</label><input type="text" name="roomCode" maxlength="32" value="${esc(du.roomCode || '')}" placeholder="ex: RFC-4829 sau codul din joc"><span class="hint">Codul este vizibil la meci pentru ambii jucători ca să intre în aceeași cameră. După meci, completează scorul și intră automat în Campionat &amp; Cupă.</span></div>`,
+      {submit: 'Salvează codul', onSubmit: fd => {
+        const val = String(fd.roomCode || '').trim().slice(0, 32);
+        du.roomCode = val;
+        Sync.saveDuel(t, f, du);
+        Sync.audit(`Cod room ${fxLabel(t, f)} · duel ${i + 1} (${hp} vs ${ap}): ${val || 'șters'}`);
+        toast(val ? `Cod room salvat: ${val}` : 'Cod room șters');
+        render();
+      }}); },
+  copyRoom: d => { const t = T(), f = t.fixtures.find(x => x.id === ui.fxId), du = f?.duels.find(x => x.id === d.duel);
+    if (!du?.roomCode) return toast('Nu este setat niciun cod room', 'warn');
+    copyText(du.roomCode); },
   duelDl: d => { const t = T(), f = t.fixtures.find(x => x.id === ui.fxId), du = f?.duels.find(x => x.id === d.duel); if (!du) return;
     const i = f.duels.indexOf(du), rd = roundDl(t, f.round);
     modal(`Termen de finalizare · Duel ${i + 1}`, `<p class="muted" style="margin-top:0"><b>${esc(Pl(t, du.homePid)?.name || '?')}</b> vs <b>${esc(Pl(t, du.awayPid)?.name || '?')}</b> · ${esc(fxLabel(t, f))}</p>
@@ -1907,7 +1930,7 @@ function copyRoster(src, dst){
 
 /* ---------- evenimente ---------- */
 const NEED_ADMIN = new Set(['finishT', 'reopenT', 'renameT', 'addLeague', 'editLeague', 'delLeague', 'bulkAdd', 'addPlayer', 'toggleRole', 'editPlayer', 'delPlayer', 'genSchedule', 'newTournament', 'activateT', 'dupT', 'delT', 'resetResults', 'resetApp', 'exportJSON', 'importJSON', 'showAudit']);
-const NEED_EDIT = new Set(['roundDl', 'duelDl', 'togglePick', 'resetPick', 'clearPick', 'draw', 'redraw', 'undoDraw', 'sub', 'doSub', 'scoreSheet', 'stp', 'sheetWO', 'sheetClear', 'sheetNext', 'sheetGo']);
+const NEED_EDIT = new Set(['roundDl', 'duelDl', 'duelRoom', 'togglePick', 'resetPick', 'clearPick', 'draw', 'redraw', 'undoDraw', 'sub', 'doSub', 'scoreSheet', 'stp', 'sheetWO', 'sheetClear', 'sheetNext', 'sheetGo']);
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act;
@@ -1980,8 +2003,9 @@ function paintSheet(){
   const step = (k, side) => { const v = s.games[k][side]; return `<div class="stepper"><button type="button" class="sbtn" data-act="stp" data-k="${k}" data-s="${side}" data-v="-1" aria-label="minus">${ic('minus', 22)}</button>
     <input type="number" inputmode="numeric" min="0" max="99" value="${v ?? ''}" data-sheet="1" data-k="${k}" data-s="${side}" onfocus="this.select()"><button type="button" class="sbtn plus" data-act="stp" data-k="${k}" data-s="${side}" data-v="1" aria-label="plus">${ic('plus', 22)}</button></div>`; };
   const others = f.duels.map((x, j) => { const r = duelRes(x, t.settings); return `<button type="button" class="dot ${x.id === d.id ? 'on' : ''} ${r.complete ? 'ok' : r.played ? 'part' : ''}" data-act="sheetGo" data-duel="${x.id}">${j + 1}</button>`; }).join('');
-  const sdl = duelDl(t, f, d);
+  const sdl = duelDl(t, f, d); const rcode = (d.roomCode || '').trim();
   $('#sheet').innerHTML = `<div class="sp-head">${pl(hp, H)}<div class="sp-tot" id="sp-tot"></div>${pl(ap, A_)}</div>
+    ${(rcode || canEdit()) ? `<div class="sp-room"><span class="muted" style="font-size:12px">Cod Room:</span>${rcode ? `<b style="color:#b8d2ff;letter-spacing:.5px">${esc(rcode)}</b><button type="button" class="btn sm" data-act="copyRoom" data-duel="${d.id}">${ic('copy', 13)}Copiază</button>` : '<span class="dim" style="font-size:12px">nesetat</span>'}${canEdit() ? `<button type="button" class="btn sm ghost" data-act="duelRoom" data-duel="${d.id}">${ic('edit', 13)}${rcode ? 'Schimbă' : 'Adaugă'}</button>` : ''}</div>` : ''}
     ${sdl ? `<div style="text-align:center;margin:0 0 10px">${dlChip(sdl, duelRes(d, t.settings).complete)}</div>` : ''}
     ${s.games.map((g, k) => `<div class="sp-game ${s.forfeit ? 'off' : ''}"><div class="lbl">Meci ${k + 1}</div><div class="sp-row">${step(k, 'h')}<span class="colon">:</span>${step(k, 'a')}</div></div>`).join('')}
     <div class="sp-wo"><span class="muted" style="font-size:12px">Neprezentare</span><div class="seg"><button type="button" class="${!s.forfeit ? 'on' : ''}" data-act="sheetWO" data-v="">Nu</button><button type="button" class="${s.forfeit === 'home' ? 'on' : ''}" data-act="sheetWO" data-v="home">Lipsește ${esc((hp?.name || 'gazda').split(' ')[0])}</button><button type="button" class="${s.forfeit === 'away' ? 'on' : ''}" data-act="sheetWO" data-v="away">Lipsește ${esc((ap?.name || 'oaspetele').split(' ')[0])}</button></div></div>
