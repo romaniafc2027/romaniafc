@@ -569,6 +569,16 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
 .cc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .cc-stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:12px}
 .cc-stats b{color:var(--text)}
+
+/* TUR & RETUR una langa alta in Campionat & Cupa */
+.cc-legs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.cc-leg-col{min-width:0}
+.cc-leg-col-h{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--acc);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.cc-leg-col.retur .cc-leg-col-h{color:var(--acc2)}
+@media(max-width:900px){
+  .cc-legs-grid{grid-template-columns:minmax(0,1fr)}
+}
+
 @media(max-width:560px){
   .cc-match,.cc-tie-row,.cc-pens{grid-template-columns:1fr 40px 10px 40px 1fr;font-size:13px}
   .cc-match{padding:8px}
@@ -625,9 +635,6 @@ table th{text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
     </div>
     <select class="rd-ch" id="rdChannel" title="Alege postul / canalul">
       <option value="kissfm" data-url="https://www.kissfm.ro/play?streamId=1">Kiss FM</option>
-      <option value="taraf_manele" data-url="https://myradioonline.ro/radio-taraf">Radio Taraf · Manele</option>
-      <option value="taraf_petrecere" data-url="https://myradioonline.ro/radio-taraf">Radio Taraf · Petrecere</option>
-      <option value="radio_belea" data-url="https://www.radioexpert.net/radio-belea-romania-manele-online-radio-doar-internet/">Radio Belea</option>
       <option value="muzicaok" data-url="https://asculta.muzicaok.de:8046/stream">MuzicaOK</option>
     </select>
     <input type="range" class="rd-vol" id="rdVol" min="0" max="1" step="0.05" value="0.75" title="Volum">
@@ -2470,14 +2477,18 @@ const CC = (() => {
     const el = document.getElementById('cc-fixtures');
     if(!el) return;
     el.innerHTML = '';
-    const half = SCHEDULE.length / 2;
-    SCHEDULE.forEach((L, ri)=>{
+    const half = Math.ceil(SCHEDULE.length / 2);
+    const turLegs = SCHEDULE.slice(0, half);
+    const returLegs = SCHEDULE.slice(half);
+
+    function buildRoundEl(L, ri, legLabel){
       const d = document.createElement('div');
       d.className = 'cc-round';
+      const stageNum = legLabel === 'TUR' ? (ri + 1) : (ri - half + 1);
       const rest = (L.resting != null && players[L.resting])
         ? `<span class="cc-rest">stă pe bară: ${esc(players[L.resting])}</span>` : '';
-      d.innerHTML = `<div class="cc-rlabel">Etapa ${ri+1}
-        <span class="cc-leg">${ri < half ? 'TUR' : 'RETUR'}</span>${rest}<span class="fill"></span></div>`;
+      d.innerHTML = `<div class="cc-rlabel">Etapa ${stageNum}
+        <span class="cc-leg">${legLabel}</span>${rest}<span class="fill"></span></div>`;
       L.matches.forEach(m=>{
         const idx = FLAT.findIndex(f=>f.round===ri && f.h===m[0] && f.a===m[1]);
         const s = scores[idx];
@@ -2491,8 +2502,28 @@ const CC = (() => {
           <div class="cc-m-away ${s&&s[1]>s[0]?'cc-win':''}">${esc(players[m[1]])}</div>`;
         d.appendChild(row);
       });
-      el.appendChild(d);
-    });
+      return d;
+    }
+
+    if(returLegs.length > 0){
+      const grid = document.createElement('div');
+      grid.className = 'cc-legs-grid';
+      const turCol = document.createElement('div');
+      turCol.className = 'cc-leg-col tur';
+      turCol.innerHTML = `<div class="cc-leg-col-h">TUR</div>`;
+      turLegs.forEach((L, ri) => turCol.appendChild(buildRoundEl(L, ri, 'TUR')));
+
+      const returCol = document.createElement('div');
+      returCol.className = 'cc-leg-col retur';
+      returCol.innerHTML = `<div class="cc-leg-col-h">RETUR</div>`;
+      returLegs.forEach((L, idx) => returCol.appendChild(buildRoundEl(L, half + idx, 'RETUR')));
+
+      grid.appendChild(turCol);
+      grid.appendChild(returCol);
+      el.appendChild(grid);
+    } else {
+      turLegs.forEach((L, ri) => el.appendChild(buildRoundEl(L, ri, 'TUR')));
+    }
     el.querySelectorAll('input').forEach(inp=>{
       if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
       inp.oninput = () => {
