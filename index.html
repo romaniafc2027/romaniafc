@@ -2049,6 +2049,7 @@ function vCampionatCupa(){
     <div class="cc-tabs">
       <button type="button" class="cc-tab on" data-ccp="liga">🏅 Campionat</button>
       <button type="button" class="cc-tab" data-ccp="cupa">🏆 Cupă</button>
+      <button type="button" class="cc-tab" data-ccp="stats">📊 Statistici</button>
     </div>
 
     <!-- ============ CAMPIONAT ============ -->
@@ -2088,6 +2089,18 @@ function vCampionatCupa(){
       </div>
     </div>
 
+    <!-- ============ STATISTICI ============ -->
+    <div class="cc-page" id="cc-p-stats">
+      <div class="row between" style="margin-bottom:14px">
+        <div class="seg" id="cc-stats-scope">
+          <button type="button" class="on" data-ccs="all">Toate (Campionat + Cupă)</button>
+          <button type="button" data-ccs="liga">Doar Campionat</button>
+          <button type="button" data-ccs="cupa">Doar Cupă</button>
+        </div>
+      </div>
+      <div id="cc-stats-body"></div>
+    </div>
+
     <div class="cc-bar">
       <button type="button" class="btn primary" onclick="CC.save()">${ic('save', 15)}Salvează</button>
       <button type="button" class="btn" onclick="CC.exportJSON()">${ic('down', 15)}Export backup</button>
@@ -2109,6 +2122,8 @@ const CC = (() => {
   let cupUnlocked = false;
   let draw = null;
   let activeTab = 'liga';
+  let statsScope = 'all';
+  let statsSort = {key: 'pts', dir: -1};
   let SCHEDULE = [], FLAT = [];
   let loaded = false;
 
@@ -2435,7 +2450,7 @@ const CC = (() => {
         const a = ins[0].value, b = ins[1].value;
         if(a==='' || b==='') delete scores[i];
         else scores[i] = [Math.max(0,+a), Math.max(0,+b)];
-        save(true); renderTable(); renderCup();
+        save(true); renderTable(); renderCup(); renderStats();
         const done = a!=='' && b!=='';
         row.classList.toggle('done', done);
         row.children[0].className = 'cc-m-home' + (done && +a>+b ? ' cc-win':'');
@@ -2633,16 +2648,113 @@ const CC = (() => {
         const tid = inp.closest('.cc-tie').dataset.id, f = inp.dataset.f;
         if(!cup[tid]) cup[tid] = {};
         cup[tid][f] = inp.value === '' ? null : Math.max(0, +inp.value);
-        save(true); renderCup();
+        save(true); renderCup(); renderStats();
         const again = document.querySelector(`.cc-tie[data-id="${tid}"] input[data-f="${f}"]`);
         if(again) again.focus();
       };
     });
   }
 
+  function computeStats(scope = 'all'){
+    const list = players.map((name, idx) => ({idx, name, d: 0, w: 0, dr: 0, l: 0, gf: 0, ga: 0}));
+    const addMatch = (hi, ai, hg, ag) => {
+      const H = list[hi], A = list[ai];
+      if (!H || !A) return;
+      H.d++; A.d++;
+      H.gf += hg; H.ga += ag;
+      A.gf += ag; A.ga += hg;
+      if (hg > ag){ H.w++; A.l++; }
+      else if (hg < ag){ A.w++; H.l++; }
+      else { H.dr++; A.dr++; }
+    };
+
+    if (scope === 'all' || scope === 'liga'){
+      FLAT.forEach((m, idx) => {
+        const s = scores[idx];
+        if (!s) return;
+        addMatch(m.h, m.a, s[0], s[1]);
+      });
+    }
+
+    if (scope === 'all' || scope === 'cupa'){
+      const B = buildBracket();
+      for (let k = 0; k < B.R; k++){
+        for (let j = 0; j < B.count(k); j++){
+          const [hi, ai] = B.parts(k, j);
+          if (hi == null || ai == null || hi === 'BYE' || ai === 'BYE') continue;
+          const m = cup[B.id(k, j)];
+          if (!m || m.h == null || m.a == null) continue;
+          addMatch(hi, ai, m.h, m.a);
+        }
+      }
+      if (B.R >= 2){
+        const k = B.R - 2;
+        const real = j => { const [x, y] = B.parts(k, j); return x !== 'BYE' && y !== 'BYE'; };
+        if (B.count(k) === 2 && real(0) && real(1)){
+          const l0 = B.lose(k, 0), l1 = B.lose(k, 1);
+          const m = cup['tp'];
+          if (l0 != null && l1 != null && m && m.h != null && m.a != null){
+            addMatch(l0, l1, m.h, m.a);
+          }
+        }
+      }
+    }
+
+    return list.map(x => ({
+      ...x,
+      gd: x.gf - x.ga,
+      pts: x.w * 3 + x.dr,
+      wp: pct(x.w, x.d)
+    }));
+  }
+
+  function renderStats(){
+    const box = document.getElementById('cc-stats-body');
+    if (!box) return;
+    const all = computeStats(statsScope);
+    const played = all.filter(x => x.d > 0);
+    const top = (arr, fn, n = 6) => arr.slice().sort(fn).slice(0, n);
+    const plBadge = x => `<div class="pl"><span class="av" style="width:30px;height:30px;background:${COLORS[x.idx % COLORS.length]};font-size:11px">${esc(x.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div style="min-width:0"><div class="n">${esc(x.name)}</div><div class="t">${x.d} ${x.d === 1 ? 'meci' : 'meciuri'}</div></div></div>`;
+    const cardBox = (title, icn, arr, val) => `<div class="card"><h3>${ic(icn)}${title}</h3>${arr.length ? `<div class="list">${arr.map((x, i) => `<div class="li"><span class="rank">${i + 1}</span><div class="sp">${plBadge(x)}</div><b>${val(x)}</b></div>`).join('')}</div>` : '<div class="empty">Fără date</div>'}</div>`;
+
+    const minD = Math.max(1, Math.floor(Math.max(0, ...played.map(x => x.d)) / 2));
+    const byGoals = top(played, (a, b) => b.gf - a.gf || b.gd - a.gd, 12);
+    const maxG = Math.max(1, ...byGoals.map(x => x.gf));
+
+    const k = statsSort.key, dir = statsSort.dir;
+    const sorted = played.slice().sort((a, b) => {
+      const va = k === 'name' ? a.name : a[k], vb = k === 'name' ? b.name : b[k];
+      return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * dir || (b.gd - a.gd);
+    });
+    const th = (key, label, h) => `<th class="c s${h ? ' hs' : ''}" data-ccsort="${key}">${label}${k === key ? (dir < 0 ? ' ▾' : ' ▴') : ''}</th>`;
+
+    box.innerHTML = `
+      <div class="grid g3" style="margin-bottom:16px">
+        ${cardBox('Golgheteri', 'ball', top(played, (a, b) => b.gf - a.gf || b.gd - a.gd), x => x.gf)}
+        ${cardBox('Cele mai multe victorii', 'trophy', top(played, (a, b) => b.w - a.w || b.gd - a.gd), x => x.w + ' V')}
+        ${cardBox('Cel mai bun golaveraj', 'chart', top(played, (a, b) => b.gd - a.gd || b.gf - a.gf), x => sign(x.gd))}
+        ${cardBox(`Procent victorii (min ${minD} meciuri)`, 'star', top(played.filter(x => x.d >= minD), (a, b) => b.wp - a.wp || b.gd - a.gd), x => x.wp + '%')}
+        ${cardBox(`Cea mai bună apărare (min ${minD} meciuri)`, 'shield', top(played.filter(x => x.d >= minD), (a, b) => a.ga / a.d - b.ga / b.d || b.w - a.w), x => (x.ga / x.d).toFixed(1) + '/meci')}
+        <div class="card"><h3>${ic('ball')}Goluri pe jucători</h3>${byGoals.length ? byGoals.map(x => `<div class="hbar"><div class="team" style="font-size:12.5px"><b>${esc(x.name)}</b></div><div class="bar"><i style="width:${pct(x.gf, maxG)}%;background:${COLORS[x.idx % COLORS.length]}"></i></div><b class="r">${x.gf}</b></div>`).join('') : '<div class="empty">–</div>'}</div>
+      </div>
+      <div class="card"><h3>${ic('list')}Clasament statistic jucători<span class="sp"></span><span class="dim" style="font-weight:400;font-size:12px">Puncte = 3 × victorie + 1 × egal · click pe coloană pentru sortare</span></h3>
+      ${sorted.length ? `<div class="tw"><table class="tbl"><thead><tr><th class="c">#</th><th class="s" data-ccsort="name">Jucător</th>${th('d', 'MJ')}${th('w', 'V')}${th('dr', 'E', 1)}${th('l', 'Î', 1)}${th('gf', 'GM')}${th('ga', 'GP', 1)}${th('gd', 'GD')}${th('wp', '% V', 1)}${th('pts', 'Pct')}</tr></thead><tbody>
+      ${sorted.map((x, i) => `<tr><td class="c dim">${i + 1}</td><td>${plBadge(x)}</td><td class="c">${x.d}</td><td class="c">${x.w}</td><td class="c hs">${x.dr}</td><td class="c hs">${x.l}</td><td class="c">${x.gf}</td><td class="c hs">${x.ga}</td><td class="c b">${sign(x.gd)}</td><td class="c hs">${x.wp}%</td><td class="c b">${x.pts}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">Statisticile apar după primele meciuri jucate.</div>'}</div>`;
+
+    box.querySelectorAll('[data-ccsort]').forEach(el => {
+      el.onclick = () => {
+        const key = el.dataset.ccsort;
+        if (statsSort.key === key) statsSort.dir *= -1;
+        else statsSort = {key, dir: key === 'name' ? 1 : -1};
+        renderStats();
+      };
+    });
+  }
+
   function renderAll(){
     renderCountSelect(); renderPlayers(); renderDrawInfo();
-    renderTable(); renderFixtures(); renderCup();
+    renderTable(); renderFixtures(); renderCup(); renderStats();
   }
 
   function mount(){
@@ -2656,11 +2768,17 @@ const CC = (() => {
         document.getElementById('cc-p-'+activeTab)?.classList.add('on');
       };
     });
-    if(activeTab === 'cupa'){
-      document.querySelectorAll('.cc-tab').forEach(x=>x.classList.toggle('on', x.dataset.ccp === 'cupa'));
-      document.getElementById('cc-p-liga')?.classList.remove('on');
-      document.getElementById('cc-p-cupa')?.classList.add('on');
-    }
+    document.querySelectorAll('.cc-tab').forEach(x=>x.classList.toggle('on', x.dataset.ccp === activeTab));
+    document.querySelectorAll('.cc-page').forEach(x=>x.classList.remove('on'));
+    document.getElementById('cc-p-' + activeTab)?.classList.add('on');
+    document.querySelectorAll('#cc-stats-scope button').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.ccs === statsScope);
+      btn.onclick = () => {
+        statsScope = btn.dataset.ccs;
+        document.querySelectorAll('#cc-stats-scope button').forEach(b => b.classList.toggle('on', b.dataset.ccs === statsScope));
+        renderStats();
+      };
+    });
     const drawBtn = document.getElementById('cc-drawBtn');
     if(drawBtn) drawBtn.onclick = drawLots;
     renderAll();
