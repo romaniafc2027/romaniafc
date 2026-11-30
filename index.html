@@ -617,8 +617,17 @@ html[data-theme="light"] .cc-win{color:#9e6b00}
 .cc-m-home .cc-pl-cell{justify-content:flex-end}
 .cc-m-away .cc-pl-cell{justify-content:flex-start}
 
-/* --- Radio Taraf Player --- */
+/* --- Radio Player integrat în bara de sus --- */
 .radio-dock{position:fixed;right:18px;bottom:18px;z-index:85;background:rgba(22,19,29,.96);backdrop-filter:blur(12px);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);transition:.2s}
+.radio-dock.header-radio{position:static;right:auto;bottom:auto;z-index:auto;max-width:none;width:auto;flex:none;padding:5px 8px;gap:7px;margin-left:2px;box-shadow:0 2px 8px rgba(0,0,0,.10);border-radius:9px}
+.radio-dock.header-radio .rd-play{width:30px;height:30px}
+.radio-dock.header-radio .rd-body{gap:7px}
+.radio-dock.header-radio .rd-title{font-size:11.5px}
+.radio-dock.header-radio .rd-sub{font-size:10px;max-width:112px}
+.radio-dock.header-radio .rd-ch{max-width:112px;padding:4px 5px;font-size:10.5px}
+.radio-dock.header-radio .rd-vol{width:48px}
+.radio-dock.header-radio .icon-btn{width:22px!important;height:22px!important}
+.radio-dock.header-radio.min{padding:4px 6px}
 .radio-dock.min{padding:8px 12px}
 .radio-dock.min .rd-body{display:none}
 .rd-play{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),#ff7a45);color:#2b1d00;display:grid;place-items:center;cursor:pointer;flex:none;font-weight:900;box-shadow:0 4px 12px rgba(255,196,51,.3)}
@@ -636,9 +645,19 @@ html[data-theme="light"] .cc-win{color:#9e6b00}
 .rd-ext{color:var(--muted);display:grid;place-items:center;padding:4px;border-radius:4px;text-decoration:none}
 .rd-ext:hover{color:var(--acc);background:var(--panel3)}
 @media (max-width:860px){
-  .radio-dock{right:10px;bottom:calc(68px + env(safe-area-inset-bottom));padding:8px 10px;gap:8px}
+  .radio-dock:not(.header-radio){right:10px;bottom:calc(68px + env(safe-area-inset-bottom));padding:8px 10px;gap:8px}
+  .radio-dock.header-radio{padding:4px 5px;gap:5px}
+  .radio-dock.header-radio .rd-vol,.radio-dock.header-radio .rd-ext,.radio-dock.header-radio .rd-sub{display:none}
+  .radio-dock.header-radio .rd-ch{max-width:94px;width:94px}
   .rd-vol{display:none}
   .rd-sub{max-width:130px}
+}
+@media (max-width:520px){
+  .radio-dock.header-radio{padding:3px 4px;gap:4px}
+  .radio-dock.header-radio .rd-body{gap:4px}
+  .radio-dock.header-radio .rd-title{display:none}
+  .radio-dock.header-radio .rd-ch{max-width:82px;width:82px;font-size:10px}
+  .radio-dock.header-radio #rdMin{display:none}
 }
 
 
@@ -1543,6 +1562,7 @@ function renderSidebar(){
     <nav class="nav">${NAV.map(([k, i, l, sl]) => { const o = NAVLBL()?.[k]; if (o) [l, sl] = o; return [k, i, l, sl]; }).map(([k, i, l, sl]) => `<button class="${navKey === k ? 'on' : ''}" data-act="go" data-v="${k}" title="${l}">${ic(i)}<span class="fl">${l}</span><span class="sl">${sl}</span></button>`).join('')}</nav>
     <div class="side-foot">${Sync.mode === 'cloud' ? 'Date sincronizate live în baza de date. Orice scor introdus apare imediat la toți.' : 'Mod local: datele rămân doar în acest browser.'}</div>`;
 }
+const radioDockElement = document.getElementById('radioDock');
 function renderTop(){
   const t = T();
   const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
@@ -1550,6 +1570,10 @@ function renderTop(){
     <div class="sp"></div><button type="button" class="theme-btn" data-act="toggleTheme" title="Comută între versiunea de zi și versiunea de noapte"><span class="ticon" id="themeIcon">${currentTheme() === 'light' ? '🌙' : '☀️'}</span><span class="tlbl" id="themeLabel">${currentTheme() === 'light' ? 'Noapte' : 'Zi'}</span></button><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
     ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : isAdmin() ? esc(auth.name || 'Admin') : 'Fără drepturi'}</span></button>`
       : `<button class="btn sm primary" data-act="login">${ic('lock', 15)}<span class="btxt">Autentificare</span></button>`}`;
+  if (radioDockElement) {
+    radioDockElement.classList.add('header-radio');
+    $('#topbar').appendChild(radioDockElement);
+  }
 }
 function renderSave(){}
 function renderView(){
