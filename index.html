@@ -146,7 +146,7 @@ textarea{min-height:160px;resize:vertical;font-family:ui-monospace,Consolas,mono
 .uploader .prev{width:64px;height:64px;border-radius:6px;border:1px dashed var(--border2);display:grid;place-items:center;overflow:hidden;background:var(--bg)}
 .uploader .prev img{max-width:100%;max-height:100%}
 /* modal */
-.overlay{position:fixed;inset:0;background:rgba(5,4,8,.7);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:100;padding:20px;animation:fade .15s}
+.overlay{position:fixed;inset:0;background:rgba(5,4,8,.78);display:grid;place-items:center;z-index:100;padding:20px;animation:fade .15s}
 .modal{background:var(--panel);color:var(--text);color-scheme:dark;border:1px solid var(--border2);border-radius:8px;width:min(520px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--sh);animation:up .18s}
 .modal.wide{width:min(760px,100%)}
 .modal form{display:flex;flex-direction:column;min-height:0}
@@ -745,6 +745,7 @@ function setAuthUser(u){
 function afterAuthChange(){
   if (!isAdmin() && ui.view === 'settings') ui.view = 'rules';
   if (isAdmin() && Sync.empty) Sync.createInitial();
+  if ($('#modal-root')?.innerHTML) return;
   render();
 }
 
@@ -1002,6 +1003,15 @@ function modal(title, body, {submit = 'Salvează', onSubmit, wide = false, dange
     <div class="mbody">${body}</div>
     <div class="mfoot"><button type="button" class="btn ghost" data-act="closeModal">${onSubmit ? 'Anulează' : 'Închide'}</button>${extra}${onSubmit ? `<button class="btn ${danger ? 'danger' : 'primary'}" type="submit">${submit}</button>` : ''}</div>
   </form></div></div>`;
+  const overlayEl = $('#modal-root .overlay');
+  const modalEl = $('#modal-root .modal');
+  let downOnOverlay = false;
+  overlayEl?.addEventListener('mousedown', e => { downOnOverlay = (e.target === overlayEl); });
+  overlayEl?.addEventListener('click', e => {
+    if (e.target === overlayEl && downOnOverlay) closeModal();
+    downOnOverlay = false;
+  });
+  modalEl?.addEventListener('click', e => { e.stopPropagation(); });
   const form = $('#mform');
   form.onsubmit = async e => { e.preventDefault(); if (!modalSubmit) return; const fd = Object.fromEntries(new FormData(form)); const ok = await modalSubmit(fd, form); if (ok !== false) closeModal(); };
   setTimeout(() => form.querySelector('input:not([type=hidden]):not([type=file]),select,textarea')?.focus(), 40);
@@ -2053,7 +2063,7 @@ function openScoreSheet(t, f, du, idx){
 
 /* ---------- evenimente ---------- */
 document.addEventListener('click', e => {
-  if (e.target.classList.contains('overlay')) return closeModal();
+  if (e.target.closest && e.target.closest('#modal-root')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act; if (!act) return;
   if (el.matches('.adm,.edt') && !isAdmin()) return toast('Doar administratorul poate face această modificare', 'warn');
