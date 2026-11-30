@@ -969,6 +969,121 @@ html[data-theme="light"] #view .ph p { color: #514b62 !important; }
 .cc-winner-player strong{font-weight:900}
 .cc-winner-sub{font-size:11px;color:var(--muted);margin-top:5px}
 
+
+
+/* === Contrast global: toate panourile si textele, in ambele teme === */
+html[data-theme="dark"] #view .ph,
+html[data-theme="dark"] #view .empty,
+html[data-theme="dark"] #view .tw,
+html[data-theme="dark"] #view .card,
+html[data-theme="dark"] #view .hero,
+html[data-theme="dark"] #view .cc-card,
+html[data-theme="dark"] #view .cc-eu-group,
+html[data-theme="dark"] #view .cc-winner-card {
+  color:#f7f4fc;
+  background-color:rgba(25,21,35,.97);
+  border-color:#514762;
+  text-shadow:none;
+  box-shadow:0 6px 22px rgba(0,0,0,.24);
+}
+html[data-theme="dark"] #view .ph p,
+html[data-theme="dark"] #view .muted,
+html[data-theme="dark"] #view .cc-sub,
+html[data-theme="dark"] #view .cc-stats,
+html[data-theme="dark"] #view .cc-winner-sub { color:#c9c1d6 !important; }
+html[data-theme="dark"] #view .dim,
+html[data-theme="dark"] #view .rank,
+html[data-theme="dark"] #view .cc-dash,
+html[data-theme="dark"] #view .cc-tbl th,
+html[data-theme="dark"] #view .tbl th { color:#b9afca !important; }
+html[data-theme="dark"] #view .tw { background:rgba(25,21,35,.97); }
+html[data-theme="dark"] #view .tbl td,
+html[data-theme="dark"] #view .cc-tbl td { color:#f0ecf7; }
+html[data-theme="dark"] #view .tbl tbody tr:hover td,
+html[data-theme="dark"] #view .cc-tbl tbody tr:hover td { background:rgba(255,255,255,.07); }
+html[data-theme="dark"] #view .cc-match,
+html[data-theme="dark"] #view .cc-tie,
+html[data-theme="dark"] #view .cc-byes,
+html[data-theme="dark"] #view .fx,
+html[data-theme="dark"] #view .pick,
+html[data-theme="dark"] #view .steps li { background:#211c2d; border-color:#514762; }
+html[data-theme="dark"] #view .cc-m-home,
+html[data-theme="dark"] #view .cc-m-away,
+html[data-theme="dark"] #view .cc-name,
+html[data-theme="dark"] #view .team b,
+html[data-theme="dark"] #view .pl .n { color:#f7f4fc; }
+
+html[data-theme="light"] #view .ph,
+html[data-theme="light"] #view .empty,
+html[data-theme="light"] #view .tw,
+html[data-theme="light"] #view .card,
+html[data-theme="light"] #view .hero,
+html[data-theme="light"] #view .cc-card,
+html[data-theme="light"] #view .cc-eu-group,
+html[data-theme="light"] #view .cc-winner-card {
+  color:#211b30 !important;
+  background:rgba(255,255,255,.985) !important;
+  border-color:#d4cede !important;
+  text-shadow:none !important;
+  box-shadow:0 6px 22px rgba(24,18,40,.13);
+}
+html[data-theme="light"] #view .ph h1,
+html[data-theme="light"] #view .ph h2,
+html[data-theme="light"] #view .ph h3,
+html[data-theme="light"] #view .card h1,
+html[data-theme="light"] #view .card h2,
+html[data-theme="light"] #view .card h3,
+html[data-theme="light"] #view .hero h1,
+html[data-theme="light"] #view .cc-card h3,
+html[data-theme="light"] #view .cc-winner-title,
+html[data-theme="light"] #view .cc-winner-player { color:#211b30 !important; }
+html[data-theme="light"] #view .muted,
+html[data-theme="light"] #view .ph p,
+html[data-theme="light"] #view .hero p,
+html[data-theme="light"] #view .cc-sub,
+html[data-theme="light"] #view .cc-stats,
+html[data-theme="light"] #view .cc-winner-sub,
+html[data-theme="light"] #view .cc-rlabel,
+html[data-theme="light"] #view .cc-nsel { color:#514963 !important; }
+html[data-theme="light"] #view .dim,
+html[data-theme="light"] #view .rank,
+html[data-theme="light"] #view .cc-dash,
+html[data-theme="light"] #view .cc-tbl th,
+html[data-theme="light"] #view .tbl th { color:#514963 !important; }
+html[data-theme="light"] #view .tw { background:#fff !important; }
+html[data-theme="light"] #view .tbl td,
+html[data-theme="light"] #view .cc-tbl td,
+html[data-theme="light"] #view .cc-m-home,
+html[data-theme="light"] #view .cc-m-away,
+html[data-theme="light"] #view .team b,
+html[data-theme="light"] #view .pl .n { color:#211b30 !important; }
+html[data-theme="light"] #view .tbl th,
+html[data-theme="light"] #view .cc-tbl th { background:#eeeaf5 !important; border-bottom-color:#d8d2e6 !important; }
+html[data-theme="light"] #view .tbl tbody tr:hover td,
+html[data-theme="light"] #view .cc-tbl tbody tr:hover td { background:#f3f0f8 !important; }
+html[data-theme="light"] #view .cc-match,
+html[data-theme="light"] #view .cc-tie,
+html[data-theme="light"] #view .cc-byes,
+html[data-theme="light"] #view .fx,
+html[data-theme="light"] #view .pick,
+html[data-theme="light"] #view .steps li { background:#f8f7fb !important; border-color:#d8d2e6 !important; color:#211b30 !important; }
+html[data-theme="light"] #view .cc-tie-h,
+html[data-theme="light"] #view .cc-leg,
+html[data-theme="light"] #view .cc-eu-seed { color:#514963 !important; }
+html[data-theme="light"] #view input,
+html[data-theme="light"] #view select,
+html[data-theme="light"] #view textarea { color:#211b30 !important; background:#fff !important; border-color:#bdb5ce !important; color-scheme:light; }
+/* Textul secundar nu va mai fi estompat excesiv in stari inactive sau completate. */
+#view .setup .step.ok { opacity:1; }
+#view .cc-tie.pending { opacity:.78; }
+#view .sp-game.off { opacity:.7; }
+#view .cc-wrap input:disabled { opacity:.62; }
+@media (max-width:640px) {
+  #view { padding:14px 12px 42px; }
+  #view .ph { padding:14px !important; }
+  #view .card,#view .cc-card { padding:14px; }
+}
+
 </style>
 </head>
 <body>
@@ -1416,7 +1531,7 @@ function closeModal(){ $('#modal-root').innerHTML = ''; modalSubmit = null; }
 const confirmBox = (msg, onYes, yes = 'Confirmă') => modal('Confirmare', `<p style="margin:0">${msg}</p>`, {submit: yes, danger: true, onSubmit: () => { onYes(); }});
 
 /* ---------- randare generală ---------- */
-const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['leagues', 'shield', 'Ligi & embleme', 'Ligi'], ['players', 'users', 'Jucători', 'Jucători'], ['schedule', 'cal', 'Program & meciuri', 'Program'], ['standings', 'trophy', 'Clasament', 'Clasam.'], ['stats', 'chart', 'Statistici', 'Statist.'], ['cupa', 'star', 'Campionat & Europa', 'Europa'], ['settings', 'cog', 'Setări turneu', 'Setări']];
+const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['create', 'plus-square', 'Creare turneu', 'Creare'], ['leagues', 'shield', 'Ligi & embleme', 'Ligi'], ['players', 'users', 'Jucători', 'Jucători'], ['schedule', 'cal', 'Program & meciuri', 'Program'], ['standings', 'trophy', 'Clasament turneu', 'Clasament'], ['stats', 'chart', 'Statistici', 'Statist.'], ['cupa', 'star', 'Clasament campionat', 'Campionat'] , ['settings', 'cog', 'Setări turneu', 'Setări']];
 function render(){ document.body.className = 'role-' + auth.role + (isFinished() ? ' locked' : ''); renderSidebar(); renderTop(); renderView(); }
 const NAVLBL = () => isAdmin() ? null : {settings: ['Regulament', 'Regulam.']};
 function renderSidebar(){
@@ -1443,7 +1558,7 @@ function renderView(){
   if (!Sync.loaded || !t){ v.innerHTML = Sync.err ? `<div class="empty" style="margin-top:40px">${ic('x', 28)}<p><b>Nu mă pot conecta la baza de date</b></p><p class="muted">${esc(Sync.err)}</p><button class="btn primary" onclick="location.reload()">Reîncearcă</button></div>`
     : `<div class="loading"><div class="spin"></div><p class="muted">Se încarcă turneul…</p></div>`; return; }
   if (ui.view === 'settings' && !isAdmin()) ui.view = 'rules';
-  const map = {tournaments: vTournaments, rules: vRules, dashboard: vDashboard, leagues: vLeagues, league: vLeague, players: vPlayers, schedule: vSchedule, fixture: vFixture, standings: vStandings, stats: vStats, cupa: vCampionatCupa, settings: vSettings};
+  const map = {tournaments: vTournaments, rules: vRules, dashboard: vDashboard, create: vCreateTournament, leagues: vLeagues, league: vLeague, players: vPlayers, schedule: vSchedule, fixture: vFixture, standings: vStandings, stats: vStats, cupa: vCampionatCupa, settings: vSettings};
   let ban = '';
   if (ui.view !== 'tournaments'){
     const inf = tInfo(t);
@@ -1472,45 +1587,28 @@ function setupSteps(t){
   ];
 }
 function vDashboard(t){
-  let head = '';
-  if (isFinished(t)){ const c = tInfo(t).champ; if (c) head += `<div class="champhero" style="--lc:${esc(c.color)}">${emblem(c, 72)}<div><div class="dim" style="font-size:11px;letter-spacing:1px;text-transform:uppercase">Campioana turneului</div><div style="font-size:24px;font-weight:900">${esc(c.name)}</div><div class="muted" style="font-size:13px">${esc(t.name)} · ${esc(t.season)}</div></div>${ic('trophy', 40)}</div>`; }
-  if (isAdmin() && !t.fixtures.length){
-    const steps = setupSteps(t);
-    head += `<div class="card setup" style="margin-bottom:16px"><h3>${ic('star')}Pregătire turneu<span class="sp"></span><span class="chip">${steps.filter(x => x.ok).length}/${steps.length}</span></h3>
-      ${steps.map((x, i) => `<button class="step ${x.ok ? 'ok' : ''}" data-act="${x.act}" ${x.v ? `data-v="${x.v}"` : ''}><span class="n">${x.ok ? '✓' : i + 1}</span><span>${x.txt}</span>${ic('chev', 16)}</button>`).join('')}</div>`;
-  }
-  const nw = canEdit() && nextWork(t);
-  if (nw){ const H = Lg(t, nw.f.homeId), A_ = Lg(t, nw.f.awayId);
-    head += `<button class="cta-card" data-act="openFx" data-id="${nw.f.id}"><div class="row" style="gap:10px;flex-wrap:nowrap">${emblem(H, 40)}<div style="min-width:0;text-align:left"><div class="dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.6px">${nw.r.drawn ? 'Continuă scorurile' : 'Următorul meci de pregătit'} · Etapa ${nw.f.round}</div><b style="font-size:15px">${esc(H?.name)} vs ${esc(A_?.name)}</b><div class="muted" style="font-size:12px">${nw.r.drawn ? `${nw.r.done}/${nw.r.total} dueluri introduse` : 'Perechile nu sunt extrase'}</div></div>${emblem(A_, 40)}</div>${ic('chev', 22)}</button>`; }
-  if (!t.leagues.length) return head + `<div class="empty">${isAdmin() ? `Nu există ligi.<br><br><button class="btn primary adm" data-act="addLeague">${ic('plus')}Adaugă prima ligă</button>` : 'Turneul nu este configurat încă.'}</div>`;
-  const S = t.settings, st = standings(t), fx = t.fixtures;
-  const res = fx.map(f => ({f, r: fixtureRes(t, f)})); const done = res.filter(x => x.r.complete);
-  const ps = playerStats(t); const goals = sum(ps, x => x.gf); const duels = sum(res, x => x.r.done);
-  const next = res.filter(x => !x.r.complete).sort((a, b) => a.f.round - b.f.round).slice(0, 5);
-  const last = done.sort((a, b) => b.f.round - a.f.round).slice(0, 5);
-  const top = [...ps].filter(x => x.d).sort((a, b) => b.gf - a.gf || b.gd - a.gd).slice(0, 5);
-  const mvp = [...ps].filter(x => x.d).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf).slice(0, 5);
-  const warn = rosterWarnings(t);
-  return `
-  ${head}
-  ${(() => { if (isFinished(t)) return ''; const o = overdue(t); if (!o.length) return ''; const nd = o.filter(x => x.d).length, nf = o.filter(x => !x.d).length;
-    return `<div class="banner bad">${ic('clock')}<div><b>Termene depășite:</b> ${[nd ? nd + (nd === 1 ? ' duel nefinalizat' : ' dueluri nefinalizate') : '', nf ? nf + (nf === 1 ? ' meci fără perechi extrase' : ' meciuri fără perechi extrase') : ''].filter(Boolean).join(' · ')}.</div><button class="btn sm" data-act="go" data-v="schedule">Vezi programul</button></div>`; })()}
-  ${warn.length && isAdmin() ? `<div class="banner">${ic('shield')}<div>${warn.slice(0, 3).join('<br>')}${warn.length > 3 ? `<br>…și încă ${warn.length - 3}` : ''}</div></div>` : ''}
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><span class="l">Meciuri jucate</span><span class="v">${done.length}<span class="dim" style="font-size:18px">/${fx.length}</span></span><div class="bar"><i style="width:${pct(done.length, fx.length)}%"></i></div></div>
-    <div class="card kpi"><span class="l">Dueluri jucate</span><span class="v">${duels}</span><span class="muted">${S.matchesPerDuel} meciuri / duel</span></div>
-    <div class="card kpi"><span class="l">Goluri marcate</span><span class="v">${goals}</span><span class="muted">${duels ? (goals / duels / S.matchesPerDuel).toFixed(2) : '0'} / meci</span></div>
-    <div class="card kpi"><span class="l">Lider</span><span class="v" style="font-size:20px;display:flex;gap:10px;align-items:center">${st[0] && st[0].P ? emblem(st[0].l, 30) + esc(st[0].l.name) : '<span class="dim">—</span>'}</span><span class="muted">${st[0] && st[0].P ? st[0].pts + ' puncte' : 'încă nu s-a jucat'}</span></div>
-  </div>
-  <div class="grid g2">
-    <div class="card"><h3>${ic('trophy')}Clasament<span class="sp"></span><button class="btn sm ghost" data-act="go" data-v="standings">Complet</button></h3>${standingsTable(t, st, true)}</div>
-    <div class="card"><h3>${ic('cal')}Următoarele meciuri<span class="sp"></span><button class="btn sm ghost" data-act="go" data-v="schedule">Program</button></h3>
-      ${fx.length ? (next.length ? `<div class="fxlist">${next.map(x => fxCard(t, x.f)).join('')}</div>` : '<div class="empty">Toate meciurile s-au jucat.</div>') : `<div class="empty">Programul nu e generat.${AD(`<br><br><button class="btn primary adm" data-act="genSchedule">${ic('shuffle')}Generează programul</button>`)}</div>`}</div>
-    <div class="card"><h3>${ic('ball')}Golgheteri</h3>${top.length ? `<div class="list">${top.map((x, i) => `<div class="li"><span class="rank">${i + 1}</span><div class="sp">${plCell(t, x.p, {league: true})}</div><b>${x.gf}</b></div>`).join('')}</div>` : '<div class="empty">Fără rezultate încă</div>'}</div>
-    <div class="card"><h3>${ic('star')}Top jucători (puncte în dueluri)</h3>${mvp.length ? `<div class="list">${mvp.map((x, i) => `<div class="li"><span class="rank">${i + 1}</span><div class="sp">${plCell(t, x.p, {league: true})}</div><span class="chip">${x.w}V ${x.dr}E ${x.l}I</span><b>${x.pts}p</b></div>`).join('')}</div>` : '<div class="empty">Fără rezultate încă</div>'}</div>
-  </div>
-  ${last.length ? `<div class="card" style="margin-top:16px"><h3>${ic('list')}Ultimele rezultate</h3><div class="fxlist">${last.map(x => fxCard(t, x.f)).join('')}</div></div>` : ''}`;
+  const c = tInfo(t).champ;
+  return `${isFinished(t) && c ? `<div class="champhero" style="--lc:${esc(c.color)}">${emblem(c, 72)}<div><div class="dim" style="font-size:11px;letter-spacing:1px;text-transform:uppercase">Campioana turneului</div><div style="font-size:24px;font-weight:900">${esc(c.name)}</div><div class="muted" style="font-size:13px">${esc(t.name)} · ${esc(t.season)}</div></div>${ic('trophy', 40)}</div>` : ''}
+  <div class="ph"><div><h2>Bine ai venit la ${esc(t.name)}</h2><p>Alege clasamentul pe care vrei să îl consulți.</p></div></div>
+  <div class="grid g2" style="margin-top:8px">
+    <button class="card" data-act="go" data-v="standings" style="text-align:left;cursor:pointer;min-height:190px;border:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="logo" style="width:48px;height:48px">${ic('trophy',25)}</span><div><h3 style="margin:0">Clasament turneu</h3><span class="muted" style="font-size:12px">România FC</span></div></div>
+      <p class="muted" style="margin:0">Vezi pozițiile ligilor, punctele, victoriile și rezultatele turneului.</p><div class="row" style="justify-content:flex-end;margin-top:18px"><span class="btn primary sm">Deschide ${ic('chev',14)}</span></div>
+    </button>
+    <button class="card" data-act="go" data-v="cupa" style="text-align:left;cursor:pointer;min-height:190px;border:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="logo" style="width:48px;height:48px">${ic('star',25)}</span><div><h3 style="margin:0">Clasament campionat</h3><span class="muted" style="font-size:12px">Campionat · ECL · UEL</span></div></div>
+      <p class="muted" style="margin:0">Toate rezultatele, clasamentele și câștigătorii competițiilor interne și europene.</p><div class="row" style="justify-content:flex-end;margin-top:18px"><span class="btn primary sm">Deschide ${ic('chev',14)}</span></div>
+    </button>
+  </div>`;
 }
+function vCreateTournament(t){
+  const steps = setupSteps(t);
+  return `<div class="ph"><div><h2>Creare turneu</h2><p>Configurează turneul urmând pașii de mai jos.</p></div></div>
+    ${isAdmin() ? `<div class="card setup" style="margin-bottom:16px"><h3>${ic('star')}Pregătire turneu<span class="sp"></span><span class="chip">${steps.filter(x => x.ok).length}/${steps.length}</span></h3>
+      ${steps.map((x, i) => `<button class="step ${x.ok ? 'ok' : ''}" data-act="${x.act}" ${x.v ? `data-v="${x.v}"` : ''}><span class="n">${x.ok ? '✓' : i + 1}</span><span>${x.txt}</span>${ic('chev', 16)}</button>`).join('')}</div>` : `<div class="banner info">${ic('shield')}<div>Doar administratorul poate crea sau configura turneul.</div></div>`}
+    ${!t.leagues.length ? `<div class="empty">Nu există ligi.<br><br>${isAdmin() ? `<button class="btn primary adm" data-act="addLeague">${ic('plus')}Adaugă prima ligă</button>` : ''}</div>` : `<div class="card"><h3>${ic('shield')}Ligi configurate</h3><p class="muted">${t.leagues.length} ligi · ${t.players.length} jucători · ${t.fixtures.length} meciuri în program</p><button class="btn" data-act="go" data-v="leagues">Vezi ligile</button></div>`}`;
+}
+
 function rosterWarnings(t){
   const S = t.settings, w = [];
   for (const l of t.leagues){
@@ -1707,7 +1805,7 @@ function vStandings(t){
     return f.map(x => { const r = fixtureRes(t, x); if (!r.touched && !r.complete) return `<span class="dim clickable" data-act="openFx" data-id="${x.id}">E${x.round}</span>`;
       const my = x.homeId === a ? r.uH : r.uA, op = x.homeId === a ? r.uA : r.uH, k = !r.complete ? '' : my > op ? 'V' : my < op ? 'I' : 'E';
       return `<span class="mx ${k} clickable" data-act="openFx" data-id="${x.id}">${my}-${op}</span>`; }).join(' ') || '<span class="dim">–</span>'; };
-  return `<div class="ph"><div><h2>Clasament</h2><p>Victorie ${S.ptsWin}p · egal ${S.ptsDraw}p · înfrângere ${S.ptsLoss}p. Departajare: ${tb}.</p></div>
+  return `<div class="ph"><div><h2>Clasament turneu</h2><p>Victorie ${S.ptsWin}p · egal ${S.ptsDraw}p · înfrângere ${S.ptsLoss}p. Departajare: ${tb}.</p></div>
     <div class="row"><button class="btn primary" data-act="shotStandings">${ic('cam')}Captură clasament</button><button class="btn" data-act="copyStandings">${ic('copy')}Copiază</button><button class="btn" data-act="exportStandings">${ic('down')}CSV</button><button class="btn" data-act="print">${ic('print')}Printează</button></div></div>
     ${standingsTable(t, st, false)}
     <p class="dim" style="font-size:12px">MJ = meciuri jucate între ligi · ${unitLbl(S)} = ${S.duelMode === 'matches' ? 'meciuri individuale' : 'dueluri jucător vs jucător'} câștigate-pierdute · Formă = ultimele 5 (V/E/I)</p>
@@ -2449,7 +2547,7 @@ function vCampionatCupa(){
   return `<div class="cc-wrap">
     <div class="ph">
       <div>
-        <h2>Campionat &amp; Competiții Europene</h2>
+        <h2>Clasament campionat</h2>
         <p id="cc-subline" style="margin:4px 0 0;color:var(--muted)"></p>
       </div>
     </div>
