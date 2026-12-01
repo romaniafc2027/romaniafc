@@ -1241,6 +1241,28 @@ html[data-theme="light"] #cc-p-supercup .cc-eu-banner { background:linear-gradie
 html[data-theme="light"] #cc-tbl .eu-qual-ucl{color:#fff;background:linear-gradient(120deg,#174b9b,#287de0);border-color:#174b9b}
 html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradient(120deg,#98420f,#e8752d);border-color:#98420f}
 @media(max-width:600px){#cc-tbl .eu-qual-badge{margin-left:5px;padding:4px 7px;font-size:9px;gap:3px}#cc-tbl .eu-qual-mark{font-size:10px}}
+
+/* FIX mobil: clasamentul campionatului nu mai suprapune badge-urile UCL/UEL peste coloane */
+@media (max-width: 560px) {
+  .cc-standings-card { width:100% !important; max-width:100%; margin-left:0 !important; padding:10px !important; box-sizing:border-box; }
+  .cc-standings-card .tw { display:block; width:100%; max-width:100%; overflow-x:auto !important; overflow-y:hidden; -webkit-overflow-scrolling:touch; }
+  .cc-standings-card .cc-tbl { width:100%; min-width:520px !important; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+  .cc-standings-card .cc-tbl th, .cc-standings-card .cc-tbl td { box-sizing:border-box; white-space:nowrap; padding:8px 5px; font-size:12px; }
+  .cc-standings-card .cc-tbl th:nth-child(1), .cc-standings-card .cc-tbl td:nth-child(1) { width:36px; min-width:36px; position:sticky; left:0; z-index:3; background:var(--panel); }
+  .cc-standings-card .cc-tbl th:nth-child(2), .cc-standings-card .cc-tbl td:nth-child(2) { width:180px; min-width:180px; white-space:normal; }
+  .cc-standings-card .cc-tbl th:nth-child(3), .cc-standings-card .cc-tbl td:nth-child(3),
+  .cc-standings-card .cc-tbl th:nth-child(4), .cc-standings-card .cc-tbl td:nth-child(4),
+  .cc-standings-card .cc-tbl th:nth-child(5), .cc-standings-card .cc-tbl td:nth-child(5),
+  .cc-standings-card .cc-tbl th:nth-child(6), .cc-standings-card .cc-tbl td:nth-child(6),
+  .cc-standings-card .cc-tbl th:nth-child(9), .cc-standings-card .cc-tbl td:nth-child(9) { width:48px; min-width:48px; }
+  .cc-standings-card .cc-tbl th:nth-child(10), .cc-standings-card .cc-tbl td:nth-child(10) { width:58px; min-width:58px; position:sticky; right:0; z-index:3; background:var(--panel); }
+  .cc-standings-card .cc-tbl thead th { background:var(--panel2) !important; z-index:4; }
+  .cc-standings-card .cc-tbl .cc-pl-cell { display:grid !important; grid-template-columns:22px minmax(0,1fr); align-items:center; justify-content:start; column-gap:6px; row-gap:4px; width:100%; min-width:0; }
+  .cc-standings-card .cc-tbl .cc-pl-cell > span:nth-child(2) { min-width:0; overflow-wrap:anywhere; line-height:1.2; }
+  .cc-standings-card .cc-tbl .cc-pl-cell .eu-qual-badge { grid-column:2; justify-self:start; margin:0 !important; padding:3px 6px; font-size:8px; line-height:1.1; letter-spacing:.4px; white-space:nowrap; }
+  .cc-standings-card .cc-tbl .eu-qual-mark { font-size:9px; }
+  .cc-standings-card .cc-stats { gap:8px 14px; font-size:11px; }
+}
 </style>
 </head>
 <body>
