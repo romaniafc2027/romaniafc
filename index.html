@@ -611,6 +611,17 @@ html[data-theme="light"] .cc-win{color:#9e6b00}
   .cc-tbl th,.cc-tbl td{padding:8px 4px;font-size:12.5px}
   .cc-tbl th.hide,.cc-tbl td.hide{display:none}
   .cc-champ .who{font-size:21px}
+  /* Clasamentul este puțin mai lat; locul și punctele rămân mereu vizibile */
+  .cc-standings-card{width:calc(100% + 12px);margin-left:-6px;padding:12px}
+  .cc-standings-card .tw{overflow-x:auto;overscroll-behavior-x:contain}
+  .cc-standings-card .cc-tbl{min-width:455px;table-layout:fixed}
+  .cc-standings-card .cc-tbl th:first-child,
+  .cc-standings-card .cc-tbl td:first-child{position:sticky;left:0;z-index:2;width:34px;min-width:34px;background:var(--panel);box-shadow:2px 0 4px rgba(0,0,0,.08)}
+  .cc-standings-card .cc-tbl th:last-child,
+  .cc-standings-card .cc-tbl td:last-child{position:sticky;right:0;z-index:2;width:54px;min-width:54px;background:var(--panel);box-shadow:-2px 0 4px rgba(0,0,0,.08)}
+  .cc-standings-card .cc-tbl thead th:first-child,
+  .cc-standings-card .cc-tbl thead th:last-child{background:var(--panel2);z-index:3}
+  .cc-standings-card .cc-tbl td:nth-child(2){min-width:142px}
 }
 
 
@@ -2711,7 +2722,7 @@ function vCampionatCupa(){
     <!-- ============ CAMPIONAT ============ -->
     <div class="cc-page on" id="cc-p-liga">
       <div id="cc-league-champ"></div>
-      <div class="cc-card">
+      <div class="cc-card cc-standings-card">
         <h3>${ic('trophy', 16)}Clasament</h3>
         <div class="tw">
           <table class="cc-tbl">
@@ -2830,12 +2841,6 @@ const CC = (() => {
   let statsSort = {key: 'pts', dir: -1};
   let SCHEDULE = [], FLAT = [];
   let loaded = false;
-  // Clasamentul campionatului (18 jucători, UCL/UEL/Super Cup) era salvat
-  // doar în localStorage. Îl sincronizăm separat în Firebase, fără să atingem
-  // nodurile existente /tournament sau /interligi.
-  const CLOUD_CHAMPIONSHIP_ROOT = 'arenaChampionship';
-  let cloudChampionshipRef = null;
-  let cloudChampionshipReady = false;
   let ownedPlayerKey = '';
   let remotePlayerEmblems = {};
   let extraPlayers = {};
@@ -3130,66 +3135,14 @@ const CC = (() => {
     return isAdmin();
   }
 
-  function applyChampionshipState(d){
-    if(!d || !Array.isArray(d.players) || d.players.length < MIN_P) return false;
-    players = d.players.slice(0, MAX_P);
-    emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
-    ensureEmblems();
-    scores = d.scores || {}; cup = d.cup || {};
-    cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {};
-    draw = d.draw || null; customTur = Array.isArray(d.customTur) ? d.customTur : null;
-    rebuildSchedule();
-    return true;
-  }
-
   function save(silent){
     if(!canEditCC()) return false;
-    const data = getState();
     try{
-      localStorage.setItem(KEY, JSON.stringify(data));
-      if(cloudChampionshipRef && cloudChampionshipReady && Sync.mode === 'cloud'){
-        cloudChampionshipRef.set(clean(data)).catch(err => {
-          console.error('Eroare sincronizare campionat:', err);
-          toast('Nu am putut sincroniza campionatul în Firebase. Verifică regulile pentru arenaChampionship.', 'err');
-        });
-      }
-      if(!silent) toast('Campionat salvat și sincronizat ✓');
-      return true;
-    }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); return false; }
+      localStorage.setItem(KEY, JSON.stringify(getState()));
+      if(!silent) toast('Campionat salvat ✓');
+    }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
   }
 
-  function connectChampionshipLive(){
-    if(Sync.mode !== 'cloud' || !fdb || cloudChampionshipRef) return;
-    cloudChampionshipRef = fdb.ref(CLOUD_CHAMPIONSHIP_ROOT);
-    cloudChampionshipRef.on('value', snap => {
-      const remote = snap.val();
-      cloudChampionshipReady = true;
-      if(!remote){
-        // Migrare sigură: dacă nodul nou este gol, doar adminul publică
-        // starea locală existentă. Nu suprascriem niciun nod vechi.
-        if(isAdmin()) cloudChampionshipRef.transaction(cur => cur || clean(getState())).catch(err => {
-          console.error(err); toast('Nu am putut inițializa sincronizarea campionatului.', 'err');
-        });
-        return;
-      }
-      const before = JSON.stringify(getState());
-      if(!applyChampionshipState(remote)){
-        console.warn('Structură neașteptată în /' + CLOUD_CHAMPIONSHIP_ROOT + '; datele locale au fost păstrate.');
-        return;
-      }
-      const after = JSON.stringify(getState());
-      if(before !== after) renderAll();
-    }, err => {
-      cloudChampionshipReady = false;
-      console.error('Eroare citire campionat live:', err);
-      toast('Nu pot citi campionatul sincronizat. Verifică regulile Firebase.', 'err');
-    });
-    window.addEventListener('arena-auth-change', () => {
-      if(cloudChampionshipReady && isAdmin()){
-        cloudChampionshipRef.transaction(cur => cur || clean(getState())).catch(err => console.error('Nu pot inițializa campionatul cloud:', err));
-      }
-    });
-  }
 
   function load(){
     if(loaded) return;
@@ -3199,16 +3152,23 @@ const CC = (() => {
       const raw = localStorage.getItem(KEY) || localStorage.getItem('fifa_liga_cupa_6') || localStorage.getItem('fifa_liga_6');
       if(raw){
         const d = JSON.parse(raw);
-        restored = applyChampionshipState(d);
+        if(d && Array.isArray(d.players) && d.players.length >= MIN_P){
+          players = d.players.slice(0, MAX_P);
+          emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+          ensureEmblems();
+          scores = d.scores || {}; cup = d.cup || {};
+          cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
+          customTur = Array.isArray(d.customTur) ? d.customTur : null;
+          restored = true;
+        }
       }
     }catch(e){}
     if(!restored){
       applyWinnerVideoSeed();
-      try { localStorage.setItem(KEY, JSON.stringify(getState())); } catch(e) {}
+      save(true);
+    }else{
+      rebuildSchedule();
     }
-    // Listenerul live este atașat după citirea locală, astfel încât starea
-    // existentă de pe calculator să nu fie trimisă peste o copie cloud deja salvată.
-    connectChampionshipLive();
   }
 
   function exportJSON(){
