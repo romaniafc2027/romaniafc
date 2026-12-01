@@ -3342,25 +3342,39 @@ const CC = (() => {
     a.download = `campionat-${nP()}-jucatori-backup.json`; a.click();
   }
 
-  function importJSON(inp){
+  async function importJSON(inp){
     if(!canEditCC()) return toast('Doar administratorul poate importa date', 'warn');
-    const f = inp.files[0]; if(!f) return;
-    const r = new FileReader();
-    r.onload = e => {
+    const f = inp && inp.files && inp.files[0]; if(!f) return;
+    try{
+      const raw = await f.text();
+      let d = JSON.parse(raw);
+      // Acceptă atât exportul direct al campionatului, cât și backup-uri care îl conțin într-un sub-obiect.
+      const candidates = [d, d.championship, d.arenaChampionship, d.campionat, d.data, d.state, d.payload];
+      d = candidates.find(x => x && Array.isArray(x.players) && x.players.length >= MIN_P);
+      if(!d) throw new Error('Backup-ul nu conține lista de jucători a campionatului.');
       if(!canEditCC()) return toast('Doar administratorul poate importa date', 'warn');
-      try{
-        const d = JSON.parse(e.target.result);
-        if(!Array.isArray(d.players) || d.players.length < MIN_P) throw new Error('fără jucători');
-        players = d.players.slice(0, MAX_P);
-        emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
-        ensureEmblems();
-        scores = d.scores || {}; cup = d.cup || {};
-        cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
-        rebuildSchedule(); save(true); renderAll(); toast('Import reușit ✓');
-      }catch(err){ toast('Fișier invalid', 'err'); }
-    };
-    r.readAsText(f);
-    inp.value = '';
+      players = d.players.slice(0, MAX_P).map(x => String(x));
+      emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+      ensureEmblems();
+      scores = d.scores && typeof d.scores === 'object' ? d.scores : {};
+      cup = d.cup && typeof d.cup === 'object' ? d.cup : {};
+      cupUnlocked = !!d.cupUnlocked;
+      ucl = d.ucl && typeof d.ucl === 'object' ? d.ucl : {};
+      uel = d.uel && typeof d.uel === 'object' ? d.uel : {};
+      supercup = d.supercup && typeof d.supercup === 'object' ? d.supercup : {};
+      draw = d.draw || null;
+      customTur = Array.isArray(d.customTur) ? d.customTur : null;
+      rebuildSchedule();
+      const saved = await Promise.resolve(save(true));
+      if(saved === false) throw new Error('Nu am putut salva backup-ul în Firebase. Verifică dacă ești conectat ca administrator.');
+      renderAll();
+      toast('Backup campionat importat și salvat ✓');
+    }catch(err){
+      console.error('Import backup campionat:', err);
+      toast(err && err.message ? err.message : 'Nu am putut citi backup-ul.', 'err');
+    }finally{
+      inp.value = '';
+    }
   }
 
   function resetCup(){
@@ -3910,8 +3924,20 @@ const CC = (() => {
   }
 
   function renderAll(){
+    // Păstrează poziția pe pagină și câmpul de scor activ când Firebase retransmite datele.
+    const scrollY = window.scrollY;
+    const active = document.activeElement;
+    const focusData = active && active.matches && active.matches('#cc-fixtures input[data-i]')
+      ? { index: active.dataset.i, side: Array.from(active.parentElement.querySelectorAll('input')).indexOf(active) }
+      : null;
     renderCountSelect(); renderPlayerAccess(); renderPlayers(); renderDrawInfo();
     renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
+    if (focusData) {
+      const inputs = document.querySelectorAll(`#cc-fixtures input[data-i="${focusData.index}"]`);
+      const target = inputs[focusData.side] || inputs[0];
+      if (target) target.focus({preventScroll:true});
+    }
+    requestAnimationFrame(() => window.scrollTo({top:scrollY, left:window.scrollX, behavior:'auto'}));
   }
 
   function mount(){
