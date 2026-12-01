@@ -1516,7 +1516,7 @@ const Sync = {
   saveDuel(t, f, d){ const i = t.fixtures.indexOf(f), j = f.duels.indexOf(d); return (i < 0 || j < 0) ? this.saveT(t) : this.w(`${this.tp(t)}/fixtures/${i}/duels/${j}`, d); },
   removeT(id){ return this.w(`${DB_ROOT}/tournaments/${id}`, null); },
   setActive(id){ state.activeId = id; ui.viewT = null; return this.w(`${DB_ROOT}/activeId`, id); },
-  replaceAll(){ const o = {activeId: state.activeId, tournaments: {}}; state.tournaments.forEach(t => { o.tournaments[t.id] = t; }); return this.w(DB_ROOT, o); },
+  replaceAll(){ const o = {activeId: state.activeId, tournaments: {}}; state.tournaments.forEach(t => { o.tournaments[t.id] = t; }); if(this.mode !== 'cloud' || !fdb) return this.w(DB_ROOT, o); return fdb.ref(DB_ROOT).once('value').then(s => { const old = s.val() || {}; if(old.championship) o.championship = old.championship; return this.w(DB_ROOT, o); }); },
   audit(msg){ if (!isAdmin() || this.mode !== 'cloud') return; const e = {at: Date.now(), role: auth.role, who: auth.name || auth.email || '', uid: auth.uid || '', msg};
     if (this.mode === 'cloud') fdb.ref(AUDIT_ROOT).push(e).catch(() => {});
     else { try { const l = JSON.parse(localStorage.getItem(LOCAL_KEY + '-audit') || '[]'); l.push(e); localStorage.setItem(LOCAL_KEY + '-audit', JSON.stringify(l.slice(-200))); } catch {} } },
@@ -2889,6 +2889,7 @@ function vCampionatCupa(){
 
 const CC = (() => {
   const KEY = 'fifa_campionat_v3';
+  const CLOUD_KEY = `${DB_ROOT}/championship`; // aceeași bază Firebase ca turneul principal
   const MIN_P = 3, MAX_P = 36;
 
   let players = ['Jucător 1','Jucător 2','Jucător 3','Jucător 4','Jucător 5','Jucător 6'];
@@ -2930,6 +2931,7 @@ const CC = (() => {
   let statsSort = {key: 'pts', dir: -1};
   let SCHEDULE = [], FLAT = [];
   let loaded = false;
+  let cloudRef = null, cloudListening = false, cloudChecked = false, cloudApplying = false, cloudSeedStarted = false;
   let ownedPlayerKey = '';
   let remotePlayerEmblems = {};
   let extraPlayers = {};
@@ -3224,14 +3226,67 @@ const CC = (() => {
     return isAdmin();
   }
 
-  function save(silent){
-    if(!canEditCC()) return false;
-    try{
-      localStorage.setItem(KEY, JSON.stringify(getState()));
-      if(!silent) toast('Campionat salvat ✓');
-    }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
+  function applyCloudState(d){
+    if(!d || !Array.isArray(d.players) || d.players.length < MIN_P) return false;
+    cloudApplying = true;
+    players = d.players.slice(0, MAX_P);
+    emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+    ensureEmblems();
+    scores = d.scores || {}; cup = d.cup || {};
+    cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
+    customTur = Array.isArray(d.customTur) ? d.customTur : null;
+    rebuildSchedule();
+    try{ localStorage.setItem(KEY, JSON.stringify(getState())); }catch(e){}
+    cloudApplying = false;
+    return true;
   }
 
+  function seedCloudIfEmpty(){
+    if(cloudSeedStarted || !cloudChecked || !canEditCC() || !cloudRef || Sync.mode !== 'cloud') return;
+    cloudSeedStarted = true;
+    cloudRef.transaction(current => current || getState(), (err, committed, snap) => {
+      cloudSeedStarted = false;
+      if(err){ console.error('Firebase championship seed:', err); toast('Nu pot inițializa sincronizarea campionatului. Verifică regulile Firebase.', 'err'); return; }
+      if(snap && snap.val()) applyCloudState(snap.val());
+      renderAll();
+    }, false);
+  }
+
+  function connectCloud(){
+    if(!loaded || Sync.mode !== 'cloud' || !fdb) return;
+    if(!cloudRef) cloudRef = fdb.ref(CLOUD_KEY);
+    if(!cloudListening){
+      cloudListening = true;
+      cloudRef.on('value', snap => {
+        cloudChecked = true;
+        const data = snap.val();
+        if(data && applyCloudState(data)){
+          cloudSeedStarted = false;
+          renderAll();
+        }else{
+          seedCloudIfEmpty();
+        }
+      }, err => { cloudChecked = true; console.error('Firebase championship read:', err); toast('Nu pot citi clasamentul comun din Firebase. Verifică regulile bazei de date.', 'err'); });
+    }
+    seedCloudIfEmpty();
+  }
+
+  function save(silent){
+    if(!canEditCC()) return false;
+    const data = getState();
+    try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
+    if(cloudApplying) return true;
+    if(Sync.mode === 'cloud' && fdb){
+      if(!cloudChecked){ connectCloud(); return true; }
+      return fdb.ref(CLOUD_KEY).set(clean(data)).then(()=>{
+        if(!silent) toast('Campionat sincronizat în Firebase ✓');
+        return true;
+      }).catch(e=>{ console.error('Firebase championship write:', e); toast('Salvarea în Firebase a eșuat. Verifică regulile bazei de date.', 'err'); return false; });
+    }
+    if(!silent) toast('Salvat doar pe acest dispozitiv: Firebase nu este conectat', 'warn');
+    return true;
+  }
 
   function load(){
     if(loaded) return;
@@ -3252,12 +3307,10 @@ const CC = (() => {
         }
       }
     }catch(e){}
-    if(!restored){
-      applyWinnerVideoSeed();
-      save(true);
-    }else{
-      rebuildSchedule();
-    }
+    if(!restored) applyWinnerVideoSeed(); else rebuildSchedule();
+    try{ localStorage.setItem(KEY, JSON.stringify(getState())); }catch(e){}
+    window.addEventListener('arena-auth-change', connectCloud);
+    connectCloud();
   }
 
   function exportJSON(){
