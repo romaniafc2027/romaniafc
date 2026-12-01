@@ -2320,10 +2320,11 @@ const A = {
     modal('Autentificare', `
       <div class="fg"><label>Adresă de email</label><input type="email" name="email" required autocomplete="username" placeholder="admin@exemplu.com"></div>
       <div class="fg" style="margin-bottom:8px"><label>Parolă</label><input type="password" name="pw" required autocomplete="current-password" placeholder="••••••••"></div>
-      <div class="row between" style="margin-bottom:14px">
+      <div class="row between" style="margin-bottom:14px;gap:12px;flex-wrap:wrap">
         <button type="button" class="btn ghost sm" data-act="resetPw" style="padding:4px 0;color:var(--acc)">${ic('lock', 13)} Am uitat parola</button>
+        <button type="button" class="btn sm" data-act="createAccount">${ic('user-plus', 14)} Creează cont de vizitator</button>
       </div>
-      <div class="banner info" style="margin:0;font-size:12px;padding:10px 12px">${ic('shield', 16)}<div>Conturile din <code>admins</code> au acces complet. Conturile de jucător pot încărca doar fotografia jucătorului asociat de administrator.</div></div>`,
+      <div class="banner info" style="margin:0;font-size:12px;padding:10px 12px">${ic('shield', 16)}<div>Conturile din <code>admins</code> au acces complet. Conturile noi sunt de vizitator: pot vedea competițiile și, după asocierea de către administrator, pot schimba doar fotografia proprie.</div></div>`,
       {submit: 'Intră în cont', onSubmit: fd => {
       const btn = $('#mform button[type=submit]'); if (btn) btn.disabled = true;
       fauth.signInWithEmailAndPassword(fd.email.trim(), fd.pw).then(() => { closeModal(); toast('Autentificat — se verifică drepturile…'); setTimeout(() => { if (auth.signedIn && isAdmin()) Sync.audit('Autentificare'); }, 2500); })
@@ -2332,11 +2333,48 @@ const A = {
           const i = $('#mform [name=pw]'); if (i){ i.value = ''; i.focus(); } });
       return false; }});
   },
+  createAccount: () => {
+    if (Sync.mode !== 'cloud' || !fauth) return modal('Creare cont indisponibilă', '<p class="muted" style="margin-top:0">Conectarea la Firebase nu este disponibilă. Încearcă din nou după reconectarea site-ului.</p>');
+    modal('Creează cont de jucător / vizitator', `
+      <p class="muted" style="margin-top:0">Contul este gratuit și nu oferă drepturi de administrator. După ce administratorul îl asociază cu numele tău din campionat, vei putea încărca doar fotografia proprie.</p>
+      <div class="fg"><label>Numele tău</label><input type="text" name="displayName" required maxlength="60" autocomplete="name" placeholder="Ex.: România FC"></div>
+      <div class="fg"><label>Adresă de email</label><input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="nume@exemplu.com"></div>
+      <div class="fg"><label>Parolă (minimum 6 caractere)</label><input type="password" name="pw" required minlength="6" autocomplete="new-password" placeholder="Alege o parolă"></div>
+      <div class="fg"><label>Confirmă parola</label><input type="password" name="pw2" required minlength="6" autocomplete="new-password" placeholder="Repetă parola"></div>
+      <div class="banner info" style="margin:0;font-size:12px;padding:10px 12px">${ic('shield', 16)}<div>Vizitatorii nu pot modifica scoruri, programul, clasamentele sau setările turneului.</div></div>`,
+      {submit: 'Creează cont', onSubmit: async fd => {
+        const name = (fd.displayName || '').trim();
+        const email = (fd.email || '').trim().toLowerCase();
+        const pw = fd.pw || '', pw2 = fd.pw2 || '';
+        if (!name) { toast('Completează numele tău', 'warn'); return false; }
+        if (pw.length < 6) { toast('Parola trebuie să aibă cel puțin 6 caractere', 'warn'); return false; }
+        if (pw !== pw2) { toast('Parolele nu coincid', 'warn'); return false; }
+        const btn = $('#mform button[type=submit]'); if (btn) btn.disabled = true;
+        try {
+          const credential = await fauth.createUserWithEmailAndPassword(email, pw);
+          if (credential.user && credential.user.updateProfile) await credential.user.updateProfile({displayName: name});
+          closeModal();
+          toast('Cont creat cu succes! Ești conectat ca vizitator. Trimite UID-ul administratorului pentru asocierea emblemei.');
+          return true;
+        } catch (e) {
+          if (btn) btn.disabled = false;
+          const code = e && e.code || '';
+          const message = /email-already-in-use/.test(code) ? 'Există deja un cont cu această adresă de email. Încearcă autentificarea.'
+            : /invalid-email/.test(code) ? 'Adresa de email nu este validă.'
+            : /weak-password/.test(code) ? 'Parola este prea slabă. Folosește cel puțin 6 caractere.'
+            : /operation-not-allowed/.test(code) ? 'Crearea conturilor este dezactivată în Firebase. Activează Authentication → Sign-in method → Email/Password.'
+            : /network-request-failed/.test(code) ? 'Nu există conexiune la internet. Încearcă din nou.'
+            : 'Nu am putut crea contul: ' + (e.message || code || 'eroare necunoscută');
+          toast(message, 'err');
+          return false;
+        }
+      }});
+  },
   resetPw: () => { const em = ($('#mform [name=email]')?.value || '').trim(); if (!em) return toast('Scrie întâi adresa de email', 'warn');
     fauth.sendPasswordResetEmail(em).then(() => toast('Ți-am trimis un email pentru resetarea parolei')).catch(e => toast('Eroare: ' + (e.message || e.code), 'err')); },
   account: () => modal('Contul tău', `<div class="row" style="gap:12px"><span class="rolechip ${auth.role}">${ic(isAdmin() ? 'shield' : 'users', 14)}<span>${ROLE_LBL[auth.role]}</span></span><b>${esc(auth.name || 'Fără nume')}</b></div>
     ${auth.email ? `<p class="dim" style="font-size:12.5px;margin:10px 0 0">${esc(auth.email)}</p>` : ''}
-    ${auth.uid ? `<div class="fg" style="margin-top:12px"><label>UID (pentru lista de admini)</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" readonly value="${esc(auth.uid)}" onfocus="this.select()" style="font-family:monospace;font-size:12px"><button type="button" class="btn sm" data-act="copyUid">${ic('copy', 14)}</button></div></div>` : ''}
+    ${auth.uid ? `<div class="fg" style="margin-top:12px"><label>UID (pentru asocierea jucătorului)</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" readonly value="${esc(auth.uid)}" onfocus="this.select()" style="font-family:monospace;font-size:12px"><button type="button" class="btn sm" data-act="copyUid">${ic('copy', 14)}</button></div></div>` : ''}
     <p class="muted">${isAdmin() ? 'Ai acces complet la turneu.' : auth.checking ? 'Se verifică drepturile…' : 'Cont de jucător/vizitator. Poți schimba doar fotografia jucătorului asociat. Trimite UID-ul de mai sus administratorului pentru asociere.'}</p>
     <button type="button" class="btn danger" data-act="logout" style="width:100%;justify-content:center">${ic('logout')}Ieși din cont</button>`),
   copyUid: () => copyText(auth.uid || ''),
