@@ -523,6 +523,12 @@ html[data-theme="dark"] .cc-wrap > .ph{background:rgba(22,19,29,.96)}
 .cc-page{display:none}
 .cc-page.on{display:block}
 .cc-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.cc-player-access{padding:10px 12px;margin:0 0 12px;border:1px solid var(--border2);border-radius:7px;background:var(--panel2);color:var(--muted);font-size:12.5px;line-height:1.55}
+.cc-player-access b{color:var(--text)}
+.cc-player-access .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cc-player-access select{max-width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:5px;padding:7px 9px}
+.cc-player-access code{overflow-wrap:anywhere;color:var(--acc)}
+.cc-emb-btn:disabled{opacity:.5;cursor:not-allowed}
 .cc-prow{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:0 10px}
 .cc-prow .num{font-size:11px;color:var(--dim);font-weight:800;min-width:18px}
 .cc-prow input{background:none;border:none;color:var(--text);padding:9px 0;font-size:14px;width:100%;box-shadow:none}
@@ -1251,6 +1257,8 @@ const FIREBASE_READY = !/PUNE_AICI/.test(FIREBASE_CONFIG.apiKey + FIREBASE_CONFI
 const DB_ROOT = 'interligi';          // datele turneelor (citire publică, scriere doar admini)
 const AUDIT_ROOT = 'interligiAudit';  // jurnalul de modificări (doar admini)
 const ADMINS_ROOT = 'admins';         // lista adminilor: admins/{uid} = {name, email} — se editează DOAR din consola Firebase
+const PLAYER_OWNERS_ROOT = 'playerOwners'; // playerOwners/{uid} = codul unic al jucătorului asociat
+const PLAYER_EMBLEMS_ROOT = 'playerEmblems'; // playerEmblems/{playerKey} = imaginea publică a jucătorului
 const LOCAL_KEY = 'fcm-interligi-v2';
 
 /* ---------- roluri ----------
@@ -1263,7 +1271,7 @@ const isAdmin = () => auth.role === 'admin';
 const loggedIn = isAdmin;
 const isFinished = t => (t || T())?.status === 'incheiat';
 const canEdit = () => isAdmin() && !isFinished();
-const ROLE_LBL = {admin: 'Administrator', viewer: 'Vizitator'};
+const ROLE_LBL = {admin: 'Administrator', viewer: 'Jucător / vizitator'};
 const AD = h => isAdmin() ? h : '';
 const ED = h => canEdit() ? h : '';
 let fauth = null, adminRef = null;
@@ -1284,6 +1292,7 @@ function afterAuthChange(){
   if (!isAdmin() && ui.view === 'settings') ui.view = 'rules';
   if (isAdmin() && Sync.empty) Sync.createInitial();
   render();
+  window.dispatchEvent(new Event('arena-auth-change'));
 }
 
 /* ---------- normalizare (Firebase nu păstrează null / liste goale) ---------- */
@@ -1345,7 +1354,13 @@ const Sync = {
   fail(e){ console.error(e); const m = String(e && (e.code || e.message) || e);
     this.err = /permission/i.test(m) ? 'Baza de date a refuzat accesul (PERMISSION_DENIED). Verifică regulile Firebase (database.rules.json) și că UID-ul tău este trecut în „admins”.' : 'Eroare bază de date: ' + m;
     toast(this.err, 'err'); if (!this.loaded) renderView(); },
-  w(path, val){ if (this.mode !== 'cloud') return Promise.resolve(this.saveLocal()); return fdb.ref(path).set(val == null ? null : clean(val)).catch(e => this.fail(e)); },
+  w(path, val){
+    // Fail closed: niciun utilizator fără rol de administrator nu poate scrie date,
+    // inclusiv când Firebase nu este disponibil și aplicația cade în modul local.
+    if (!isAdmin()) { toast('Doar administratorul poate salva modificări', 'warn'); return Promise.resolve(false); }
+    if (this.mode !== 'cloud' || !fdb) { toast('Modificările sunt dezactivate fără conexiune Firebase', 'warn'); return Promise.resolve(false); }
+    return fdb.ref(path).set(val == null ? null : clean(val)).catch(e => this.fail(e));
+  },
   tp: t => `${DB_ROOT}/tournaments/${t.id}`,
   saveT(t){ return this.w(this.tp(t), t); },
   saveFx(t, f){ const i = t.fixtures.indexOf(f); return i < 0 ? this.saveT(t) : this.w(`${this.tp(t)}/fixtures/${i}`, f); },
@@ -1353,7 +1368,7 @@ const Sync = {
   removeT(id){ return this.w(`${DB_ROOT}/tournaments/${id}`, null); },
   setActive(id){ state.activeId = id; ui.viewT = null; return this.w(`${DB_ROOT}/activeId`, id); },
   replaceAll(){ const o = {activeId: state.activeId, tournaments: {}}; state.tournaments.forEach(t => { o.tournaments[t.id] = t; }); return this.w(DB_ROOT, o); },
-  audit(msg){ if (this.mode === 'cloud' && !isAdmin()) return; const e = {at: Date.now(), role: auth.role, who: auth.name || auth.email || '', uid: auth.uid || '', msg};
+  audit(msg){ if (!isAdmin() || this.mode !== 'cloud') return; const e = {at: Date.now(), role: auth.role, who: auth.name || auth.email || '', uid: auth.uid || '', msg};
     if (this.mode === 'cloud') fdb.ref(AUDIT_ROOT).push(e).catch(() => {});
     else { try { const l = JSON.parse(localStorage.getItem(LOCAL_KEY + '-audit') || '[]'); l.push(e); localStorage.setItem(LOCAL_KEY + '-audit', JSON.stringify(l.slice(-200))); } catch {} } },
   async readAudit(){
@@ -1368,8 +1383,8 @@ function softRender(){
   render();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (Sync.pending){ const a = document.activeElement; if (!(a && a.closest && a.closest('#view') && /INPUT|SELECT|TEXTAREA/.test(a.tagName))){ Sync.pending = false; render(); } } }, 60));
-function commit(){ const t = T(); if (t) Sync.saveT(t); render(); }
-function commitFx(f){ const t = T(); Sync.saveFx(t, f); render(); }
+function commit(){ if (!isAdmin()) return false; const t = T(); if (t) Sync.saveT(t); render(); return true; }
+function commitFx(f){ if (!isAdmin()) return false; const t = T(); Sync.saveFx(t, f); render(); return true; }
 function tInfo(t){
   const res = t.fixtures.map(f => fixtureRes(t, f)), done = res.filter(r => r.complete).length, total = t.fixtures.length;
   const st = standings(t), leader = st[0] && st[0].P ? st[0] : null;
@@ -1568,7 +1583,7 @@ function renderTop(){
   const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
   $('#topbar').innerHTML = `<div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
     <div class="sp"></div><button type="button" class="theme-btn" data-act="toggleTheme" title="Comută între versiunea de zi și versiunea de noapte"><span class="ticon" id="themeIcon">${currentTheme() === 'light' ? '🌙' : '☀️'}</span><span class="tlbl" id="themeLabel">${currentTheme() === 'light' ? 'Noapte' : 'Zi'}</span></button><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
-    ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : isAdmin() ? esc(auth.name || 'Admin') : 'Fără drepturi'}</span></button>`
+    ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : isAdmin() ? esc(auth.name || 'Admin') : 'Jucător'}</span></button>`
       : `<button class="btn sm primary" data-act="login">${ic('lock', 15)}<span class="btxt">Autentificare</span></button>`}`;
   if (radioDockElement) {
     radioDockElement.classList.add('header-radio');
@@ -1903,7 +1918,7 @@ function vSettings(t){
         <div class="li"><span class="rolechip viewer">${ic('users', 14)}<span>Vizitator</span></span><div class="sp muted" style="font-size:12.5px">Fără cont: vede programul, rezultatele, clasamentul, statisticile și poate face capturi.</div></div>
       </div>
       <div id="adminList" style="margin-top:12px"><div class="dim" style="font-size:12.5px">Se încarcă lista de admini…</div></div>
-      <p class="dim" style="font-size:12px;margin:10px 0 0">Adminii se adaugă / scot doar din consola Firebase → Realtime Database → nodul <code>admins</code> (UID-ul contului din Authentication → Users). Site-ul nu poate modifica lista, pentru siguranță.</p>
+      <p class="dim" style="font-size:12px;margin:10px 0 0">Adminii se adaugă / scot doar din consola Firebase → Realtime Database → nodul <code>admins</code>. Pentru acces la fotografia proprie, creează contul jucătorului în Authentication, apoi asociază UID-ul și numele lui în panoul de deasupra listei de jucători din Clasament campionat. Aplică regulile din fișierul <code>firebase-database-rules.json</code>.</p>
       <div class="row" style="margin-top:12px"><button class="btn" data-act="shareLink">${ic('copy')}Copiază linkul aplicației</button></div></div>
   </div>`;
 }
@@ -2301,15 +2316,14 @@ const A = {
     } catch(e){ toast('Nu am putut citi jurnalul: ' + e.message, 'err'); } },
   shareLink: () => copyText(location.href.split('#')[0]),
   login: () => {
-    if (Sync.mode !== 'cloud') return modal('Mod local', `<p class="muted" style="margin-top:0">Firebase nu este configurat încă, deci nu există conturi reale. Poți intra ca administrator local doar pentru test.</p>`,
-      {submit: 'Intră ca admin (test)', onSubmit: () => { auth.role = 'admin'; auth.name = 'Admin local'; render(); toast('Mod local: ești administrator'); }});
-    modal('Autentificare administrator', `
+    if (Sync.mode !== 'cloud') return modal('Autentificare indisponibilă', `<p class="muted" style="margin-top:0">Firebase nu este disponibil. Site-ul rămâne doar în modul de vizualizare; autentificarea și modificările sunt dezactivate până la reconectarea bazei de date.</p>`);
+    modal('Autentificare', `
       <div class="fg"><label>Adresă de email</label><input type="email" name="email" required autocomplete="username" placeholder="admin@exemplu.com"></div>
       <div class="fg" style="margin-bottom:8px"><label>Parolă</label><input type="password" name="pw" required autocomplete="current-password" placeholder="••••••••"></div>
       <div class="row between" style="margin-bottom:14px">
         <button type="button" class="btn ghost sm" data-act="resetPw" style="padding:4px 0;color:var(--acc)">${ic('lock', 13)} Am uitat parola</button>
       </div>
-      <div class="banner info" style="margin:0;font-size:12px;padding:10px 12px">${ic('shield', 16)}<div>Doar conturile aprobate în nodul <code>admins</code> pot crea turnee sau modifica rezultate.</div></div>`,
+      <div class="banner info" style="margin:0;font-size:12px;padding:10px 12px">${ic('shield', 16)}<div>Conturile din <code>admins</code> au acces complet. Conturile de jucător pot încărca doar fotografia jucătorului asociat de administrator.</div></div>`,
       {submit: 'Intră în cont', onSubmit: fd => {
       const btn = $('#mform button[type=submit]'); if (btn) btn.disabled = true;
       fauth.signInWithEmailAndPassword(fd.email.trim(), fd.pw).then(() => { closeModal(); toast('Autentificat — se verifică drepturile…'); setTimeout(() => { if (auth.signedIn && isAdmin()) Sync.audit('Autentificare'); }, 2500); })
@@ -2323,19 +2337,19 @@ const A = {
   account: () => modal('Contul tău', `<div class="row" style="gap:12px"><span class="rolechip ${auth.role}">${ic(isAdmin() ? 'shield' : 'users', 14)}<span>${ROLE_LBL[auth.role]}</span></span><b>${esc(auth.name || 'Fără nume')}</b></div>
     ${auth.email ? `<p class="dim" style="font-size:12.5px;margin:10px 0 0">${esc(auth.email)}</p>` : ''}
     ${auth.uid ? `<div class="fg" style="margin-top:12px"><label>UID (pentru lista de admini)</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" readonly value="${esc(auth.uid)}" onfocus="this.select()" style="font-family:monospace;font-size:12px"><button type="button" class="btn sm" data-act="copyUid">${ic('copy', 14)}</button></div></div>` : ''}
-    <p class="muted">${isAdmin() ? 'Ai acces complet la turneu.' : auth.checking ? 'Se verifică drepturile…' : 'Contul tău nu este în lista de administratori, așa că poți doar vizualiza. Trimite UID-ul de mai sus unui admin.'}</p>
+    <p class="muted">${isAdmin() ? 'Ai acces complet la turneu.' : auth.checking ? 'Se verifică drepturile…' : 'Cont de jucător/vizitator. Poți schimba doar fotografia jucătorului asociat. Trimite UID-ul de mai sus administratorului pentru asociere.'}</p>
     <button type="button" class="btn danger" data-act="logout" style="width:100%;justify-content:center">${ic('logout')}Ieși din cont</button>`),
   copyUid: () => copyText(auth.uid || ''),
   logout: () => { Sync.audit('Ieșire din cont'); closeModal();
     if (Sync.mode === 'cloud') fauth.signOut().then(() => toast('Ai ieșit din cont'));
     else { auth.role = 'viewer'; auth.name = ''; if (ui.view === 'settings') ui.view = 'rules'; render(); toast('Ai ieșit din cont'); } },
   // introducere rapidă scor (telefon)
-  scoreSheet: d => openSheet(d.duel),
-  stp: d => { const g = ui.sheet.games[+d.k]; g[d.s] = Math.max(0, Math.min(99, (g[d.s] ?? 0) + (+d.v))); ui.sheet.forfeit = null; paintSheet(); },
-  sheetWO: d => { ui.sheet.forfeit = d.v || null; paintSheet(); },
-  sheetClear: () => { ui.sheet.games.forEach(g => { g.h = null; g.a = null; }); ui.sheet.forfeit = null; ui.sheet.cleared = true; paintSheet(); },
-  sheetNext: () => saveSheet(true),
-  sheetGo: d => openSheet(d.duel),
+  scoreSheet: d => { if (!canEdit()) return toast('Doar administratorul poate modifica scoruri', 'warn'); openSheet(d.duel); },
+  stp: d => { if (!canEdit()) return; const g = ui.sheet.games[+d.k]; g[d.s] = Math.max(0, Math.min(99, (g[d.s] ?? 0) + (+d.v))); ui.sheet.forfeit = null; paintSheet(); },
+  sheetWO: d => { if (!canEdit()) return; ui.sheet.forfeit = d.v || null; paintSheet(); },
+  sheetClear: () => { if (!canEdit()) return; ui.sheet.games.forEach(g => { g.h = null; g.a = null; }); ui.sheet.forfeit = null; ui.sheet.cleared = true; paintSheet(); },
+  sheetNext: () => { if (!canEdit()) return; return saveSheet(true); },
+  sheetGo: d => { if (!canEdit()) return; openSheet(d.duel); },
 
   print: () => window.print(),
   // capturi
@@ -2486,7 +2500,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.input === 'pfq'){ ui.pf.q = el.value; const pos = el.selectionStart; render(); const n = $('[data-input=pfq]'); n.focus(); n.setSelectionRange(pos, pos); return; }
-  if (el.dataset.sheet){ const k = +el.dataset.k; let v = el.value === '' ? null : Math.max(0, Math.min(99, parseInt(el.value, 10))); if (Number.isNaN(v)) v = null; ui.sheet.games[k][el.dataset.s] = v; ui.sheet.forfeit = null; paintSheetSummary(); return; }
+  if (el.dataset.sheet){ if (!canEdit()) { el.disabled = true; return; } const k = +el.dataset.k; let v = el.value === '' ? null : Math.max(0, Math.min(99, parseInt(el.value, 10))); if (Number.isNaN(v)) v = null; ui.sheet.games[k][el.dataset.s] = v; ui.sheet.forfeit = null; paintSheetSummary(); return; }
   if (el.dataset.in === 'score'){
     if (!canEdit()) return;
     const t = T(), f = t.fixtures.find(x => x.id === ui.fxId), d = f.duels.find(x => x.id === el.dataset.duel);
@@ -2541,6 +2555,7 @@ function paintSheetSummary(){
   el.innerHTML = `<div class="big">${r.played || r.forfeit ? `${r.hg}:${r.ag}` : '–'}</div><div class="res ${r.complete ? (r.out === 'D' ? 'd' : 'w') : ''}">${!r.complete ? 'incomplet' : r.out === 'D' ? 'Egal' : 'Câștigă ' + esc(((r.out === 'H' ? hp : ap)?.name || '').split(' ')[0])}</div>`;
 }
 function saveSheet(next){
+  if (!canEdit()) return toast('Doar administratorul poate salva scoruri', 'warn');
   const {t, f, d} = sheetCtx(); if (!d) return;
   const s = ui.sheet, complete = s.forfeit || s.games.every(g => g.h != null && g.a != null);
   if (!complete && !s.cleared){ toast('Completează scorul la toate meciurile', 'warn'); return false; }
@@ -2580,15 +2595,16 @@ function vCampionatCupa(){
       <div class="cc-hdr">
         <h3>${ic('users', 16)}Jucători</h3>
         <div class="cc-nsel">
-          <button type="button" class="btn sm" onclick="CC.bulkImport()">${ic('list', 14)}Import listă</button>
+          <button type="button" class="btn sm adm" onclick="CC.bulkImport()">${ic('list', 14)}Import listă</button>
           <button type="button" class="btn sm primary adm" onclick="CC.importWinnerData()">🏆 Importă rezultate Winner</button>
           <label for="cc-nplayers">Câți jucători?</label>
           <select id="cc-nplayers"></select>
         </div>
       </div>
+      <div id="cc-player-access"></div>
       <div class="cc-players" id="cc-players"></div>
       <div class="cc-drawbar">
-        <button type="button" class="btn" id="cc-drawBtn">🎲 Trage la sorți programul</button>
+        <button type="button" class="btn adm" id="cc-drawBtn">🎲 Trage la sorți programul</button>
         <button type="button" class="btn primary adm" id="cc-manualBtn" onclick="CC.openManualSchedule()">✏️ Alege cine cu cine joacă</button>
         <div class="cc-drawinfo" id="cc-drawInfo"></div>
       </div>
@@ -2672,11 +2688,11 @@ function vCampionatCupa(){
     </div>
 
     <div class="cc-bar">
-      <button type="button" class="btn primary" onclick="CC.save()">${ic('save', 15)}Salvează</button>
-      <button type="button" class="btn" onclick="CC.exportJSON()">${ic('down', 15)}Export backup</button>
-      <button type="button" class="btn" onclick="document.getElementById('cc-imp').click()">${ic('up', 15)}Import backup</button>
+      <button type="button" class="btn primary adm" onclick="CC.save()">${ic('save', 15)}Salvează</button>
+      <button type="button" class="btn adm" onclick="CC.exportJSON()">${ic('down', 15)}Export backup</button>
+      <button type="button" class="btn adm" onclick="document.getElementById('cc-imp').click()">${ic('up', 15)}Import backup</button>
       <input type="file" id="cc-imp" accept=".json" style="display:none" onchange="CC.importJSON(this)">
-      <button type="button" class="btn danger" onclick="CC.resetAll()">${ic('trash', 15)}Resetează tot</button>
+      <button type="button" class="btn danger adm" onclick="CC.resetAll()">${ic('trash', 15)}Resetează tot</button>
     </div>
   </div>`;
 }
@@ -2709,8 +2725,10 @@ const CC = (() => {
     ensureEmblems();
     const name = players[idx] || ('J' + (idx + 1));
     const em = emblems[idx] || defaultEmblem(idx);
-    if (em.img) {
-      return `<img class="cc-emb" src="${em.img}" alt="" style="width:${size}px;height:${size}px">`;
+    const remoteImg = remotePlayerEmblems[playerKey(name)];
+    const displayImg = remoteImg || em.img;
+    if (displayImg) {
+      return `<img class="cc-emb" src="${displayImg}" alt="" style="width:${size}px;height:${size}px">`;
     }
     const cleanIni = (em.short || name.replace(/[^a-zA-Z0-9ĂÂÎȘȚăâîșț]/g, '').slice(0, 3) || ('J' + (idx + 1))).slice(0, 3).toUpperCase();
     const uidG = 'ccg_' + idx + '_' + size;
@@ -2722,9 +2740,77 @@ const CC = (() => {
   let statsSort = {key: 'pts', dir: -1};
   let SCHEDULE = [], FLAT = [];
   let loaded = false;
+  let ownedPlayerKey = '';
+  let remotePlayerEmblems = {};
+  let ownerRef = null, playerEmblemsRef = null;
+  let requestedPlayerKey = '';
 
   const nP = () => players.length;
   const totalMatches = () => nP() * (nP() - 1);
+  const playerKey = name => btoa(unescape(encodeURIComponent(String(name || '')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  const ownedPlayerIndex = () => ownedPlayerKey ? players.findIndex(name => playerKey(name) === ownedPlayerKey) : -1;
+  const canEditPlayerEmblem = idx => isAdmin() || (auth.signedIn && !auth.checking && ownedPlayerIndex() === idx);
+
+  function bindPlayerAccess(){
+    if(ownerRef){ ownerRef.off(); ownerRef = null; }
+    if(playerEmblemsRef){ playerEmblemsRef.off(); playerEmblemsRef = null; }
+    ownedPlayerKey = ''; remotePlayerEmblems = {};
+    if(Sync.mode !== 'cloud' || !fdb){ renderAll(); return; }
+    playerEmblemsRef = fdb.ref(PLAYER_EMBLEMS_ROOT);
+    playerEmblemsRef.on('value', snap => {
+      remotePlayerEmblems = snap.val() || {};
+      ensureEmblems();
+      players.forEach((name, idx) => { emblems[idx].img = remotePlayerEmblems[playerKey(name)] || ''; });
+      renderAll();
+    }, err => console.warn('Nu pot citi fotografiile jucătorilor:', err));
+    if(auth.signedIn && !isAdmin() && auth.uid){
+      ownerRef = fdb.ref(`${PLAYER_OWNERS_ROOT}/${auth.uid}`);
+      ownerRef.on('value', snap => { ownedPlayerKey = String(snap.val() || ''); renderAll(); }, err => { ownedPlayerKey = ''; console.warn('Nu pot verifica profilul jucătorului:', err); renderAll(); });
+    } else { renderAll(); }
+  }
+
+  function renderPlayerAccess(){
+    const box = document.getElementById('cc-player-access');
+    if(!box) return;
+    box.className = 'cc-player-access';
+    if(isAdmin()){
+      box.innerHTML = `<b>Mod administrator.</b> Poți modifica lista, programul, scorurile și emblemele tuturor jucătorilor.
+        <div class="row"><label for="cc-owner-player">Asociază contul unui jucător</label><select id="cc-owner-player">${players.map((name,i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select><input id="cc-owner-uid" type="text" autocomplete="off" placeholder="UID-ul contului de jucător" style="min-width:220px;flex:1"><button type="button" class="btn sm primary" id="cc-owner-assign">Asociază contul</button></div>
+        <div class="hint" style="margin-top:5px">Jucătorul îți trimite UID-ul afișat după autentificare. Asocierea îi permite să schimbe doar fotografia numelui selectat.</div>`;
+      const assign = document.getElementById('cc-owner-assign');
+      if(assign) assign.onclick = () => {
+        if(!isAdmin()) return toast('Doar administratorul poate asocia conturi', 'warn');
+        const uidValue = (document.getElementById('cc-owner-uid')?.value || '').trim();
+        const playerIndex = +(document.getElementById('cc-owner-player')?.value || 0);
+        if(!/^[A-Za-z0-9_-]{5,128}$/.test(uidValue)) return toast('Introdu un UID Firebase valid', 'warn');
+        if(!fdb || Sync.mode !== 'cloud') return toast('Firebase nu este disponibil', 'err');
+        fdb.ref(`${PLAYER_OWNERS_ROOT}/${uidValue}`).set(playerKey(players[playerIndex]))
+          .then(() => { toast(`Cont asociat cu ${players[playerIndex]} ✓`); const field=document.getElementById('cc-owner-uid'); if(field) field.value=''; })
+          .catch(err => { console.error(err); toast('Nu am putut asocia contul. Verifică regulile Firebase.', 'err'); });
+      };
+      return;
+    }
+    if(!auth.signedIn){
+      box.innerHTML = 'Vizualizare publică: programul, scorurile și clasamentele sunt blocate pentru modificare. Pentru fotografia proprie, autentifică-te cu un cont de jucător asociat de administrator. <div class="row"><button type="button" class="btn sm" data-act="login">Autentificare jucător</button></div>';
+      return;
+    }
+    const idx = ownedPlayerIndex();
+    if(idx >= 0){
+      box.innerHTML = `<b>Profil asociat:</b> ${esc(players[idx])}. Poți schimba doar fotografia acestui jucător; restul datelor și scorurilor sunt doar pentru vizualizare.`;
+      return;
+    }
+    if(!requestedPlayerKey && players.length) requestedPlayerKey = playerKey(players[0]);
+    const selected = Math.max(0, players.findIndex(name => playerKey(name) === requestedPlayerKey));
+    const code = playerKey(players[selected] || '');
+    box.innerHTML = `<b>Cont de jucător neasociat.</b> Alege-ți numele și trimite administratorului UID-ul contului împreună cu acest cod. După asociere vei putea încărca doar fotografia ta.
+      <div class="row"><label for="cc-link-player">Jucătorul tău</label><select id="cc-link-player">${players.map((name,i)=>`<option value="${i}" ${i===selected?'selected':''}>${esc(name)}</option>`).join('')}</select><button type="button" class="btn sm" id="cc-copy-player-link">Copiază datele de asociere</button></div>
+      <div style="margin-top:6px">UID: <code>${esc(auth.uid || '')}</code><br>Cod jucător: <code>${esc(code)}</code></div>`;
+    const select = document.getElementById('cc-link-player');
+    if(select) select.onchange = () => { requestedPlayerKey = playerKey(players[+select.value] || ''); renderPlayerAccess(); };
+    document.getElementById('cc-copy-player-link')?.addEventListener('click', () => copyText(`UID: ${auth.uid || ''}\nCod jucător: ${code}`));
+  }
+
+  window.addEventListener('arena-auth-change', bindPlayerAccess);
 
   // Datele extrase din videoclipul Winner: 18 jucători, 34 de etape (tur-retur).
   // Sunt incluse numai scorurile vizibile; meciurile fără rezultat rămân necompletate.
@@ -2811,17 +2897,12 @@ const CC = (() => {
 
   function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, ucl, uel, supercup, draw, customTur}; }
 
-  function canEditCC(allowEmblemOnly = false){
-    if(allowEmblemOnly) return true;
-    if(Sync.mode === 'cloud' && !isAdmin()){
-      toast('Doar administratorii pot modifica Campionatul & Cupa', 'warn');
-      return false;
-    }
-    return true;
+  function canEditCC(){
+    return isAdmin();
   }
 
-  function save(silent, allowEmblemOnly = false){
-    if(!canEditCC(allowEmblemOnly)) return;
+  function save(silent){
+    if(!canEditCC()) return false;
     try{
       localStorage.setItem(KEY, JSON.stringify(getState()));
       if(!silent) toast('Campionat salvat ✓');
@@ -2879,9 +2960,11 @@ const CC = (() => {
   }
 
   function importJSON(inp){
+    if(!canEditCC()) return toast('Doar administratorul poate importa date', 'warn');
     const f = inp.files[0]; if(!f) return;
     const r = new FileReader();
     r.onload = e => {
+      if(!canEditCC()) return toast('Doar administratorul poate importa date', 'warn');
       try{
         const d = JSON.parse(e.target.result);
         if(!Array.isArray(d.players) || d.players.length < MIN_P) throw new Error('fără jucători');
@@ -2955,6 +3038,7 @@ const CC = (() => {
       sel.onchange = () => { if(!setPlayerCount(+sel.value)) sel.value = nP(); };
     }
     sel.value = nP();
+    sel.disabled = !isAdmin();
   }
 
   async function randomOrgPerm(n){
@@ -3037,35 +3121,45 @@ const CC = (() => {
   }
 
   function editEmblem(idx){
+    if(!canEditPlayerEmblem(idx)) return toast('Poți modifica doar fotografia jucătorului asociat contului tău', 'warn');
+    if(Sync.mode !== 'cloud' || !fdb) return toast('Fotografiile jucătorilor necesită conexiune la Firebase', 'warn');
     ensureEmblems();
     const em = emblems[idx] || defaultEmblem(idx);
     const pName = players[idx] || ('Jucător ' + (idx + 1));
-    modal('Emblemă · ' + esc(pName), `
+    const adminMode = isAdmin();
+    const fields = adminMode ? `
       <div class="frow">
         <div class="fg"><label>Inițiale scut (max 3)</label><input type="text" name="short" maxlength="3" value="${esc(em.short || '')}" placeholder="ex: RFC"></div>
         <div class="fg"><label>Culoare scut</label><div class="row"><input type="color" name="color" value="${esc(em.color || COLORS[idx % COLORS.length])}"><span class="hint">culoarea fundalului</span></div></div>
-      </div>
-      <div class="fg"><label>Sau încarcă o emblemă (PNG/JPG/SVG)</label>
+      </div>` : `<p class="muted" style="margin-top:0">Poți încărca sau elimina doar fotografia profilului tău. Nu poți modifica numele, emblemele altor jucători sau rezultatele.</p>`;
+    modal('Fotografia jucătorului · ' + esc(pName), `
+      ${fields}
+      <div class="fg"><label>${adminMode ? 'Încarcă o emblemă (PNG/JPG)' : 'Încarcă fotografia ta (PNG/JPG)'}</label>
         <div class="uploader">
           <div class="prev" id="ccEmbPrev">${em.img ? `<img src="${em.img}">` : playerEmblem(idx, 46)}</div>
           <div>
-            <input type="file" accept="image/*" data-img="img" data-prev="ccEmbPrev">
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-img="img" data-prev="ccEmbPrev">
             <input type="hidden" name="img" value="${esc(em.img || '')}">
-            <div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-act="clearImg" data-f="img" data-prev="ccEmbPrev">Elimină imaginea</button></div>
-            <div class="hint">Fără imagine se folosește scutul colorat cu inițiale.</div>
+            <div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-act="clearImg" data-f="img" data-prev="ccEmbPrev">Elimină fotografia</button></div>
+            <div class="hint">Imaginea este redimensionată automat și apare pentru toți vizitatorii.</div>
           </div>
         </div>
       </div>`, {
-      submit: 'Salvează emblema',
+      submit: 'Salvează fotografia',
       onSubmit: fd => {
-        emblems[idx] = {
-          color: fd.color || COLORS[idx % COLORS.length],
-          short: (fd.short || '').trim().toUpperCase().slice(0, 3),
-          img: fd.img || ''
-        };
-        save(true, true);
-        renderAll();
-        toast('Emblema a fost actualizată ✓');
+        if(!canEditPlayerEmblem(idx)) return toast('Nu ai dreptul să modifici acest profil', 'warn');
+        const image = fd.img || '';
+        if(adminMode){
+          emblems[idx] = {
+            color: fd.color || COLORS[idx % COLORS.length],
+            short: (fd.short || '').trim().toUpperCase().slice(0, 3),
+            img: image
+          };
+          save(true);
+        }
+        fdb.ref(`${PLAYER_EMBLEMS_ROOT}/${playerKey(players[idx])}`).set(image || null)
+          .then(() => { remotePlayerEmblems[playerKey(players[idx])] = image; renderAll(); toast('Fotografia a fost actualizată ✓'); })
+          .catch(err => { console.error(err); toast('Firebase a refuzat modificarea fotografiei. Verifică asocierea contului și regulile bazei de date.', 'err'); });
       }
     });
   }
@@ -3078,12 +3172,13 @@ const CC = (() => {
     players.forEach((p,i)=>{
       const row = document.createElement('div');
       row.className = 'cc-prow';
-      row.innerHTML = `<span class="num">${i+1}</span><button type="button" class="cc-emb-btn" title="Personalizează emblema">${playerEmblem(i, 24)}</button>`;
-      const embBtn = row.querySelector('.cc-emb-btn');
-      embBtn.onclick = () => editEmblem(i);
+      const canChangeThisEmblem = canEditPlayerEmblem(i);
+      row.innerHTML = `<span class="num">${i+1}</span>${canChangeThisEmblem ? `<button type="button" class="cc-emb-btn" title="${isAdmin() ? 'Editează emblema' : 'Încarcă fotografia ta'}">${playerEmblem(i, 24)}</button>` : `<span class="cc-emb-btn" aria-hidden="true">${playerEmblem(i, 24)}</span>`}`;
+      const embBtn = row.querySelector('button.cc-emb-btn');
+      if(embBtn) embBtn.onclick = () => editEmblem(i);
       const inp = document.createElement('input');
       inp.value = p; inp.maxLength = 18; inp.placeholder = 'Nume jucător';
-      if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
+      if(!isAdmin()) inp.disabled = true;
       inp.oninput = () => {
         if(!canEditCC()) return;
         players[i] = inp.value || ('Jucător '+(i+1));
@@ -3230,7 +3325,7 @@ const CC = (() => {
       turLegs.forEach((L, ri) => el.appendChild(buildRoundEl(L, ri, 'TUR')));
     }
     el.querySelectorAll('input').forEach(inp=>{
-      if(Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
+      if(!isAdmin()) inp.disabled = true;
       inp.oninput = () => {
         if(!canEditCC()) return;
         const i = inp.dataset.i, row = inp.parentElement;
@@ -3405,25 +3500,28 @@ const CC = (() => {
       el.innerHTML = `<div class="cc-card"><h3>🏆 Supercupa</h3><div class="empty">Supercupa va fi disponibilă după ce se încheie finalele Champions League și Europa League.</div><div class="cc-eu-seeds"><span class="cc-eu-seed">⭐ Champions League: ${u == null ? 'în așteptare' : esc(players[u])}</span><span class="cc-eu-seed">🟠 Europa League: ${e == null ? 'în așteptare' : esc(players[e])}</span></div></div>`;
       return;
     }
-    if(supercup.homePid !== u || supercup.awayPid !== e){ supercup = {homePid:u, awayPid:e}; save(true); }
-    const m = supercup;
+    const hasCurrentFinalists = supercup.homePid === u && supercup.awayPid === e;
+    if(!hasCurrentFinalists && isAdmin()){ supercup = {homePid:u, awayPid:e}; save(true); }
+    // Vizitatorii văd un rezultat gol dacă finaliștii s-au schimbat; randarea nu le modifică datele.
+    const m = hasCurrentFinalists ? supercup : {homePid:u, awayPid:e, h:null, a:null, ph:null, pa:null};
     const eq = m.h != null && m.a != null && m.h === m.a;
     const champ = m.h == null || m.a == null ? null : m.h > m.a ? u : m.a > m.h ? e : m.ph == null || m.pa == null || m.ph === m.pa ? null : m.ph > m.pa ? u : e;
     el.innerHTML = `${champ != null ? winnerCard('Supercupa România FC', champ, 'supercup', 'Finală câștigată') : ''}<div class="cc-card"><div class="cc-eu-banner ready"><div><b>🏆 Supercupa</b><div class="muted" style="font-size:12px;margin-top:3px">Un singur meci · câștigătoarea Champions League vs câștigătoarea Europa League</div></div><button type="button" class="btn sm danger adm" id="cc-supercup-reset">Resetează Supercupa</button></div>
       <div class="cc-eu-champ" style="display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap"><div><div class="lbl">⭐ Champions League</div>${playerEmblem(u,48)}<div class="who">${esc(players[u])}</div></div><div style="font-size:24px;font-weight:900">VS</div><div><div class="lbl">🟠 Europa League</div>${playerEmblem(e,48)}<div class="who">${esc(players[e])}</div></div></div>
-      <div class="cc-tie" style="max-width:620px;margin:0 auto"><div class="cc-tie-h">Finala Supercupei</div><div class="cc-tie-row"><div class="cc-m-home"><span class="cc-pl-cell">${esc(players[u])}</span></div><input type="number" min="0" max="99" data-scf="h" value="${m.h ?? ''}"><div class="cc-dash">–</div><input type="number" min="0" max="99" data-scf="a" value="${m.a ?? ''}"><div class="cc-m-away"><span class="cc-pl-cell">${esc(players[e])}</span></div></div><div class="cc-pens ${eq ? 'on' : ''}"><div class="lbl">după penalty-uri</div><input type="number" min="0" max="99" data-scf="ph" value="${m.ph ?? ''}"><div class="cc-dash">–</div><input type="number" min="0" max="99" data-scf="pa" value="${m.pa ?? ''}"><div class="note">penalty-uri dacă scorul este egal</div></div></div>
+      <div class="cc-tie" style="max-width:620px;margin:0 auto"><div class="cc-tie-h">Finala Supercupei</div><div class="cc-tie-row"><div class="cc-m-home"><span class="cc-pl-cell">${esc(players[u])}</span></div><input type="number" min="0" max="99" data-scf="h" ${isAdmin() ? '' : 'disabled'} value="${m.h ?? ''}"><div class="cc-dash">–</div><input type="number" min="0" max="99" data-scf="a" ${isAdmin() ? '' : 'disabled'} value="${m.a ?? ''}"><div class="cc-m-away"><span class="cc-pl-cell">${esc(players[e])}</span></div></div><div class="cc-pens ${eq ? 'on' : ''}"><div class="lbl">după penalty-uri</div><input type="number" min="0" max="99" data-scf="ph" ${isAdmin() ? '' : 'disabled'} value="${m.ph ?? ''}"><div class="cc-dash">–</div><input type="number" min="0" max="99" data-scf="pa" ${isAdmin() ? '' : 'disabled'} value="${m.pa ?? ''}"><div class="note">penalty-uri dacă scorul este egal</div></div></div>
       </div>`;
     el.querySelectorAll('[data-scf]').forEach(inp=>{ inp.oninput=()=>{ if(!canEditCC()) return; m[inp.dataset.scf]=inp.value===''?null:Math.max(0,+inp.value); if(inp.dataset.scf==='h'||inp.dataset.scf==='a'){m.ph=null;m.pa=null;} save(true); renderSuperCup(); }; });
     document.getElementById('cc-supercup-reset')?.addEventListener('click',()=>{ if(!canEditCC()) return; confirmBox('Ștergi rezultatul Supercupei?',()=>{supercup={homePid:u,awayPid:e};save(true);renderSuperCup();toast('Supercupă resetată');},'Resetează'); });
   }
 
   function renderAll(){
-    renderCountSelect(); renderPlayers(); renderDrawInfo();
+    renderCountSelect(); renderPlayerAccess(); renderPlayers(); renderDrawInfo();
     renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
   }
 
   function mount(){
     load();
+    bindPlayerAccess();
     document.querySelectorAll('.cc-tab').forEach(t=>{
       t.onclick = () => {
         activeTab = t.dataset.ccp;
@@ -3445,12 +3543,13 @@ const CC = (() => {
       };
     });
     const drawBtn = document.getElementById('cc-drawBtn');
-    if(drawBtn) drawBtn.onclick = drawLots;
+    if(drawBtn){ drawBtn.disabled = !isAdmin(); drawBtn.onclick = drawLots; }
     updateEuropeanTabs();
     renderAll();
   }
 
   function bulkImport(){
+    if(!canEditCC()) return toast('Doar administratorul poate modifica lista de jucători', 'warn');
     modal('Import listă jucători (max 36)', `<div class="fg"><label>Un jucător pe linie (între 3 și 36 de jucători)</label><textarea name="list" placeholder="Andrei&#10;Mihai&#10;Vlad&#10;...">${players.map(esc).join('\n')}</textarea><span class="hint">Numărul de jucători se ajustează automat după listă (minim 3, maxim 36).</span></div>`, {
       submit: 'Aplică lista',
       wide: true,
@@ -3938,7 +4037,7 @@ const CC = (() => {
     noteEl.innerHTML = `<span>8 participanți · 2 grupe · 6 etape în grupe · 12 meciuri de grupă · 2 semifinale · 1 finală</span>`;
 
     bracketEl.querySelectorAll('.cc-match[data-eugroup] input, .cc-tie input').forEach(inp => {
-      if (Sync.mode === 'cloud' && !isAdmin()) inp.disabled = true;
+      if (!isAdmin()) inp.disabled = true;
       inp.oninput = () => {
         if (!canEditCC()) return;
         const card = inp.closest('.cc-match[data-eugroup], .cc-tie');
