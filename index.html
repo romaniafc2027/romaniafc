@@ -2889,7 +2889,7 @@ function vCampionatCupa(){
 
 const CC = (() => {
   const KEY = 'fifa_campionat_v3';
-  const CLOUD_KEY = 'arenaChampionship'; // nod separat, permis explicit de regulile Firebase
+  const CLOUD_KEY = `${DB_ROOT}/championship`; // aceeași bază Firebase ca turneul principal
   const MIN_P = 3, MAX_P = 36;
 
   let players = ['Jucător 1','Jucător 2','Jucător 3','Jucător 4','Jucător 5','Jucător 6'];
@@ -3244,23 +3244,12 @@ const CC = (() => {
   function seedCloudIfEmpty(){
     if(cloudSeedStarted || !cloudChecked || !canEditCC() || !cloudRef || Sync.mode !== 'cloud') return;
     cloudSeedStarted = true;
-    // Migrare sigură: dacă nodul nou este gol, recuperăm mai întâi datele
-    // din vechiul interligi/championship. Nu înlocuim niciodată date cloud existente.
-    const legacyRef = fdb.ref(`${DB_ROOT}/championship`);
-    legacyRef.once('value').then(legacySnap => {
-      const legacy = legacySnap.val();
-      const usableLegacy = legacy && Array.isArray(legacy.players) && legacy.players.length >= MIN_P ? clean(legacy) : null;
-      return cloudRef.transaction(current => (current && Array.isArray(current.players) && current.players.length >= MIN_P) ? current : (usableLegacy || getState()), (err, committed, snap) => {
-        cloudSeedStarted = false;
-        if(err){ console.error('Firebase championship seed:', err); toast('Nu pot inițializa sincronizarea campionatului. Verifică regulile Firebase și UID-ul administratorului.', 'err'); return; }
-        if(snap && snap.val()) applyCloudState(snap.val());
-        renderAll();
-      }, false);
-    }).catch(err => {
+    cloudRef.transaction(current => current || getState(), (err, committed, snap) => {
       cloudSeedStarted = false;
-      console.error('Firebase championship migration:', err);
-      toast('Nu pot prelua datele campionatului din Firebase. Verifică regulile bazei de date.', 'err');
-    });
+      if(err){ console.error('Firebase championship seed:', err); toast('Nu pot inițializa sincronizarea campionatului. Verifică regulile Firebase.', 'err'); return; }
+      if(snap && snap.val()) applyCloudState(snap.val());
+      renderAll();
+    }, false);
   }
 
   function connectCloud(){
@@ -3271,18 +3260,13 @@ const CC = (() => {
       cloudRef.on('value', snap => {
         cloudChecked = true;
         const data = snap.val();
-        if(data && Array.isArray(data.players) && data.players.length >= MIN_P){
-          const before = JSON.stringify(clean(getState()));
-          if(applyCloudState(data)){
-            cloudSeedStarted = false;
-            const after = JSON.stringify(clean(getState()));
-            // Ignoră ecoul propriei salvări: nu redesena etapele cât timp adminul introduce scoruri.
-            if(before !== after) renderAll();
-          }
+        if(data && applyCloudState(data)){
+          cloudSeedStarted = false;
+          renderAll();
         }else{
           seedCloudIfEmpty();
         }
-      }, err => { cloudChecked = true; console.error('Firebase championship read:', err); toast('Nu pot citi clasamentul comun din Firebase. Verifică regulile bazei de date și autentificarea.', 'err'); });
+      }, err => { cloudChecked = true; console.error('Firebase championship read:', err); toast('Nu pot citi clasamentul comun din Firebase. Verifică regulile bazei de date.', 'err'); });
     }
     seedCloudIfEmpty();
   }
@@ -3794,29 +3778,39 @@ const CC = (() => {
     const list = players.map((name, idx) => ({idx, name, d: 0, w: 0, dr: 0, l: 0, gf: 0, ga: 0}));
     const addMatch = (hi, ai, hg, ag) => {
       const H = list[hi], A = list[ai];
-      if (!H || !A) return;
-      H.d++; A.d++;
-      H.gf += hg; H.ga += ag;
-      A.gf += ag; A.ga += hg;
-      if (hg > ag){ H.w++; A.l++; }
-      else if (hg < ag){ A.w++; H.l++; }
+      if (!H || !A || !Number.isFinite(+hg) || !Number.isFinite(+ag)) return;
+      H.d++; A.d++; H.gf += +hg; H.ga += +ag; A.gf += +ag; A.ga += +hg;
+      if (+hg > +ag){ H.w++; A.l++; }
+      else if (+hg < +ag){ A.w++; H.l++; }
       else { H.dr++; A.dr++; }
     };
-
     if (scope === 'all' || scope === 'liga'){
-      FLAT.forEach((m, idx) => {
-        const s = scores[idx];
-        if (!s) return;
-        addMatch(m.h, m.a, s[0], s[1]);
-      });
+      FLAT.forEach((m, idx) => { const s = scores[idx]; if (s && s[0] != null && s[1] != null) addMatch(m.h, m.a, s[0], s[1]); });
     }
-
-    return list.map(x => ({
-      ...x,
-      gd: x.gf - x.ga,
-      pts: x.w * 3 + x.dr,
-      wp: pct(x.w, x.d)
-    }));
+    if (scope === 'all' || scope === 'cupa'){
+      // Grupele UCL și UEL
+      ['ucl','uel'].forEach(comp => {
+        const store = comp === 'ucl' ? ucl : uel;
+        const groups = getEuGroups(comp);
+        if (groups) ['A','B'].forEach(group => {
+          euGroupRounds(groups[group]).forEach((round, ri) => round.forEach((pair, mi) => {
+            const m = store[euGroupMatchId(comp, group, ri, mi)];
+            if (m && m.h != null && m.a != null) addMatch(pair[0], pair[1], m.h, m.a);
+          }));
+        });
+        // Meciurile eliminatorii, inclusiv finala
+        const B = buildEuBracket(comp);
+        if (B) for (let k=0; k<B.R; k++) for (let j=0; j<B.count(k); j++) {
+          const [home, away] = B.parts(k,j), m = store[B.id(k,j)];
+          if (home != null && away != null && home !== 'BYE' && away !== 'BYE' && m && m.h != null && m.a != null)
+            addMatch(home, away, m.h, m.a);
+        }
+      });
+      // Supercupa
+      if (supercup && supercup.homePid != null && supercup.awayPid != null && supercup.h != null && supercup.a != null)
+        addMatch(supercup.homePid, supercup.awayPid, supercup.h, supercup.a);
+    }
+    return list.map(x => ({...x, gd:x.gf-x.ga, pts:x.w*3+x.dr, wp:pct(x.w,x.d)}));
   }
 
   function renderStats(){
@@ -3894,13 +3888,8 @@ const CC = (() => {
   }
 
   function renderAll(){
-    // Păstrează poziția paginii când vin modificări de la alt dispozitiv.
-    const previousY = window.scrollY || window.pageYOffset || 0;
     renderCountSelect(); renderPlayerAccess(); renderPlayers(); renderDrawInfo();
     renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
-    if(previousY > 0){
-      requestAnimationFrame(() => window.scrollTo({top: previousY, left: 0, behavior: 'auto'}));
-    }
   }
 
   function mount(){
@@ -3913,6 +3902,7 @@ const CC = (() => {
         document.querySelectorAll('.cc-page').forEach(x=>x.classList.remove('on'));
         t.classList.add('on');
         document.getElementById('cc-p-'+activeTab)?.classList.add('on');
+        if (activeTab === 'stats') renderStats();
       };
     });
     document.querySelectorAll('.cc-tab').forEach(x=>x.classList.toggle('on', x.dataset.ccp === activeTab));
