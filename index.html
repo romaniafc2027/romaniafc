@@ -3271,9 +3271,14 @@ const CC = (() => {
       cloudRef.on('value', snap => {
         cloudChecked = true;
         const data = snap.val();
-        if(data && applyCloudState(data)){
-          cloudSeedStarted = false;
-          renderAll();
+        if(data && Array.isArray(data.players) && data.players.length >= MIN_P){
+          const before = JSON.stringify(clean(getState()));
+          if(applyCloudState(data)){
+            cloudSeedStarted = false;
+            const after = JSON.stringify(clean(getState()));
+            // Ignoră ecoul propriei salvări: nu redesena etapele cât timp adminul introduce scoruri.
+            if(before !== after) renderAll();
+          }
         }else{
           seedCloudIfEmpty();
         }
@@ -3889,8 +3894,13 @@ const CC = (() => {
   }
 
   function renderAll(){
+    // Păstrează poziția paginii când vin modificări de la alt dispozitiv.
+    const previousY = window.scrollY || window.pageYOffset || 0;
     renderCountSelect(); renderPlayerAccess(); renderPlayers(); renderDrawInfo();
     renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
+    if(previousY > 0){
+      requestAnimationFrame(() => window.scrollTo({top: previousY, left: 0, behavior: 'auto'}));
+    }
   }
 
   function mount(){
