@@ -514,7 +514,7 @@ html[data-theme="dark"] .cc-wrap > .ph{background:rgba(22,19,29,.96)}
 .cc-card h3{font-size:14px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .cc-hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .cc-hdr h3{margin:0}
-.cc-nsel{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}
+.cc-nsel{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .cc-nsel select{background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:7px 10px;border-radius:5px;font-size:14px;font-weight:700;cursor:pointer;width:auto}
 .cc-tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--panel);padding:5px;border-radius:8px;border:1px solid var(--border);width:fit-content}
 .cc-tab{padding:8px 20px;border-radius:5px;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);border:none;background:none;transition:.15s}
@@ -2581,6 +2581,7 @@ function vCampionatCupa(){
         <h3>${ic('users', 16)}Jucători</h3>
         <div class="cc-nsel">
           <button type="button" class="btn sm" onclick="CC.bulkImport()">${ic('list', 14)}Import listă</button>
+          <button type="button" class="btn sm primary adm" onclick="CC.importWinnerData()">🏆 Importă rezultate Winner</button>
           <label for="cc-nplayers">Câți jucători?</label>
           <select id="cc-nplayers"></select>
         </div>
@@ -2725,6 +2726,39 @@ const CC = (() => {
   const nP = () => players.length;
   const totalMatches = () => nP() * (nP() - 1);
 
+  // Datele extrase din videoclipul Winner: 18 jucători, 34 de etape (tur-retur).
+  // Sunt incluse numai scorurile vizibile; meciurile fără rezultat rămân necompletate.
+  const WINNER_PLAYERS = ["Razzmania_FCRo","Nicolas29","viRus","Ionutcarpiuc18","TzetzeJr","NaCoTcK","Tavy43","Rysu","REALMADRID_migu","Gabriel RO","Severin","RomâniaFC","Iuliann","FC.Hangu","Asthixzz","Adrian101996","RealBucharest","bubu"];
+  const WINNER_RESULTS = [[1,"Razzmania_FCRo",0,3,"bubu"],[1,"Nicolas29",2,0,"RealBucharest"],[1,"viRus",2,2,"Adrian101996"],[1,"Ionutcarpiuc18",0,1,"Asthixzz"],[1,"TzetzeJr",1,0,"FC.Hangu"],[1,"NaCoTcK",1,1,"Iuliann"],[1,"Tavy43",0,1,"RomâniaFC"],[1,"Rysu",0,1,"Severin"],[1,"REALMADRID_migu",4,1,"Gabriel RO"],[2,"RealBucharest",3,0,"Razzmania_FCRo"],[2,"Adrian101996",1,2,"bubu"],[2,"Asthixzz",1,0,"Nicolas29"],[2,"FC.Hangu",0,1,"viRus"],[2,"Iuliann",1,1,"Ionutcarpiuc18"],[2,"RomâniaFC",0,2,"TzetzeJr"],[2,"Severin",3,3,"NaCoTcK"],[2,"Gabriel RO",1,2,"Tavy43"],[2,"REALMADRID_migu",0,1,"Rysu"],[3,"Razzmania_FCRo",0,1,"Adrian101996"],[3,"RealBucharest",3,0,"Asthixzz"],[3,"bubu",2,2,"FC.Hangu"],[3,"Nicolas29",2,0,"Iuliann"],[3,"viRus",1,0,"RomâniaFC"],[3,"Ionutcarpiuc18",1,2,"Severin"],[3,"TzetzeJr",1,0,"Gabriel RO"],[3,"NaCoTcK",3,0,"REALMADRID_migu"],[3,"Tavy43",1,0,"Rysu"],[4,"Asthixzz",1,0,"Razzmania_FCRo"],[4,"FC.Hangu",4,1,"Adrian101996"],[4,"Iuliann",0,0,"RealBucharest"],[4,"RomâniaFC",1,3,"bubu"],[4,"Severin",2,3,"Nicolas29"],[4,"Gabriel RO",0,5,"viRus"],[4,"REALMADRID_migu",0,0,"Ionutcarpiuc18"],[4,"Rysu",0,2,"TzetzeJr"],[4,"Tavy43",1,1,"NaCoTcK"],[5,"Razzmania_FCRo",1,2,"FC.Hangu"],[5,"Asthixzz",1,1,"Iuliann"],[5,"Adrian101996",0,3,"RomâniaFC"],[5,"RealBucharest",3,1,"Severin"],[5,"bubu",3,0,"Gabriel RO"],[5,"Nicolas29",3,2,"REALMADRID_migu"],[5,"viRus",1,0,"Rysu"],[5,"Ionutcarpiuc18",0,1,"Tavy43"],[5,"TzetzeJr",3,0,"NaCoTcK"],[6,"Iuliann",4,0,"Razzmania_FCRo"],[6,"RomâniaFC",1,1,"FC.Hangu"],[6,"Severin",2,5,"Asthixzz"],[6,"REALMADRID_migu",3,3,"RealBucharest"],[6,"Rysu",4,1,"bubu"],[6,"Tavy43",0,1,"Nicolas29"],[6,"NaCoTcK",3,3,"viRus"],[6,"TzetzeJr",1,0,"Ionutcarpiuc18"],[7,"Razzmania_FCRo",1,0,"RomâniaFC"],[7,"Iuliann",3,3,"Severin"],[7,"Asthixzz",3,1,"REALMADRID_migu"],[7,"RealBucharest",4,1,"Tavy43"],[7,"viRus",2,1,"Ionutcarpiuc18"],[18,"bubu",1,5,"Razzmania_FCRo"],[18,"RealBucharest",1,2,"Nicolas29"],[18,"Adrian101996",0,5,"viRus"],[18,"Asthixzz",2,1,"Ionutcarpiuc18"],[18,"FC.Hangu",2,3,"TzetzeJr"],[18,"Iuliann",0,6,"NaCoTcK"],[18,"RomâniaFC",3,0,"Tavy43"],[18,"Severin",1,2,"Rysu"],[18,"Gabriel RO",1,4,"REALMADRID_migu"],[19,"Razzmania_FCRo",3,2,"RealBucharest"],[19,"bubu",1,2,"Adrian101996"],[19,"Nicolas29",4,2,"Asthixzz"],[19,"viRus",3,0,"FC.Hangu"],[19,"Ionutcarpiuc18",2,0,"Iuliann"],[19,"TzetzeJr",2,0,"RomâniaFC"],[19,"NaCoTcK",3,0,"Severin"],[19,"Tavy43",2,0,"Gabriel RO"],[19,"Rysu",2,2,"REALMADRID_migu"],[20,"Adrian101996",2,2,"Razzmania_FCRo"],[20,"Asthixzz",1,2,"RealBucharest"],[20,"FC.Hangu",3,0,"bubu"],[20,"Iuliann",1,3,"Nicolas29"],[20,"RomâniaFC",0,2,"viRus"],[20,"Severin",2,1,"Ionutcarpiuc18"],[20,"Gabriel RO",1,2,"TzetzeJr"],[20,"REALMADRID_migu",0,1,"NaCoTcK"],[20,"Rysu",3,0,"Tavy43"],[21,"Razzmania_FCRo",1,2,"Asthixzz"],[21,"Adrian101996",0,2,"FC.Hangu"],[21,"RealBucharest",2,2,"Iuliann"],[21,"bubu",1,3,"RomâniaFC"],[21,"Nicolas29",2,0,"Severin"],[21,"viRus",5,0,"Gabriel RO"],[21,"Ionutcarpiuc18",1,1,"REALMADRID_migu"],[21,"TzetzeJr",1,0,"Rysu"],[21,"NaCoTcK",1,1,"Tavy43"],[22,"FC.Hangu",0,0,"Razzmania_FCRo"],[22,"Iuliann",1,1,"Asthixzz"],[22,"RomâniaFC",4,1,"Adrian101996"],[22,"RealBucharest",1,3,"Severin"],[22,"Gabriel RO",0,0,"bubu"],[22,"REALMADRID_migu",2,3,"Nicolas29"],[22,"Rysu",0,4,"viRus"],[22,"Tavy43",2,1,"Ionutcarpiuc18"],[22,"NaCoTcK",3,1,"TzetzeJr"],[23,"Razzmania_FCRo",3,1,"Iuliann"],[23,"FC.Hangu",0,0,"RomâniaFC"],[23,"Asthixzz",1,3,"Severin"],[23,"RealBucharest",1,2,"REALMADRID_migu"],[23,"bubu",1,0,"Rysu"],[23,"Nicolas29",2,1,"Tavy43"],[23,"viRus",4,0,"NaCoTcK"],[23,"Ionutcarpiuc18",1,3,"TzetzeJr"],[24,"RomâniaFC",1,0,"Razzmania_FCRo"],[24,"Severin",3,2,"Iuliann"],[24,"REALMADRID_migu",2,2,"Asthixzz"],[24,"Tavy43",1,1,"RealBucharest"],[24,"TzetzeJr",3,1,"Nicolas29"],[24,"Ionutcarpiuc18",3,0,"viRus"]];
+
+  function applyWinnerVideoSeed(){
+    players = WINNER_PLAYERS.slice();
+    emblems = players.map((_, i) => defaultEmblem(i));
+    scores = {}; cup = {}; cupUnlocked = false;
+    ucl = {}; uel = {}; supercup = {};
+    draw = null; customTur = null;
+    rebuildSchedule();
+
+    const pairKey = (a, b) => [a, b].sort().join('|||');
+    const resultMap = new Map();
+    WINNER_RESULTS.forEach(([round, home, hg, ag, away]) => {
+      resultMap.set(round + '|' + pairKey(home, away), {home, hg, ag});
+    });
+
+    let imported = 0;
+    FLAT.forEach((fixture, index) => {
+      const homeName = players[fixture.h];
+      const awayName = players[fixture.a];
+      const result = resultMap.get((fixture.round + 1) + '|' + pairKey(homeName, awayName));
+      if(!result) return;
+      scores[index] = result.home === homeName
+        ? [result.hg, result.ag]
+        : [result.ag, result.hg];
+      imported++;
+    });
+    return imported;
+  }
+
   function buildSchedule(n){
     const odd = n % 2 === 1;
     const m = odd ? n + 1 : n;
@@ -2794,22 +2828,47 @@ const CC = (() => {
     }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
   }
 
+
   function load(){
     if(loaded) return;
     loaded = true;
+    let restored = false;
     try{
       const raw = localStorage.getItem(KEY) || localStorage.getItem('fifa_liga_cupa_6') || localStorage.getItem('fifa_liga_6');
-      const d = JSON.parse(raw);
-      if(d && Array.isArray(d.players) && d.players.length >= MIN_P){
-        players = d.players.slice(0, MAX_P);
-        emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
-        ensureEmblems();
-        scores = d.scores || {}; cup = d.cup || {};
-        cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
-        customTur = Array.isArray(d.customTur) ? d.customTur : null;
+      if(raw){
+        const d = JSON.parse(raw);
+        if(d && Array.isArray(d.players) && d.players.length >= MIN_P){
+          players = d.players.slice(0, MAX_P);
+          emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+          ensureEmblems();
+          scores = d.scores || {}; cup = d.cup || {};
+          cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
+          customTur = Array.isArray(d.customTur) ? d.customTur : null;
+          restored = true;
+        }
       }
     }catch(e){}
-    rebuildSchedule();
+    if(!restored){
+      applyWinnerVideoSeed();
+      save(true);
+    }else{
+      rebuildSchedule();
+    }
+  }
+
+  function importWinnerData(){
+    if(!canEditCC()) return;
+    confirmBox(
+      'Importul va înlocui lista actuală de jucători și toate rezultatele din Campionat, UCL, UEL și Supercupă cu datele din videoclipul Winner (18 jucători, 34 de etape, 117 rezultate înregistrate). Meciurile fără scor în videoclip vor rămâne necompletate. Continui?',
+      () => {
+        if(!canEditCC()) return;
+        const imported = applyWinnerVideoSeed();
+        save(true);
+        renderAll();
+        toast('Winner importat: ' + imported + ' rezultate din 306 meciuri ✓');
+      },
+      'Importă Winner'
+    );
   }
 
   function exportJSON(){
@@ -3900,7 +3959,7 @@ const CC = (() => {
     });
   }
 
-  return { mount, save, exportJSON, importJSON, resetAll, bulkImport, openManualSchedule, simulateLeague, resetEu: resetEuComp };
+  return { mount, save, exportJSON, importJSON, resetAll, bulkImport, importWinnerData, openManualSchedule, simulateLeague, resetEu: resetEuComp };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
