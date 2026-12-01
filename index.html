@@ -611,6 +611,17 @@ html[data-theme="light"] .cc-win{color:#9e6b00}
   .cc-tbl th,.cc-tbl td{padding:8px 4px;font-size:12.5px}
   .cc-tbl th.hide,.cc-tbl td.hide{display:none}
   .cc-champ .who{font-size:21px}
+  /* Clasamentul este puțin mai lat; locul și punctele rămân mereu vizibile */
+  .cc-standings-card{width:calc(100% + 12px);margin-left:-6px;padding:12px}
+  .cc-standings-card .tw{overflow-x:auto;overscroll-behavior-x:contain}
+  .cc-standings-card .cc-tbl{min-width:455px;table-layout:fixed}
+  .cc-standings-card .cc-tbl th:first-child,
+  .cc-standings-card .cc-tbl td:first-child{position:sticky;left:0;z-index:2;width:34px;min-width:34px;background:var(--panel);box-shadow:2px 0 4px rgba(0,0,0,.08)}
+  .cc-standings-card .cc-tbl th:last-child,
+  .cc-standings-card .cc-tbl td:last-child{position:sticky;right:0;z-index:2;width:54px;min-width:54px;background:var(--panel);box-shadow:-2px 0 4px rgba(0,0,0,.08)}
+  .cc-standings-card .cc-tbl thead th:first-child,
+  .cc-standings-card .cc-tbl thead th:last-child{background:var(--panel2);z-index:3}
+  .cc-standings-card .cc-tbl td:nth-child(2){min-width:142px}
 }
 
 
@@ -1141,6 +1152,95 @@ html[data-theme="light"] #view textarea { color:#211b30 !important; background:#
 .cc-extra-profile .cc-emb{width:44px;height:44px;object-fit:cover;border-radius:50%}
 @media(max-width:640px){.arena-gate{padding:14px}.arena-gate-card{border-radius:18px}.cc-extra-row{align-items:flex-start;flex-wrap:wrap}.cc-extra-row .actions{margin-left:auto}}
 
+
+
+/* === IDENTITATE VIZUALA EUROPEANA: UCL / UEL / SUPERCUPA === */
+#cc-p-ucl, #cc-p-uel, #cc-p-supercup { position:relative; }
+#cc-p-ucl { --eu-main:#347de0; --eu-bright:#83baff; --eu-soft:rgba(52,125,224,.16); --eu-border:rgba(76,151,255,.62); }
+#cc-p-uel { --eu-main:#e8752d; --eu-bright:#ffbd75; --eu-soft:rgba(232,117,45,.16); --eu-border:rgba(255,151,69,.65); }
+#cc-p-supercup { --eu-main:#b28a35; --eu-bright:#f4d889; --eu-soft:rgba(178,138,53,.17); --eu-border:rgba(218,180,91,.65); }
+#cc-p-ucl .cc-card, #cc-p-uel .cc-card, #cc-p-supercup .cc-card,
+#cc-p-ucl .cc-eu-group, #cc-p-uel .cc-eu-group {
+  border:1px solid var(--eu-border) !important;
+  border-top:4px solid var(--eu-main) !important;
+  border-radius:13px !important;
+  background:linear-gradient(145deg,var(--eu-soft),transparent 58%),var(--panel) !important;
+  box-shadow:0 8px 26px rgba(0,0,0,.13) !important;
+}
+#cc-p-ucl .cc-card h3, #cc-p-uel .cc-card h3, #cc-p-supercup .cc-card h3 {
+  color:var(--eu-bright) !important; letter-spacing:.25px;
+}
+#cc-p-ucl .cc-eu-banner, #cc-p-uel .cc-eu-banner, #cc-p-supercup .cc-eu-banner {
+  border:1px solid var(--eu-border) !important;
+  border-left:5px solid var(--eu-main) !important;
+  border-radius:11px !important;
+  background:linear-gradient(100deg,var(--eu-soft),transparent 85%),var(--panel2) !important;
+  padding:15px 17px !important;
+}
+#cc-p-ucl .cc-eu-banner b, #cc-p-uel .cc-eu-banner b, #cc-p-supercup .cc-eu-banner b { color:var(--eu-bright) !important; }
+#cc-p-ucl .cc-eu-champ, #cc-p-uel .cc-eu-champ {
+  border:1px solid var(--eu-border) !important;
+  border-top:5px solid var(--eu-main) !important;
+  border-radius:14px !important;
+  background:radial-gradient(ellipse at 50% 0%,var(--eu-soft),transparent 70%),var(--panel) !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.16) !important;
+}
+#cc-p-ucl .cc-eu-champ .lbl, #cc-p-ucl .cc-eu-champ .who,
+#cc-p-uel .cc-eu-champ .lbl, #cc-p-uel .cc-eu-champ .who { color:var(--eu-bright) !important; }
+#cc-p-ucl .cc-eu-seed, #cc-p-uel .cc-eu-seed {
+  border:1px solid var(--eu-border) !important; border-radius:7px !important;
+  background:var(--eu-soft) !important; color:var(--text) !important;
+}
+#cc-p-ucl .cc-eu-seed b, #cc-p-uel .cc-eu-seed b { color:var(--eu-bright) !important; }
+#cc-p-ucl .cc-stage, #cc-p-uel .cc-stage {
+  border:1px solid var(--eu-border) !important; border-radius:12px !important;
+  padding:12px !important; margin:14px 0 !important;
+  background:linear-gradient(135deg,var(--eu-soft),transparent 75%),var(--panel) !important;
+}
+#cc-p-ucl .cc-stage-t, #cc-p-uel .cc-stage-t { color:var(--eu-bright) !important; }
+#cc-p-ucl .cc-match, #cc-p-ucl .cc-tie, #cc-p-uel .cc-match, #cc-p-uel .cc-tie {
+  border-color:var(--eu-border) !important;
+  background:var(--eu-soft) !important;
+  border-radius:9px !important;
+}
+#cc-p-ucl .cc-match input, #cc-p-ucl .cc-tie input { border-color:#5798ed !important; }
+#cc-p-uel .cc-match input, #cc-p-uel .cc-tie input { border-color:#e89555 !important; }
+#cc-p-ucl .cc-tbl th { background:rgba(52,125,224,.19) !important; color:var(--eu-bright) !important; }
+#cc-p-uel .cc-tbl th { background:rgba(232,117,45,.19) !important; color:var(--eu-bright) !important; }
+#cc-p-ucl .cc-tbl tbody tr:nth-child(even) td { background:rgba(52,125,224,.045); }
+#cc-p-uel .cc-tbl tbody tr:nth-child(even) td { background:rgba(232,117,45,.045); }
+#cc-p-ucl .cc-stats, #cc-p-uel .cc-stats { border-top:1px solid var(--eu-border) !important; }
+#cc-p-ucl .btn.primary { background:#286bc4 !important; border-color:#5a9df0 !important; }
+#cc-p-uel .btn.primary { background:#bd5d20 !important; border-color:#f19a59 !important; }
+#cc-p-supercup .cc-eu-banner, #cc-p-supercup .cc-eu-champ { border-color:var(--eu-border) !important; background:linear-gradient(120deg,rgba(178,138,53,.2),rgba(15,15,20,.05)),var(--panel) !important; }
+#cc-p-supercup .cc-eu-banner b, #cc-p-supercup .cc-eu-champ .lbl { color:var(--eu-bright) !important; }
+html[data-theme="light"] #cc-p-ucl .cc-card, html[data-theme="light"] #cc-p-ucl .cc-eu-group,
+html[data-theme="light"] #cc-p-uel .cc-card, html[data-theme="light"] #cc-p-uel .cc-eu-group,
+html[data-theme="light"] #cc-p-supercup .cc-card {
+  background:linear-gradient(145deg,var(--eu-soft),transparent 58%),#fff !important;
+  color:#211b30 !important;
+}
+html[data-theme="light"] #cc-p-ucl .cc-match, html[data-theme="light"] #cc-p-ucl .cc-tie,
+html[data-theme="light"] #cc-p-uel .cc-match, html[data-theme="light"] #cc-p-uel .cc-tie { color:#211b30 !important; }
+html[data-theme="light"] #cc-p-ucl .cc-eu-banner, html[data-theme="light"] #cc-p-uel .cc-eu-banner,
+html[data-theme="light"] #cc-p-supercup .cc-eu-banner { background:linear-gradient(100deg,var(--eu-soft),transparent 85%),#fff !important; }
+@media(max-width:640px){
+ #cc-p-ucl .cc-card, #cc-p-uel .cc-card, #cc-p-supercup .cc-card { padding:12px !important; }
+ #cc-p-ucl .cc-eu-banner, #cc-p-uel .cc-eu-banner { padding:12px !important; }
+ #cc-p-ucl .cc-stage, #cc-p-uel .cc-stage { padding:9px !important; }
+}
+
+
+/* Zone europene distincte în clasamentul campionatului */
+#cc-tbl .eu-qual-badge{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.8px;line-height:1;text-transform:uppercase;white-space:nowrap;vertical-align:middle;box-shadow:0 2px 9px rgba(0,0,0,.18)}
+#cc-tbl .eu-qual-mark{font-size:12px;line-height:1}
+#cc-tbl .eu-qual-ucl{color:#eaf3ff;background:linear-gradient(120deg,#123b83,#287de0);border:1px solid #65a8ff;box-shadow:0 0 0 1px rgba(76,151,255,.12),0 2px 10px rgba(25,104,210,.25)}
+#cc-tbl .eu-qual-uel{color:#fff3e8;background:linear-gradient(120deg,#8d3c12,#e8752d);border:1px solid #ffb16d;box-shadow:0 0 0 1px rgba(255,145,67,.12),0 2px 10px rgba(214,102,31,.24)}
+#cc-tbl tr.cc-qual-row-ucl td.cc-name{background:linear-gradient(90deg,rgba(42,119,220,.10),transparent 90%)}
+#cc-tbl tr.cc-qual-row-uel td.cc-name{background:linear-gradient(90deg,rgba(232,117,45,.11),transparent 90%)}
+html[data-theme="light"] #cc-tbl .eu-qual-ucl{color:#fff;background:linear-gradient(120deg,#174b9b,#287de0);border-color:#174b9b}
+html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradient(120deg,#98420f,#e8752d);border-color:#98420f}
+@media(max-width:600px){#cc-tbl .eu-qual-badge{margin-left:5px;padding:4px 7px;font-size:9px;gap:3px}#cc-tbl .eu-qual-mark{font-size:10px}}
 </style>
 </head>
 <body>
@@ -2711,7 +2811,7 @@ function vCampionatCupa(){
     <!-- ============ CAMPIONAT ============ -->
     <div class="cc-page on" id="cc-p-liga">
       <div id="cc-league-champ"></div>
-      <div class="cc-card">
+      <div class="cc-card cc-standings-card">
         <h3>${ic('trophy', 16)}Clasament</h3>
         <div class="tw">
           <table class="cc-tbl">
@@ -2830,12 +2930,6 @@ const CC = (() => {
   let statsSort = {key: 'pts', dir: -1};
   let SCHEDULE = [], FLAT = [];
   let loaded = false;
-  // Clasamentul campionatului (18 jucători, UCL/UEL/Super Cup) era salvat
-  // doar în localStorage. Îl sincronizăm separat în Firebase, fără să atingem
-  // nodurile existente /tournament sau /interligi.
-  const CLOUD_CHAMPIONSHIP_ROOT = 'arenaChampionship';
-  let cloudChampionshipRef = null;
-  let cloudChampionshipReady = false;
   let ownedPlayerKey = '';
   let remotePlayerEmblems = {};
   let extraPlayers = {};
@@ -3130,66 +3224,14 @@ const CC = (() => {
     return isAdmin();
   }
 
-  function applyChampionshipState(d){
-    if(!d || !Array.isArray(d.players) || d.players.length < MIN_P) return false;
-    players = d.players.slice(0, MAX_P);
-    emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
-    ensureEmblems();
-    scores = d.scores || {}; cup = d.cup || {};
-    cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {};
-    draw = d.draw || null; customTur = Array.isArray(d.customTur) ? d.customTur : null;
-    rebuildSchedule();
-    return true;
-  }
-
   function save(silent){
     if(!canEditCC()) return false;
-    const data = getState();
     try{
-      localStorage.setItem(KEY, JSON.stringify(data));
-      if(cloudChampionshipRef && cloudChampionshipReady && Sync.mode === 'cloud'){
-        cloudChampionshipRef.set(clean(data)).catch(err => {
-          console.error('Eroare sincronizare campionat:', err);
-          toast('Nu am putut sincroniza campionatul în Firebase. Verifică regulile pentru arenaChampionship.', 'err');
-        });
-      }
-      if(!silent) toast('Campionat salvat și sincronizat ✓');
-      return true;
-    }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); return false; }
+      localStorage.setItem(KEY, JSON.stringify(getState()));
+      if(!silent) toast('Campionat salvat ✓');
+    }catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
   }
 
-  function connectChampionshipLive(){
-    if(Sync.mode !== 'cloud' || !fdb || cloudChampionshipRef) return;
-    cloudChampionshipRef = fdb.ref(CLOUD_CHAMPIONSHIP_ROOT);
-    cloudChampionshipRef.on('value', snap => {
-      const remote = snap.val();
-      cloudChampionshipReady = true;
-      if(!remote){
-        // Migrare sigură: dacă nodul nou este gol, doar adminul publică
-        // starea locală existentă. Nu suprascriem niciun nod vechi.
-        if(isAdmin()) cloudChampionshipRef.transaction(cur => cur || clean(getState())).catch(err => {
-          console.error(err); toast('Nu am putut inițializa sincronizarea campionatului.', 'err');
-        });
-        return;
-      }
-      const before = JSON.stringify(getState());
-      if(!applyChampionshipState(remote)){
-        console.warn('Structură neașteptată în /' + CLOUD_CHAMPIONSHIP_ROOT + '; datele locale au fost păstrate.');
-        return;
-      }
-      const after = JSON.stringify(getState());
-      if(before !== after) renderAll();
-    }, err => {
-      cloudChampionshipReady = false;
-      console.error('Eroare citire campionat live:', err);
-      toast('Nu pot citi campionatul sincronizat. Verifică regulile Firebase.', 'err');
-    });
-    window.addEventListener('arena-auth-change', () => {
-      if(cloudChampionshipReady && isAdmin()){
-        cloudChampionshipRef.transaction(cur => cur || clean(getState())).catch(err => console.error('Nu pot inițializa campionatul cloud:', err));
-      }
-    });
-  }
 
   function load(){
     if(loaded) return;
@@ -3199,16 +3241,23 @@ const CC = (() => {
       const raw = localStorage.getItem(KEY) || localStorage.getItem('fifa_liga_cupa_6') || localStorage.getItem('fifa_liga_6');
       if(raw){
         const d = JSON.parse(raw);
-        restored = applyChampionshipState(d);
+        if(d && Array.isArray(d.players) && d.players.length >= MIN_P){
+          players = d.players.slice(0, MAX_P);
+          emblems = Array.isArray(d.emblems) ? d.emblems.slice(0, MAX_P) : [];
+          ensureEmblems();
+          scores = d.scores || {}; cup = d.cup || {};
+          cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
+          customTur = Array.isArray(d.customTur) ? d.customTur : null;
+          restored = true;
+        }
       }
     }catch(e){}
     if(!restored){
       applyWinnerVideoSeed();
-      try { localStorage.setItem(KEY, JSON.stringify(getState())); } catch(e) {}
+      save(true);
+    }else{
+      rebuildSchedule();
     }
-    // Listenerul live este atașat după citirea locală, astfel încât starea
-    // existentă de pe calculator să nu fie trimisă peste o copie cloud deja salvată.
-    connectChampionshipLive();
   }
 
   function exportJSON(){
@@ -3469,8 +3518,8 @@ const CC = (() => {
 
   function euZoneBadge(pos, total){
     if(total < 16) return '';
-    if(pos <= 8) return '<span class="chip ok" style="margin-left:6px">UCL</span>';
-    if(pos <= 16) return '<span class="chip warn" style="margin-left:6px">UEL</span>';
+    if(pos <= 8) return '<span class="eu-qual-badge eu-qual-ucl" title="Calificare în Champions League"><span class="eu-qual-mark">✦</span><span>UCL</span></span>';
+    if(pos <= 16) return '<span class="eu-qual-badge eu-qual-uel" title="Calificare în Europa League"><span class="eu-qual-mark">◈</span><span>UEL</span></span>';
     return '';
   }
 
@@ -3496,7 +3545,9 @@ const CC = (() => {
     const cut = Math.ceil(t.length / 2);
     t.forEach((r,pos)=>{
       const tr = document.createElement('tr');
-      if(any && pos===0) tr.className='p1';
+      if(any && pos===0) tr.classList.add('p1');
+      if(t.length >= 16 && pos < 8) tr.classList.add('cc-qual-row-ucl');
+      else if(t.length >= 16 && pos < 16) tr.classList.add('cc-qual-row-uel');
       if(t.length >= 2 && pos === cut - 1){
         tr.style.borderBottom = '2px solid var(--accent)';
       }
