@@ -1863,7 +1863,9 @@ function renderView(){
     else if (t.id !== state.activeId) ban = `<div class="banner info">${ic('cal')}<div style="flex:1">Vezi turneul <b>${esc(t.name)}</b>, nu pe cel afișat implicit.</div><button class="btn sm" data-act="backDefault">Turneul curent</button></div>`;
   }
   v.innerHTML = ban + (map[ui.view] || vDashboard)(t);
-  if (ui.view === 'cupa' || ui.view === 'palmares') mountCampionatCupa();
+  // Palmaresul citește doar lista și istoricul; nu monta întregul modul de competiție aici.
+  // Montarea completă rămâne necesară doar pentru pagina Campionat.
+  if (ui.view === 'cupa') mountCampionatCupa();
   if (ui.view === 'settings') fillAdminList();
   if (ui.justDrawn){ setTimeout(() => { ui.justDrawn = null; }, 50); }
 }
@@ -1873,10 +1875,21 @@ function vPalmares(t){
   const names = data.players || [];
   const history = data.trophyHistory || [];
   const labels = {liga:'🏆 Campionat',ucl:'⭐ Champions League',uel:'🟠 Europa League',supercup:'👑 Supercupă'};
+  // Agregăm istoricul o singură dată (în loc să-l rescannăm pentru fiecare jucător).
+  const countsByPlayer = new Map();
+  names.forEach(name => countsByPlayer.set(name, {liga:0,ucl:0,uel:0,supercup:0}));
+  history.forEach(record => {
+    const winners = record && record.winners;
+    if (!winners) return;
+    Object.keys(labels).forEach(key => {
+      const winnerName = winners[key];
+      const counts = countsByPlayer.get(winnerName);
+      if (counts) counts[key]++;
+    });
+  });
   const rows = names.map((name,i)=>{
-    const counts = {liga:0,ucl:0,uel:0,supercup:0};
-    history.forEach(r=>Object.keys(counts).forEach(k=>{if(r.winners && r.winners[k]===name) counts[k]++;}));
-    const total = Object.values(counts).reduce((a,b)=>a+b,0);
+    const counts = countsByPlayer.get(name) || {liga:0,ucl:0,uel:0,supercup:0};
+    const total = counts.liga + counts.ucl + counts.uel + counts.supercup;
     return `<article class="cc-palmares-row"><div class="cc-palmares-avatar">${String(name||'J').trim().slice(0,1).toUpperCase()}</div><div style="min-width:0;flex:1"><div class="cc-pname">${esc(name||('Jucător '+(i+1)))}</div><div class="cc-palmares-mini">${Object.entries(counts).map(([k,v])=>`<span class="${v?'':'zero'}" title="${labels[k]}">${labels[k]} · ${v}</span>`).join('')}</div></div><div class="cc-palmares-total-mini">${total}<small>TROFEE</small></div></article>`;
   }).join('');
   return `<div class="cc-palmares-page"><div class="ph"><div><h2>🏆 Palmares jucători</h2><p class="muted">Istoricul trofeelor pentru toți jucătorii înscriși în campionat</p></div></div><div class="card cc-palmares-intro"><div><b>${names.length} jucători înregistrați</b><div class="muted" style="font-size:12px">Lista se actualizează automat când se modifică lotul campionatului.</div></div><span class="chip">${history.length} sezoane arhivate</span></div><div class="cc-palmares-list">${rows || '<div class="empty">Nu există încă jucători în campionat.</div>'}</div></div>`;
