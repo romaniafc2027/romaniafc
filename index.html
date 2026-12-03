@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arena FC MOBILE · Creata de ROMANIA FC</title>
 <meta name="theme-color" content="#171422">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1320,6 +1320,148 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 /* Palmares - pagina dedicata */
 .cc-palmares-page{display:grid;gap:12px}.cc-palmares-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cc-palmares-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.cc-palmares-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--border);border-radius:13px;background:var(--panel);min-width:0}.cc-palmares-avatar{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#d9a52d,#76500d);color:#201707;font-weight:1000;font-size:16px}.cc-palmares-row .cc-pname{font-weight:900;font-size:14px;min-width:0;overflow-wrap:anywhere}.cc-palmares-mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.cc-palmares-mini span{font-size:11px;padding:3px 7px;border-radius:20px;background:rgba(255,196,51,.10);border:1px solid rgba(255,196,51,.25);color:var(--text);white-space:nowrap}.cc-palmares-mini .zero{opacity:.55}.cc-palmares-total-mini{margin-left:auto;flex:none;text-align:center;color:#e7b83f;font-weight:900;font-size:18px}.cc-palmares-total-mini small{display:block;font-size:9px;letter-spacing:.5px;color:var(--muted)}
 @media(max-width:520px){.cc-palmares-list{grid-template-columns:1fr}.cc-palmares-row{padding:10px}}
+
+/* Reorganizare navigație + accesibilitate mobil */
+.side-collapse{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--panel2);color:var(--muted);cursor:pointer}
+.side-collapse:hover{color:var(--text);border-color:var(--acc)}
+.mobile-menu-btn{display:none}
+#app.sidebar-collapsed{grid-template-columns:68px 1fr}
+#app.sidebar-collapsed #sidebar{padding:14px 8px;align-items:center}
+#app.sidebar-collapsed #sidebar .brand>div:not(.logo),
+#app.sidebar-collapsed #sidebar .tsel,
+#app.sidebar-collapsed #sidebar .nav .fl,
+#app.sidebar-collapsed #sidebar .nav .sl,
+#app.sidebar-collapsed #sidebar .side-foot,
+#app.sidebar-collapsed #sidebar .side-collapse span{display:none}
+#app.sidebar-collapsed #sidebar .brand{padding:0}
+#app.sidebar-collapsed #sidebar .nav{width:100%;align-items:center}
+#app.sidebar-collapsed #sidebar .nav button{justify-content:center;width:48px;padding:12px 0}
+#app.sidebar-collapsed #sidebar .side-collapse{padding:9px 0}
+.create-hub{margin-bottom:16px}
+.create-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.create-hub-link{display:flex;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid var(--border2);border-radius:7px;background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.create-hub-link:hover{border-color:var(--acc);background:var(--panel3)}
+.create-hub-link>svg:first-child{color:var(--acc);flex:none}
+.create-hub-link>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.create-hub-link b{font-size:13px}
+.create-hub-link small{font-size:11px;color:var(--muted);margin-top:2px}
+.cc-stage-pair{margin:0 0 16px;padding:12px;border:1px solid var(--border);border-radius:8px;background:rgba(22,19,29,.55)}
+.cc-stage-pair-title{font-size:12px;font-weight:900;letter-spacing:1px;color:var(--acc);padding:2px 2px 8px}
+.cc-stage-pair .cc-round{margin:0 0 8px;padding:10px;border-radius:6px;background:var(--panel)}
+.cc-stage-pair .cc-round:last-child{margin-bottom:0}
+.cc-stage-pair .cc-leg{margin-left:8px}
+.cc-match-status{grid-column:1/-1;text-align:center;color:#55d69e;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding-top:2px}
+.cc-match.done{border-color:rgba(85,214,158,.25)}
+@media(max-width:800px){
+  #app{grid-template-columns:1fr}
+  #sidebar{position:fixed;z-index:90;left:0;top:0;bottom:0;width:min(290px,86vw);height:100dvh;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 15px 50px rgba(0,0,0,.45)}
+  #app.mobile-menu-open #sidebar{transform:translateX(0)}
+  #app.sidebar-collapsed{grid-template-columns:1fr}
+  #app.sidebar-collapsed #sidebar{align-items:stretch}
+  #app.sidebar-collapsed #sidebar .brand>div:not(.logo),
+  #app.sidebar-collapsed #sidebar .tsel,
+  #app.sidebar-collapsed #sidebar .nav .fl,
+  #app.sidebar-collapsed #sidebar .nav .sl,
+  #app.sidebar-collapsed #sidebar .side-foot,
+  #app.sidebar-collapsed #sidebar .side-collapse span{display:initial}
+  #app.sidebar-collapsed #sidebar .nav button{width:100%;justify-content:flex-start;padding:10px 12px}
+  #topbar{padding:10px 12px;gap:8px}
+  .mobile-menu-btn{display:grid!important;place-items:center;width:36px;height:36px;flex:none;border:1px solid var(--border2);border-radius:6px;background:var(--panel2);color:var(--text)}
+  #topbar h1{font-size:14px}
+  #topbar .sub{font-size:10.5px}
+  #view{padding:14px 10px 40px;max-width:none}
+  .cc-wrap{width:100%;max-width:none}
+  .cc-card{padding:12px}
+  .cc-tabs{width:100%;overflow-x:auto;display:flex;flex-wrap:nowrap}
+  .cc-tab{padding:9px 12px;white-space:nowrap;font-size:12px}
+  .cc-standings-card .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .cc-standings-card .cc-tbl{min-width:560px;font-size:11px}
+  .cc-standings-card .cc-tbl th,.cc-standings-card .cc-tbl td{padding:7px 5px}
+  .cc-players{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .cc-prow{padding:0 7px;gap:5px}
+  .cc-prow input{font-size:12px;min-width:0}
+  .cc-stage-pair{padding:8px;margin-bottom:10px}
+  .cc-stage-pair .cc-round{padding:8px}
+  .cc-match{grid-template-columns:minmax(0,1fr) 42px 12px 42px minmax(0,1fr);gap:4px;padding:8px 5px}
+  .cc-match input{width:42px;min-width:0;padding:7px 2px;font-size:15px}
+  .cc-match .cc-pl-cell{gap:4px;font-size:11px}
+  .cc-match .cc-pl-cell .cc-emb{width:18px!important;height:18px!important}
+  .cc-palmares-row{padding:10px 8px}
+  .create-hub-grid{grid-template-columns:1fr}
+  .header-radio{max-width:100%;min-width:0}
+}
+@media(max-width:420px){
+  #topbar .ttl{min-width:0;flex:1}
+  #topbar .ttl h1{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #topbar .theme-btn{padding:6px 8px}
+  #topbar .theme-btn .tlbl{display:none}
+  #topbar .live .btxt{display:none}
+  .cc-players{grid-template-columns:1fr}
+  .cc-standings-card .cc-tbl{min-width:520px}
+  .cc-match{grid-template-columns:minmax(0,1fr) 36px 10px 36px minmax(0,1fr)}
+  .cc-match input{width:36px}
+}
+
+/* Panou de administrare conturi: restrâns implicit, deschis la apăsarea săgeții */
+.cc-player-admin-collapse{margin-top:10px;border:1px solid var(--border2);border-radius:9px;background:var(--panel2);overflow:hidden}
+.cc-player-admin-collapse>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;font-weight:800;color:var(--text);user-select:none}
+.cc-player-admin-collapse>summary::-webkit-details-marker{display:none}
+.cc-player-admin-collapse>summary:after{content:'⌄';font-size:20px;line-height:1;color:var(--acc);transition:transform .18s ease}
+.cc-player-admin-collapse[open]>summary:after{transform:rotate(180deg)}
+.cc-player-admin-collapse .cc-collapse-chevron{display:none}
+.cc-player-admin-content{padding:0 12px 12px}
+.cc-player-admin-content>.row{margin-top:10px}
+.cc-match-pair{padding:8px 0;border-bottom:1px solid var(--border);display:grid;gap:5px}
+.cc-match-pair:last-child{border-bottom:0}
+.cc-match-pair-label{font-size:10px;font-weight:900;letter-spacing:.8px;color:var(--muted);padding:0 5px}
+.cc-match-pair-row .cc-match{margin:0}
+.cc-match-pair-row .cc-match-status{grid-column:1/-1}
+@media(max-width:800px){
+ .cc-player-admin-collapse>summary{padding:11px 12px;font-size:13px}
+ .cc-player-admin-content{padding:0 8px 10px}
+ .cc-match-pair{padding:9px 0;gap:4px}
+ .cc-match-pair-label{font-size:9px}
+}
+
+/* Program compact pe etape: doua etape alaturate pe desktop; TUR si RETUR pereche in fiecare meci */
+#cc-fixtures{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:start!important}
+#cc-fixtures>.cc-round-stack{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;margin:0!important;align-self:start!important}
+.cc-round-stack .cc-stage-pair-title{display:flex;align-items:center;gap:9px;justify-content:flex-start;padding:8px 11px;margin-bottom:7px;border-bottom:1px solid var(--border);font-size:12px}
+.cc-leg-pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:.6px}
+.cc-leg-pill.tur{background:rgba(255,196,51,.14);color:#e7b83f;border:1px solid rgba(255,196,51,.35)}
+.cc-leg-pill.retur{background:rgba(100,130,255,.14);color:#91a7ff;border:1px solid rgba(100,130,255,.35)}
+.cc-round-stack .cc-match-stack-row{width:100%;margin:0 0 5px;min-width:0}
+.cc-round-stack .cc-match-stack-row:last-child{margin-bottom:3px}
+.cc-stage-combined{background:var(--panel)!important;border:1px solid var(--border2)!important;border-radius:10px;padding:9px!important;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.cc-stage-combined .cc-stage-pair-title{font-size:13px;font-weight:900}.cc-stage-hint{margin-left:auto;font-size:9px;color:var(--muted);letter-spacing:.5px;white-space:nowrap}
+.cc-fixture-pair{display:grid;gap:0;margin:6px 0;padding:4px 6px;border:1px solid var(--border);border-radius:8px;background:var(--panel2)}
+.cc-fixture-pair .cc-match{margin:0;padding:6px 2px;grid-template-columns:minmax(0,1fr) 38px 10px 38px minmax(0,1fr);gap:4px;font-size:12px}
+.cc-fixture-pair .cc-match+.cc-match{border-top:1px dashed var(--border2);border-radius:0}
+.cc-match-leg-label{grid-column:1/-1;text-align:center;font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.cc-fixture-pair .cc-match-status{padding-top:2px;font-size:9px}
+.cc-fixture-pair .cc-m-home,.cc-fixture-pair .cc-m-away{font-size:11px;min-width:0}
+.cc-fixture-pair .cc-pl-cell{gap:4px}.cc-fixture-pair .cc-emb{width:17px!important;height:17px!important}
+.cc-fixture-pair input[type=number]{font-size:13px;padding:5px 0}
+@media(max-width:1050px){#cc-fixtures{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:800px){
+ #cc-fixtures{gap:8px!important}
+ .cc-round-stack{padding:8px!important}
+ .cc-round-stack .cc-stage-pair-title{padding:7px 5px;margin-bottom:6px}
+ .cc-round-stack .cc-match-stack-row{padding:7px 4px;gap:3px}
+ .cc-fixture-pair{padding:3px 4px;margin:6px 0}.cc-fixture-pair .cc-match{padding:7px 1px}.cc-match-leg-label{font-size:8px}
+ .cc-round-stack .cc-match-stack-row input{width:36px;min-width:36px;padding:6px 1px;font-size:14px}
+ .cc-round-stack .cc-match-stack-row .cc-pl-cell{font-size:10px;gap:3px}
+}
+
+/* Palmares: control individual pentru fiecare cupă */
+.cc-palmares-admin{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cc-palmares-admin h3{margin:0 0 4px}.cc-palmares-admin p{margin:0;font-size:12px}
+.cc-palmares-cup{display:inline-flex;align-items:center;gap:4px;padding:2px 3px 2px 7px;border-radius:20px;background:rgba(255,196,51,.10);border:1px solid rgba(255,196,51,.25);color:var(--text);white-space:nowrap}
+.cc-palmares-cup>span{font-size:10px}.cc-palmares-cup.zero{opacity:.68}
+.cc-palmares-plus{width:19px;height:19px;display:inline-grid;place-items:center;padding:0;border:1px solid var(--acc);border-radius:50%;background:var(--panel2);color:var(--acc);font-size:15px;line-height:1;font-weight:900;cursor:pointer;flex:none}
+.cc-palmares-plus:hover{background:var(--acc);color:#211800}
+.cc-palmares-minus{width:19px;height:19px;display:inline-grid;place-items:center;padding:0;border:1px solid rgba(220,90,90,.75);border-radius:50%;background:var(--panel2);color:#e77b7b;font-size:15px;line-height:1;font-weight:900;cursor:pointer;flex:none}.cc-palmares-minus:hover:not(:disabled){background:#b83d3d;color:#fff}.cc-palmares-minus:disabled{opacity:.25;cursor:not-allowed}
+@media(max-width:520px){.cc-palmares-admin{align-items:flex-start}.cc-palmares-admin .btn{width:100%}.cc-palmares-cup>span{font-size:9px}.cc-palmares-plus{width:21px;height:21px}}
 </style>
 </head>
 <body>
@@ -1446,7 +1588,10 @@ const ICONS = {
   minus:'<path d="M5 12h14"/>',
   chev:'<path d="M9 18l6-6-6-6"/>',
   cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
-  star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>'
+  star:'<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  'panel-left-close':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 9l-3 3 3 3"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1.2 9 5-3 5 3-1.2-9"/>'
 };
 const ic = (n, s) => `<svg class="i" viewBox="0 0 24 24"${s ? ` style="width:${s}px;height:${s}px"` : ''}>${ICONS[n] || ''}</svg>`;
 
@@ -1822,23 +1967,33 @@ function renderMaintenanceOverlay(){
 }
 
 /* ---------- randare generală ---------- */
-const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['create', 'plus-square', 'Creare turneu', 'Creare'], ['leagues', 'shield', 'Ligi & embleme', 'Ligi'], ['players', 'users', 'Jucători', 'Jucători'], ['palmares', 'trophy', 'Palmares', 'Palmares'], ['schedule', 'cal', 'Program & meciuri', 'Program'], ['standings', 'trophy', 'Clasament turneu', 'Clasament'], ['stats', 'chart', 'Statistici', 'Statist.'], ['cupa', 'star', 'Clasament campionat', 'Campionat'] , ['settings', 'cog', 'Setări turneu', 'Setări']];
-function render(){ document.body.className = 'role-' + auth.role + (isFinished() ? ' locked' : ''); renderSidebar(); renderTop(); renderView(); renderMaintenanceOverlay(); }
+const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['create', 'plus-square', 'Creare turneu', 'Creare'], ['palmares', 'award', 'Palmares', 'Palmares'], ['standings', 'trophy', 'Clasament turneu', 'Clasament'], ['cupa', 'star', 'Clasament campionat', 'Campionat'], ['settings', 'cog', 'Setări turneu', 'Setări']];
+function render(){ document.body.className = 'role-' + auth.role + (isFinished() ? ' locked' : ''); const app=document.getElementById('app'); try{if(localStorage.getItem('arenaSidebarCollapsed')==='1')app?.classList.add('sidebar-collapsed');}catch(e){} renderSidebar(); renderTop(); renderView(); renderMaintenanceOverlay(); }
 const NAVLBL = () => isAdmin() ? null : {settings: ['Regulament', 'Regulam.']};
 function renderSidebar(){
   const t = T(); const navKey = ui.view === 'tournaments' ? '' : ui.view === 'fixture' ? 'schedule' : ui.view === 'league' ? 'leagues' : ui.view === 'rules' ? 'settings' : ui.view;
   $('#sidebar').innerHTML = `
+    <button type="button" class="side-collapse" data-act="toggleSidebar" aria-label="Restrânge sau extinde meniul" title="Restrânge / extinde meniul">${ic('panel-left-close',16)}<span>Meniu</span></button>
     <div class="brand"><div class="logo">${ic('ball')}</div><div><b>Arena FC MOBILE</b><small>Creata de ROMANIA FC</small></div></div>
     <div class="tsel"><label>Turneu</label>${t ? `<button class="tcard ${ui.view === 'tournaments' ? 'on' : ''}" data-act="go" data-v="tournaments"><div style="min-width:0;flex:1"><b>${esc(t.name)}</b><span><span class="chip ${tInfo(t).status.cls}" style="padding:1px 7px;font-size:10.5px">${tInfo(t).status.txt}</span> ${esc(t.season)}</span></div>${ic('chev', 16)}</button>` : ''}
       <button class="tlink" data-act="go" data-v="tournaments">${ic('trophy', 14)}Toate turneele (${state.tournaments.length})</button></div>
     <nav class="nav">${NAV.map(([k, i, l, sl]) => { const o = NAVLBL()?.[k]; if (o) [l, sl] = o; return [k, i, l, sl]; }).map(([k, i, l, sl]) => `<button class="${navKey === k ? 'on' : ''}" data-act="go" data-v="${k}" title="${l}">${ic(i)}<span class="fl">${l}</span><span class="sl">${sl}</span></button>`).join('')}</nav>
     <div class="side-foot">${Sync.mode === 'cloud' ? 'Date sincronizate live în baza de date. Orice scor introdus apare imediat la toți.' : 'Mod local: datele rămân doar în acest browser.'}</div>`;
 }
+document.getElementById('topbar')?.addEventListener('click', e => {
+  if(window.matchMedia('(max-width:800px)').matches && e.target.closest('.mobile-menu-btn')){
+    document.getElementById('app')?.classList.toggle('mobile-menu-open');
+  }
+});
+document.addEventListener('click', e => {
+  if(window.matchMedia('(max-width:800px)').matches && document.getElementById('app')?.classList.contains('mobile-menu-open') && !e.target.closest('#sidebar') && !e.target.closest('#topbar')) document.getElementById('app')?.classList.remove('mobile-menu-open');
+  if(e.target.closest('#sidebar [data-act="go"]')) document.getElementById('app')?.classList.remove('mobile-menu-open');
+});
 const radioDockElement = document.getElementById('radioDock');
 function renderTop(){
   const t = T();
   const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
-  $('#topbar').innerHTML = `<div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
+  $('#topbar').innerHTML = `<button type="button" class="mobile-menu-btn" aria-label="Deschide meniul" title="Meniu">${ic('menu',18)}</button><div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
     <div class="sp"></div><button type="button" class="theme-btn" data-act="toggleTheme" title="Comută între versiunea de zi și versiunea de noapte"><span class="ticon" id="themeIcon">${currentTheme() === 'light' ? '🌙' : '☀️'}</span><span class="tlbl" id="themeLabel">${currentTheme() === 'light' ? 'Noapte' : 'Zi'}</span></button><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
     ${isAdmin() ? `<button type="button" class="btn sm" data-act="maintenanceToggle" title="Închide temporar site-ul pentru vizitatori">${ic('wrench',15)}<span>Mentenanță</span></button>` : ''}
     ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : esc(auth.name || (auth.email || '').split('@')[0] || (isAdmin() ? 'Admin' : 'Jucător'))}</span></button>`
@@ -1872,27 +2027,33 @@ function renderView(){
 
 function vPalmares(t){
   const data = CC.getPalmaresData();
-  const names = data.players || [];
   const history = data.trophyHistory || [];
   const labels = {liga:'🏆 Campionat',ucl:'⭐ Champions League',uel:'🟠 Europa League',supercup:'👑 Supercupă'};
-  // Agregăm istoricul o singură dată (în loc să-l rescannăm pentru fiecare jucător).
-  const countsByPlayer = new Map();
-  names.forEach(name => countsByPlayer.set(name, {liga:0,ucl:0,uel:0,supercup:0}));
-  history.forEach(record => {
-    const winners = record && record.winners;
-    if (!winners) return;
-    Object.keys(labels).forEach(key => {
-      const winnerName = winners[key];
-      const counts = countsByPlayer.get(winnerName);
-      if (counts) counts[key]++;
+  const uidAllowed = auth.uid === 'HBjGEH55JFhRDEOQU58eSsPNogy2';
+  const nameMap=new Map();
+  [...(data.players||[]),...history.flatMap(r=>Object.values((r&&r.winners)||{}).filter(Boolean))].forEach(n=>{
+    const name=String(n||'').trim(), key=name.toLocaleLowerCase('ro');
+    if(name&&!nameMap.has(key)) nameMap.set(key,name);
+  });
+  const names=[...nameMap.values()];
+  const countsByPlayer=new Map(names.map(name=>[name,{liga:0,ucl:0,uel:0,supercup:0}]));
+  history.forEach(record=>{
+    const winners=record&&record.winners; if(!winners)return;
+    Object.keys(labels).forEach(key=>{
+      const winner=String(winners[key]||'').trim().toLocaleLowerCase('ro');
+      const actual=names.find(n=>n.toLocaleLowerCase('ro')===winner);
+      if(actual) countsByPlayer.get(actual)[key]++;
     });
   });
-  const rows = names.map((name,i)=>{
-    const counts = countsByPlayer.get(name) || {liga:0,ucl:0,uel:0,supercup:0};
-    const total = counts.liga + counts.ucl + counts.uel + counts.supercup;
-    return `<article class="cc-palmares-row"><div class="cc-palmares-avatar">${String(name||'J').trim().slice(0,1).toUpperCase()}</div><div style="min-width:0;flex:1"><div class="cc-pname">${esc(name||('Jucător '+(i+1)))}</div><div class="cc-palmares-mini">${Object.entries(counts).map(([k,v])=>`<span class="${v?'':'zero'}" title="${labels[k]}">${labels[k]} · ${v}</span>`).join('')}</div></div><div class="cc-palmares-total-mini">${total}<small>TROFEE</small></div></article>`;
+  const rows=names.map((name,i)=>{
+    const counts=countsByPlayer.get(name), total=Object.values(counts).reduce((a,b)=>a+b,0);
+    const cups=Object.entries(counts).map(([key,count])=>`<span class="cc-palmares-cup ${count?'':'zero'}"><span title="${labels[key]}">${labels[key]} · ${count}</span>${uidAllowed?`<button class="cc-palmares-plus" type="button" title="Adaugă ${labels[key]} pentru ${esc(name)}" aria-label="Adaugă ${labels[key]} pentru ${esc(name)}" data-player="${esc(name)}" data-cup="${key}" onclick="CC.addPlayerTrophy(this.dataset.player,this.dataset.cup)">+</button><button class="cc-palmares-minus" type="button" title="Scade ${labels[key]} pentru ${esc(name)}" aria-label="Scade ${labels[key]} pentru ${esc(name)}" data-player="${esc(name)}" data-cup="${key}" onclick="CC.removePlayerTrophy(this.dataset.player,this.dataset.cup)" ${count?'':'disabled'}>−</button>`:''}</span>`).join('');
+    return `<article class="cc-palmares-row"><div class="cc-palmares-avatar">${String(name||'J').slice(0,1).toUpperCase()}</div><div style="min-width:0;flex:1"><div class="cc-pname">${esc(name||('Jucător '+(i+1)))}</div><div class="cc-palmares-mini">${cups}</div></div><div class="cc-palmares-total-mini">${total}<small>TROFEE</small></div></article>`;
   }).join('');
-  return `<div class="cc-palmares-page"><div class="ph"><div><h2>🏆 Palmares jucători</h2><p class="muted">Istoricul trofeelor pentru toți jucătorii înscriși în campionat</p></div></div><div class="card cc-palmares-intro"><div><b>${names.length} jucători înregistrați</b><div class="muted" style="font-size:12px">Lista se actualizează automat când se modifică lotul campionatului.</div></div><span class="chip">${history.length} sezoane arhivate</span></div><div class="cc-palmares-list">${rows || '<div class="empty">Nu există încă jucători în campionat.</div>'}</div></div>`;
+  return `<div class="cc-palmares-page"><div class="ph"><div><h2>🏆 Palmares jucători</h2><p class="muted">Evidența cupelor fiecărui jucător. Loturile campionatelor noi sunt preluate automat.</p></div></div>
+    <div class="card cc-palmares-intro"><div><b>${names.length} jucători înregistrați</b><div class="muted" style="font-size:12px">Jucătorii existenți sunt păstrați, iar cei noi sunt adăugați automat.</div></div><span class="chip">${history.length} înregistrări</span></div>
+    ${uidAllowed?`<div class="card noprint cc-palmares-admin"><div><h3>Administrare palmares</h3><p class="muted">Folosește plusul de lângă fiecare cupă pentru a o atribui jucătorului.</p></div><button class="btn primary" type="button" onclick="CC.addPlayerToPalmares()">＋ Adaugă jucător</button></div>`:''}
+    <div class="cc-palmares-list">${rows||'<div class="empty">Nu există încă jucători în palmares.</div>'}</div></div>`;
 }
 
 /* ---------- PANOU ---------- */
@@ -1927,7 +2088,13 @@ function vDashboard(t){
 }
 function vCreateTournament(t){
   const steps = setupSteps(t);
-  return `<div class="ph"><div><h2>Creare turneu</h2><p>Configurează turneul urmând pașii de mai jos.</p></div></div>
+  return `<div class="ph"><div><h2>Creare turneu</h2><p>Toate instrumentele de administrare ale competiției sunt reunite aici.</p></div></div>
+    <div class="card create-hub"><h3>${ic('home')}Administrare competiție</h3><div class="create-hub-grid">
+      <button class="create-hub-link" data-act="go" data-v="leagues">${ic('shield')}<span><b>Ligi & embleme</b><small>Adaugă și configurează ligile</small></span>${ic('chev',14)}</button>
+      <button class="create-hub-link" data-act="go" data-v="players">${ic('users')}<span><b>Jucători</b><small>Loturi, nume și conturi asociate</small></span>${ic('chev',14)}</button>
+      <button class="create-hub-link" data-act="go" data-v="schedule">${ic('cal')}<span><b>Program & meciuri</b><small>Etape, rezultate și partide</small></span>${ic('chev',14)}</button>
+      <button class="create-hub-link" data-act="go" data-v="stats">${ic('chart')}<span><b>Statistici</b><small>Performanțe și clasamente</small></span>${ic('chev',14)}</button>
+    </div></div>
     ${isAdmin() ? `<div class="card setup" style="margin-bottom:16px"><h3>${ic('star')}Pregătire turneu<span class="sp"></span><span class="chip">${steps.filter(x => x.ok).length}/${steps.length}</span></h3>
       ${steps.map((x, i) => `<button class="step ${x.ok ? 'ok' : ''}" data-act="${x.act}" ${x.v ? `data-v="${x.v}"` : ''}><span class="n">${x.ok ? '✓' : i + 1}</span><span>${x.txt}</span>${ic('chev', 16)}</button>`).join('')}</div>` : `<div class="banner info">${ic('shield')}<div>Doar administratorul poate crea sau configura turneul.</div></div>`}
     ${!t.leagues.length ? `<div class="empty">Nu există ligi.<br><br>${isAdmin() ? `<button class="btn primary adm" data-act="addLeague">${ic('plus')}Adaugă prima ligă</button>` : ''}</div>` : `<div class="card"><h3>${ic('shield')}Ligi configurate</h3><p class="muted">${t.leagues.length} ligi · ${t.players.length} jucători · ${t.fixtures.length} meciuri în program</p><button class="btn" data-act="go" data-v="leagues">Vezi ligile</button></div>`}`;
@@ -2561,6 +2728,7 @@ const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
 
 /* ---------- acțiuni ---------- */
 const A = {
+  toggleSidebar: () => { document.getElementById('app')?.classList.toggle('sidebar-collapsed'); try{ localStorage.setItem('arenaSidebarCollapsed', document.getElementById('app')?.classList.contains('sidebar-collapsed') ? '1' : '0'); }catch(e){} },
   maintenanceToggle: () => {
     if (!isAdmin()) return toast('Doar administratorii pot activa mentenanța', 'warn');
     if (Sync.mode !== 'cloud' || !fdb) return toast('Mentenanța globală necesită conexiune la Firebase', 'warn');
@@ -3051,6 +3219,7 @@ const CC = (() => {
   let draw = null;
   let customTur = null;
   let trophyHistory = [];
+  let palmaresExtraPlayers = [];
 
   const defaultEmblem = (i) => ({
     color: COLORS[i % COLORS.length],
@@ -3141,7 +3310,7 @@ const CC = (() => {
     box.className = 'cc-player-access';
     if(isAdmin()){
       const outsideList = Object.entries(extraPlayers || {}).filter(([,p]) => p && p.name).sort((a,b) => String(a[1].name).localeCompare(String(b[1].name)));
-      box.innerHTML = `<b>Mod administrator.</b> Poți modifica lista, programul, scorurile și emblemele tuturor jucătorilor.
+      box.innerHTML = `<details class="cc-player-admin-collapse"><summary><span>Administrare conturi și jucători externi</span><span class="cc-collapse-chevron">⌄</span></summary><div class="cc-player-admin-content"><b>Mod administrator.</b> Poți modifica lista, programul, scorurile și emblemele tuturor jucătorilor.
         <div class="row"><label for="cc-owner-player">Asociază contul unui jucător din campionat</label><select id="cc-owner-player">${players.map((name,i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select><input id="cc-owner-uid" type="text" autocomplete="off" placeholder="UID-ul contului de jucător" style="min-width:220px;flex:1"><button type="button" class="btn sm primary" id="cc-owner-assign">Asociază contul</button></div>
         <div class="hint" style="margin-top:5px">Jucătorul îți trimite UID-ul afișat după autentificare. Asocierea îi permite să schimbe doar fotografia numelui selectat.</div>
         <div class="cc-extra-admin">
@@ -3157,7 +3326,7 @@ const CC = (() => {
             <div class="name">${esc(p.name)}<div class="uid">UID: ${esc(p.uid || '—')}</div></div>
             <div class="actions"><button type="button" class="btn sm" data-extra-photo="${esc(key)}">Fotografie</button><button type="button" class="btn sm danger" data-extra-remove="${esc(key)}" title="Elimină jucătorul">✕</button></div>
           </div>`).join('') : '<div class="hint">Nu ai adăugat încă jucători din afara campionatului.</div>'}</div>
-        </div>`;
+        </div></div></details>`;
 
       const assign = document.getElementById('cc-owner-assign');
       if(assign) assign.onclick = async () => {
@@ -3371,7 +3540,7 @@ const CC = (() => {
     SCHEDULE.forEach((L, ri) => L.matches.forEach(m => FLAT.push({round:ri, h:m[0], a:m[1]})));
   }
 
-  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, ucl, uel, supercup, draw, customTur, trophyHistory}; }
+  function getState(){ ensureEmblems(); return {players, emblems, scores, cup, cupUnlocked, ucl, uel, supercup, draw, customTur, trophyHistory, palmaresExtraPlayers}; }
 
   function canEditCC(){
     return isAdmin();
@@ -3387,6 +3556,7 @@ const CC = (() => {
     cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
     customTur = Array.isArray(d.customTur) ? d.customTur : null;
     trophyHistory = Array.isArray(d.trophyHistory) ? d.trophyHistory : [];
+    palmaresExtraPlayers = Array.isArray(d.palmaresExtraPlayers) ? d.palmaresExtraPlayers.filter(x=>typeof x==='string' && x.trim()) : [];
     rebuildSchedule();
     try{ localStorage.setItem(KEY, JSON.stringify(getState())); }catch(e){}
     cloudApplying = false;
@@ -3456,6 +3626,7 @@ const CC = (() => {
           cupUnlocked = !!d.cupUnlocked; ucl = d.ucl || {}; uel = d.uel || {}; supercup = d.supercup || {}; draw = d.draw || null;
           customTur = Array.isArray(d.customTur) ? d.customTur : null;
           trophyHistory = Array.isArray(d.trophyHistory) ? d.trophyHistory : [];
+    palmaresExtraPlayers = Array.isArray(d.palmaresExtraPlayers) ? d.palmaresExtraPlayers.filter(x=>typeof x==='string' && x.trim()) : [];
           restored = true;
         }
       }
@@ -3771,6 +3942,95 @@ const CC = (() => {
     if(u!=null&&e!=null&&supercup.homePid===u&&supercup.awayPid===e&&supercup.h!=null&&supercup.a!=null){const pid=supercup.h>supercup.a?u:supercup.a>supercup.h?e:(supercup.ph==null||supercup.pa==null||supercup.ph===supercup.pa?null:(supercup.ph>supercup.pa?u:e));if(pid!=null)winners.supercup=players[pid];}
     return winners;
   }
+  function saveHistoricalPalmares(){
+    const LEGACY_ADMIN_UID = 'HBjGEH55JFhRDEOQU58eSsPNogy2';
+    if(auth.uid !== LEGACY_ADMIN_UID) return Promise.resolve(false);
+    const data = getState();
+    try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch(e){ console.warn('Nu pot salva local palmaresul istoric:',e); }
+    if(cloudApplying) return Promise.resolve(true);
+    if(Sync.mode === 'cloud' && fdb){
+      return fdb.ref(CLOUD_KEY).set(clean(data)).then(()=>true).catch(err=>{
+        console.error('Firebase historical palmares write:',err);
+        toast('Nu am putut salva palmaresul în Firebase. Verifică regulile bazei de date.','err');
+        return false;
+      });
+    }
+    toast('Palmaresul a fost salvat doar pe acest dispozitiv: Firebase nu este conectat.','warn');
+    return Promise.resolve(true);
+  }
+
+  function addHistoricalTrophy(){
+    const LEGACY_ADMIN_UID = 'HBjGEH55JFhRDEOQU58eSsPNogy2';
+    if(auth.uid !== LEGACY_ADMIN_UID) return toast('Doar administratorul desemnat poate adăuga trofee istorice în palmares.','warn');
+    const historicalNames = (trophyHistory||[]).flatMap(r=>Object.values((r&&r.winners)||{}).filter(Boolean));
+    const allNames = [...new Set([...players, ...(palmaresExtraPlayers||[]), ...historicalNames])].filter(Boolean);
+    modal('Adaugă trofeu istoric în palmares', `<p style="margin-top:0">Adaugă un jucător care lipsește din lista automată sau înregistrează o cupă câștigată înainte de lansarea site-ului. Alege „Doar adaugă jucătorul” dacă nu introduci un trofeu.</p>
+      <div class="fg"><label>Jucător</label><select name="player" required>${allNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}<option value="__new__">+ Adaugă jucător nou…</option></select></div>
+      <div class="fg"><label>Nume jucător nou (dacă este cazul)</label><input name="newPlayer" maxlength="40" placeholder="Numele jucătorului"></div>
+      <div class="frow"><div class="fg"><label>Competiție</label><select name="competition"><option value="">Doar adaugă jucătorul</option><option value="liga">Campionat</option><option value="ucl">Champions League</option><option value="uel">Europa League</option><option value="supercup">Supercupă</option></select></div>
+      <div class="fg"><label>Sezon / an</label><input name="season" required maxlength="40" placeholder="ex. 2024 / Sezon 2024"></div></div>
+      <p class="hint">Acest trofeu va fi marcat ca istoric și nu modifică rezultatele sau clasamentul actual.</p>`,
+      {submit:'Salvează trofeul istoric',wide:true,onSubmit:fd=>{
+        if(auth.uid !== LEGACY_ADMIN_UID) return toast('Nu ai permisiunea necesară.','warn');
+        let player = String(fd.player||'').trim();
+        if(player==='__new__') player=String(fd.newPlayer||'').trim();
+        if(!player) return toast('Alege sau introdu numele jucătorului.','warn');
+        const season=String(fd.season||'').trim(), competition=String(fd.competition||'');
+        if(!players.includes(player) && !palmaresExtraPlayers.includes(player)) palmaresExtraPlayers.push(player);
+        if(!competition){saveHistoricalPalmares().then(ok=>{if(ok!==false){renderAll();toast('Jucătorul a fost adăugat în palmares ✓');}});return;}
+        if(!season || !['liga','ucl','uel','supercup'].includes(competition)) return toast('Completează sezonul pentru trofeul ales.','warn');
+        const duplicate=(trophyHistory||[]).some(r=>r && String(r.season).toLowerCase()===season.toLowerCase() && r.winners && r.winners[competition]===player);
+        if(duplicate) return toast('Acest trofeu există deja în palmares.','warn');
+        const winners={}; winners[competition]=player;
+        trophyHistory.push({id:'legacy_'+Date.now(),season,winners,recordedAt:Date.now(),recordedBy:auth.name||auth.email||'Administrator',legacy:true});
+        saveHistoricalPalmares().then(ok=>{if(ok!==false){renderAll();toast('Trofeul istoric a fost adăugat în palmares ✓');}});
+      }});
+  }
+
+  function addPlayerToPalmares(){
+    const UID='HBjGEH55JFhRDEOQU58eSsPNogy2';
+    if(auth.uid!==UID)return toast('Doar administratorul desemnat poate adăuga jucători.','warn');
+    modal('Adaugă jucător în palmares',`<div class="fg"><label>Numele jucătorului</label><input name="playerName" required maxlength="50" placeholder="Numele jucătorului"></div><p class="hint">Jucătorii din campionatele viitoare vor fi adăugați automat.</p>`,{submit:'Adaugă jucător',wide:false,onSubmit:fd=>{
+      if(auth.uid!==UID)return toast('Nu ai permisiunea necesară.','warn');
+      const name=String(fd.playerName||'').trim();if(!name)return toast('Introdu numele jucătorului.','warn');
+      const all=[...players,...(palmaresExtraPlayers||[]),...(trophyHistory||[]).flatMap(r=>Object.values((r.winners||{})))];
+      if(all.some(n=>String(n||'').trim().toLocaleLowerCase('ro')===name.toLocaleLowerCase('ro')))return toast('Jucătorul există deja în palmares.','warn');
+      palmaresExtraPlayers.push(name);saveHistoricalPalmares().then(ok=>{if(ok!==false){renderAll();toast('Jucător adăugat în palmares ✓');}});
+    }});
+  }
+  function addPlayerTrophy(playerName,competition){
+    const UID='HBjGEH55JFhRDEOQU58eSsPNogy2';
+    if(auth.uid!==UID)return toast('Doar administratorul desemnat poate adăuga cupe.','warn');
+    const player=String(playerName||'').trim(), labels={liga:'Campionat',ucl:'Champions League',uel:'Europa League',supercup:'Supercupă'};
+    if(!player||!labels[competition])return;
+    modal('Adaugă cupă în palmares',`<p>Jucător: <b>${esc(player)}</b><br>Competiție: <b>${labels[competition]}</b></p><div class="fg"><label>Sezon / an</label><input name="season" required maxlength="40" placeholder="ex. 2024"></div>`,{submit:'Adaugă cupa',wide:false,onSubmit:fd=>{
+      if(auth.uid!==UID)return toast('Nu ai permisiunea necesară.','warn');
+      const season=String(fd.season||'').trim();if(!season)return toast('Completează sezonul sau anul.','warn');
+      const exists=(trophyHistory||[]).some(r=>String(r.season||'').trim().toLocaleLowerCase('ro')===season.toLocaleLowerCase('ro')&&String((r.winners||{})[competition]||'').trim().toLocaleLowerCase('ro')===player.toLocaleLowerCase('ro'));
+      if(exists)return toast('Această cupă este deja înregistrată pentru jucător în sezonul ales.','warn');
+      if(![...players,...palmaresExtraPlayers].some(n=>String(n||'').trim().toLocaleLowerCase('ro')===player.toLocaleLowerCase('ro')))palmaresExtraPlayers.push(player);
+      const winners={};winners[competition]=player;trophyHistory.push({id:'manual_'+Date.now(),season,winners,recordedAt:Date.now(),recordedBy:auth.name||auth.email||'Administrator',legacy:true});
+      saveHistoricalPalmares().then(ok=>{if(ok!==false){renderAll();toast(`${labels[competition]} adăugată pentru ${player} ✓`);}});
+    }});
+  }
+
+  function removePlayerTrophy(playerName,competition){
+    const UID='HBjGEH55JFhRDEOQU58eSsPNogy2';
+    if(auth.uid!==UID)return toast('Doar administratorul desemnat poate scădea cupe.','warn');
+    const player=String(playerName||'').trim(), labels={liga:'Campionat',ucl:'Champions League',uel:'Europa League',supercup:'Supercupă'};
+    if(!player||!labels[competition])return;
+    const matches=(trophyHistory||[]).map((record,index)=>({record,index})).filter(({record})=>String((record.winners||{})[competition]||'').trim().toLocaleLowerCase('ro')===player.toLocaleLowerCase('ro'));
+    if(!matches.length)return toast('Jucătorul nu are cupe înregistrate la această categorie.','warn');
+    modal('Scade o cupă din palmares',`<p>Jucător: <b>${esc(player)}</b><br>Competiție: <b>${labels[competition]}</b></p><div class="fg"><label>Alege sezonul cupei de eliminat</label><select name="recordIndex" required>${matches.map(({record,index})=>`<option value="${index}">${esc(record.season||'Sezon nespecificat')} · ${record.legacy?'Adăugată manual':'Arhivă sezon'}</option>`).join('')}</select></div><p class="hint">Se va elimina doar cupa aleasă. Celelalte trofee și rezultatele competiției rămân neschimbate.</p>`,{submit:'− Scade cupa',wide:false,danger:true,onSubmit:fd=>{
+      if(auth.uid!==UID)return toast('Nu ai permisiunea necesară.','warn');
+      const index=Number(fd.recordIndex),record=trophyHistory[index];
+      if(!record||String((record.winners||{})[competition]||'').trim().toLocaleLowerCase('ro')!==player.toLocaleLowerCase('ro'))return toast('Înregistrarea selectată nu mai este disponibilă. Reîncarcă palmaresul.','warn');
+      delete record.winners[competition];
+      if(!Object.values(record.winners||{}).some(Boolean))trophyHistory.splice(index,1);
+      return saveHistoricalPalmares().then(ok=>{if(ok!==false){renderAll();toast(`${labels[competition]} a fost scăzută din palmares ✓`);}});
+    }});
+  }
   function archiveCurrentSeason(){
     if(!canEditCC())return toast('Doar administratorul poate înregistra palmaresul','warn');
     const winners=currentCompetitionWinners();if(!Object.keys(winners).length)return toast('Nu există încă o competiție încheiată cu un câștigător confirmat.','warn');
@@ -3847,54 +4107,48 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const turLegs = SCHEDULE.slice(0, half);
     const returLegs = SCHEDULE.slice(half);
 
-    function buildRoundEl(L, ri, legLabel){
-      const d = document.createElement('div');
-      d.className = 'cc-round';
-      const stageNum = legLabel === 'TUR' ? (ri + 1) : (ri - half + 1);
-      const rest = (L.resting != null && players[L.resting])
-        ? `<span class="cc-rest">stă pe bară: ${esc(players[L.resting])}</span>` : '';
-      d.innerHTML = `<div class="cc-rlabel">Etapa ${stageNum}
-        <span class="cc-leg">${legLabel}</span>${rest}<span class="fill"></span></div>`;
-      L.matches.forEach(m=>{
-        const idx = FLAT.findIndex(f=>f.round===ri && f.h===m[0] && f.a===m[1]);
-        const s = scores[idx];
-        const row = document.createElement('div');
-        row.className = 'cc-match' + (s ? ' done' : '');
-        row.innerHTML = `
-          <div class="cc-m-home ${s&&s[0]>s[1]?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(players[m[0]])}</span>${playerEmblem(m[0], 22)}</span></div>
-          <input type="number" min="0" max="99" value="${s?s[0]:''}" data-i="${idx}">
-          <div class="cc-dash">–</div>
-          <input type="number" min="0" max="99" value="${s?s[1]:''}" data-i="${idx}">
-          <div class="cc-m-away ${s&&s[1]>s[0]?'cc-win':''}"><span class="cc-pl-cell">${playerEmblem(m[1], 22)}<span>${esc(players[m[1]])}</span></span></div>`;
-        d.appendChild(row);
+    function matchIndex(roundIndex, match){
+      return FLAT.findIndex(f=>f.round===roundIndex && f.h===match[0] && f.a===match[1]);
+    }
+    function makeMatchRow(match, roundIndex, leg){
+      const idx=matchIndex(roundIndex,match), score=scores[idx];
+      const row=document.createElement('div');
+      row.className='cc-match cc-match-stack-row'+(score?' done':'');
+      row.innerHTML=`
+        <div class="cc-m-home ${score&&score[0]>score[1]?'cc-win':''}"><span class="cc-pl-cell"><span>${esc(players[match[0]])}</span>${playerEmblem(match[0],22)}</span></div>
+        <input type="number" min="0" max="99" value="${score?score[0]:''}" data-i="${idx}" aria-label="Scor ${leg} ${esc(players[match[0]])}">
+        <div class="cc-dash">–</div>
+        <input type="number" min="0" max="99" value="${score?score[1]:''}" data-i="${idx}" aria-label="Scor ${leg} ${esc(players[match[1]])}">
+        <div class="cc-m-away ${score&&score[1]>score[0]?'cc-win':''}"><span class="cc-pl-cell">${playerEmblem(match[1],22)}<span>${esc(players[match[1]])}</span></span></div>
+        <div class="cc-match-leg-label">${leg}</div>
+        ${score ? '<div class="cc-match-status">✓ Meci încheiat</div>' : ''}`;
+      return row;
+    }
+
+    // Fiecare etapă este o singură casetă. Pentru fiecare duel, returul este imediat sub tur.
+    turLegs.forEach((turRound,stageIndex)=>{
+      const returRound=returLegs[stageIndex];
+      const section=document.createElement('section');
+      section.className='cc-stage-pair cc-round-stack cc-stage-combined';
+      const rest=turRound.resting!=null&&players[turRound.resting]?` · Stă pe bară: ${esc(players[turRound.resting])}`:'';
+      section.innerHTML=`<div class="cc-stage-pair-title"><span>ETAPA ${stageIndex+1}</span>${rest}<span class="cc-stage-hint">TUR + RETUR</span></div>`;
+      (turRound.matches||[]).forEach(match=>{
+        const pair=document.createElement('div');pair.className='cc-match-pair cc-fixture-pair';
+        pair.appendChild(makeMatchRow(match,stageIndex,'TUR'));
+        if(returRound){
+          const reverse=(returRound.matches||[]).find(m=>m[0]===match[1]&&m[1]===match[0]) || (returRound.matches||[]).find(m=>m[0]===match[0]&&m[1]===match[1]);
+          if(reverse)pair.appendChild(makeMatchRow(reverse,half+stageIndex,'RETUR'));
+        }
+        section.appendChild(pair);
       });
-      return d;
-    }
+      el.appendChild(section);
+    });
 
-    if(returLegs.length > 0){
-      const grid = document.createElement('div');
-      grid.className = 'cc-legs-grid';
-      const turCol = document.createElement('div');
-      turCol.className = 'cc-leg-col tur';
-      turCol.innerHTML = `<div class="cc-leg-col-h">TUR</div>`;
-      turLegs.forEach((L, ri) => turCol.appendChild(buildRoundEl(L, ri, 'TUR')));
-
-      const returCol = document.createElement('div');
-      returCol.className = 'cc-leg-col retur';
-      returCol.innerHTML = `<div class="cc-leg-col-h">RETUR</div>`;
-      returLegs.forEach((L, idx) => returCol.appendChild(buildRoundEl(L, half + idx, 'RETUR')));
-
-      grid.appendChild(turCol);
-      grid.appendChild(returCol);
-      el.appendChild(grid);
-    } else {
-      turLegs.forEach((L, ri) => el.appendChild(buildRoundEl(L, ri, 'TUR')));
-    }
-    el.querySelectorAll('input').forEach(inp=>{
+    el.querySelectorAll('input[data-i]').forEach(inp=>{
       if(!isAdmin()) inp.disabled = true;
       inp.oninput = () => {
         if(!canEditCC()) return;
-        const i = inp.dataset.i, row = inp.parentElement;
+        const i = inp.dataset.i, row = inp.closest('.cc-match');
         const ins = row.querySelectorAll('input');
         const a = ins[0].value, b = ins[1].value;
         if(a==='' || b==='') delete scores[i];
@@ -3902,8 +4156,11 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         save(true); renderTable(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
         const done = a!=='' && b!=='';
         row.classList.toggle('done', done);
-        row.children[0].className = 'cc-m-home' + (done && +a>+b ? ' cc-win':'');
-        row.children[4].className = 'cc-m-away' + (done && +b>+a ? ' cc-win':'');
+        row.querySelector('.cc-m-home').classList.toggle('cc-win', done && +a>+b);
+        row.querySelector('.cc-m-away').classList.toggle('cc-win', done && +b>+a);
+        let status = row.querySelector('.cc-match-status');
+        if(done && !status){ status=document.createElement('div'); status.className='cc-match-status'; status.textContent='✓ Meci încheiat'; row.appendChild(status); }
+        if(!done && status) status.remove();
       };
     });
   }
@@ -4096,9 +4353,16 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const host=document.getElementById('cc-trophy-showcase');if(!host)return;
     const winners=currentCompetitionWinners(),labels={liga:'Campionatul România FC',ucl:'UEFA Champions League',uel:'UEFA Europa League',supercup:'Supercupa România FC'};
     const subtitles={liga:'Campionat încheiat',ucl:'Finală câștigată',uel:'Finală câștigată',supercup:'Finală câștigată'};
+    if(Object.keys(winners).length){
+      const season=String((typeof T==='function' && T()?.season) || new Date().getFullYear());
+      let record=(trophyHistory||[]).find(r=>r && r.id==='auto_'+season);
+      if(!record){record={id:'auto_'+season,season,winners:{},recordedAt:Date.now(),recordedBy:'Sistem automat'};trophyHistory.push(record);}
+      let changed=false;
+      Object.entries(winners).forEach(([key,name])=>{if(record.winners[key]!==name){record.winners[key]=name;changed=true;}});
+      if(changed) save(true);
+    }
     const cards=Object.entries(winners).map(([key,name])=>{const pid=players.indexOf(name);return pid>=0?winnerCard(labels[key],pid,key,subtitles[key],true):'';}).filter(Boolean);
-    host.innerHTML=cards.join('')+(isAdmin()?`<div class="cc-palmares-archive noprint"><button type="button" class="btn sm primary" id="cc-archive-season">🏆 Înregistrează câștigătorii sezonului</button><span class="hint">Sezoane arhivate: ${(trophyHistory||[]).length}</span></div>`:'');
-    document.getElementById('cc-archive-season')?.addEventListener('click',archiveCurrentSeason);
+    host.innerHTML=cards.join('')+(Object.keys(winners).length?`<div class="cc-palmares-archive"><span class="hint">🏆 Câștigătorii sunt adăugați automat în palmares.</span></div>`:'');
   }
 
   function renderAll(){
@@ -4658,7 +4922,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     });
   }
 
-  return { mount, save, exportJSON, importJSON, resetAll, bulkImport, openManualSchedule, simulateLeague, resetEu: resetEuComp, getPalmaresData: () => { load(); return {players: players.slice(), trophyHistory: JSON.parse(JSON.stringify(trophyHistory || []))}; } };
+  return { mount, save, exportJSON, importJSON, resetAll, bulkImport, openManualSchedule, simulateLeague, resetEu: resetEuComp, addHistoricalTrophy, addPlayerToPalmares, addPlayerTrophy, removePlayerTrophy, getPalmaresData: () => { load(); const all=[...players, ...(palmaresExtraPlayers||[]), ...(trophyHistory||[]).flatMap(r=>Object.values((r&&r.winners)||{}))]; const seen=new Set(); const unique=all.map(n=>String(n||'').trim()).filter(n=>{const k=n.toLocaleLowerCase('ro');if(!n||seen.has(k))return false;seen.add(k);return true;}); return {players:unique,trophyHistory:JSON.parse(JSON.stringify(trophyHistory||[]))}; } };
 })();
 function mountCampionatCupa(){ CC.mount(); }
 
