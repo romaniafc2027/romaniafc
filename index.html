@@ -1523,6 +1523,138 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 }
 
 </style>
+
+<style id="mobile-standings-fit-v10">
+/* Clasament mobil: tabel complet, compact, fara derulare orizontala */
+@media (max-width: 560px) {
+  .cc-standings-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    padding: 10px 7px !important;
+    overflow: hidden;
+  }
+  .cc-standings-card .tw {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: visible;
+    overscroll-behavior-x: auto;
+  }
+  .cc-standings-card .cc-tbl {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .cc-standings-card .cc-tbl th,
+  .cc-standings-card .cc-tbl td {
+    display: table-cell !important;
+    padding: 7px 1px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+  .cc-standings-card .cc-tbl th {
+    font-size: 8.5px !important;
+    letter-spacing: -.15px;
+    color: var(--muted);
+  }
+  .cc-standings-card .cc-tbl th:first-child,
+  .cc-standings-card .cc-tbl td:first-child {
+    position: static !important;
+    width: 19px !important;
+    min-width: 19px !important;
+    box-shadow: none !important;
+    font-weight: 800;
+  }
+  .cc-standings-card .cc-tbl th:nth-child(2),
+  .cc-standings-card .cc-tbl td:nth-child(2) {
+    width: 94px !important;
+    min-width: 0 !important;
+    text-align: left;
+  }
+  .cc-standings-card .cc-tbl th:nth-child(n+3),
+  .cc-standings-card .cc-tbl td:nth-child(n+3) {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .cc-standings-card .cc-tbl th:last-child,
+  .cc-standings-card .cc-tbl td:last-child {
+    position: static !important;
+    right: auto !important;
+    width: 29px !important;
+    min-width: 29px !important;
+    box-shadow: none !important;
+    font-weight: 900;
+  }
+  .cc-standings-card .cc-tbl thead th:first-child,
+  .cc-standings-card .cc-tbl thead th:last-child {
+    background: var(--panel2) !important;
+    z-index: auto;
+  }
+  .cc-standings-card .cc-tbl .cc-pl-cell {
+    display: flex !important;
+    align-items: center;
+    gap: 3px !important;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .cc-standings-card .cc-tbl .cc-pl-cell > span:not(.cc-zone-badge) {
+    display: inline-block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+  .cc-standings-card .cc-tbl .cc-emb {
+    width: 16px !important;
+    height: 18px !important;
+    flex: 0 0 16px;
+  }
+  .cc-standings-card .cc-tbl .cc-zone,
+  .cc-standings-card .cc-tbl .cc-zone-badge,
+  .cc-standings-card .cc-tbl .eu-zone,
+  .cc-standings-card .cc-tbl .cc-eu-zone {
+    font-size: 7px !important;
+    padding: 2px 3px !important;
+    margin-left: 1px !important;
+    line-height: 1 !important;
+  }
+  .cc-standings-card .cc-tbl tbody tr {
+    height: 36px;
+  }
+  .cc-standings-card .cc-tbl tbody tr td {
+    border-bottom: 1px solid var(--border);
+  }
+  .cc-standings-card .cc-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    font-size: 10px;
+    margin-top: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .cc-standings-card { padding-left: 5px !important; padding-right: 5px !important; }
+  .cc-standings-card .cc-tbl th,
+  .cc-standings-card .cc-tbl td { font-size: 9px !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .cc-standings-card .cc-tbl th:nth-child(2),
+  .cc-standings-card .cc-tbl td:nth-child(2) { width: 82px !important; }
+  .cc-standings-card .cc-tbl th:first-child,
+  .cc-standings-card .cc-tbl td:first-child { width: 17px !important; min-width: 17px !important; }
+  .cc-standings-card .cc-tbl th:last-child,
+  .cc-standings-card .cc-tbl td:last-child { width: 26px !important; min-width: 26px !important; }
+}
+</style>
+
 </head>
 <body>
 <div id="maintenance-screen" role="status" aria-live="polite" aria-label="Site în mentenanță"><div class="maintenance-card"><div class="maintenance-mark" aria-hidden="true">⚙️</div><p class="maintenance-kicker">România FC · Mentenanță</p><h1>Revenim în curând!</h1><p class="maintenance-copy">Se lucrează la îmbunătățirea și adăugarea unor noi funcții și surprize pentru voi.<br>Rămâneți aproape!</p><p class="maintenance-sign">Cu respect,<br>Admini România FC</p><div id="maintenance-admin-controls"></div></div></div>
