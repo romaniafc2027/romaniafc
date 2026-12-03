@@ -1655,6 +1655,47 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 }
 </style>
 
+
+<style id="mobile-standings-classic-v11">
+/* Telefon: tabel clasic, compact, inspirat de aplicatiile de rezultate sportive */
+@media (max-width:560px){
+ .cc-standings-card{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:9px 5px!important;overflow:hidden!important}
+ .cc-standings-card h3{font-size:13px!important;margin:0 0 8px!important;padding:0 3px!important}
+ .cc-standings-card .tw{display:block!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+ .cc-standings-card .cc-tbl{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;font-size:9px!important}
+ .cc-standings-card .cc-tbl thead{display:table-header-group!important}
+ .cc-standings-card .cc-tbl tbody{display:table-row-group!important;width:auto!important}
+ .cc-standings-card .cc-tbl tr{display:table-row!important;width:auto!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ .cc-standings-card .cc-tbl th,.cc-standings-card .cc-tbl td{display:table-cell!important;box-sizing:border-box!important;min-width:0!important;width:auto!important;height:auto!important;padding:7px 1px!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;background:transparent!important;text-align:center!important;vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:9px!important;line-height:1.15!important}
+ .cc-standings-card .cc-tbl th{background:var(--panel2)!important;color:var(--muted)!important;font-size:8px!important;font-weight:800!important;letter-spacing:-.15px!important}
+ .cc-standings-card .cc-tbl th:nth-child(1),.cc-standings-card .cc-tbl td:nth-child(1){width:19px!important;font-weight:900!important}
+ .cc-standings-card .cc-tbl th:nth-child(2),.cc-standings-card .cc-tbl td:nth-child(2){width:104px!important;text-align:left!important}
+ .cc-standings-card .cc-tbl th:nth-child(3),.cc-standings-card .cc-tbl td:nth-child(3){width:24px!important}
+ .cc-standings-card .cc-tbl th:nth-child(4),.cc-standings-card .cc-tbl td:nth-child(4),
+ .cc-standings-card .cc-tbl th:nth-child(5),.cc-standings-card .cc-tbl td:nth-child(5),
+ .cc-standings-card .cc-tbl th:nth-child(6),.cc-standings-card .cc-tbl td:nth-child(6){width:19px!important}
+ .cc-standings-card .cc-tbl th:nth-child(7),.cc-standings-card .cc-tbl td:nth-child(7){width:37px!important}
+ .cc-standings-card .cc-tbl th:nth-child(8),.cc-standings-card .cc-tbl td:nth-child(8){width:27px!important}
+ .cc-standings-card .cc-tbl th:nth-child(9),.cc-standings-card .cc-tbl td:nth-child(9){width:31px!important;font-weight:900!important}
+ .cc-standings-card .cc-tbl .cc-pl-cell{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important;min-width:0!important;width:100%!important;overflow:hidden!important;white-space:nowrap!important}
+ .cc-standings-card .cc-tbl .cc-pl-cell>span:nth-child(2){display:inline-block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important;font-weight:700!important;line-height:1.1!important}
+ .cc-standings-card .cc-tbl .cc-pl-cell .cc-emb{width:15px!important;height:15px!important;min-width:15px!important;flex:0 0 15px!important}
+ .cc-standings-card .cc-tbl .cc-pl-cell .eu-qual-badge{display:none!important}
+ .cc-standings-card .cc-tbl .cc-pos{font-size:9px!important}
+ .cc-standings-card .cc-tbl .cc-pts{color:var(--acc)!important;font-size:10px!important;font-weight:900!important}
+ .cc-standings-card .cc-tbl tr.p1 td{font-weight:800!important}
+ .cc-standings-card .cc-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin-top:9px!important;font-size:9px!important}
+ .cc-standings-card .cc-stats span{padding:6px 3px!important;text-align:center!important;line-height:1.25!important}
+ .cc-standings-card .cc-stats b{font-size:11px!important}
+}
+@media(max-width:370px){
+ .cc-standings-card{padding-left:3px!important;padding-right:3px!important}
+ .cc-standings-card .cc-tbl th,.cc-standings-card .cc-tbl td{font-size:8px!important;padding-left:0!important;padding-right:0!important}
+ .cc-standings-card .cc-tbl th:nth-child(2),.cc-standings-card .cc-tbl td:nth-child(2){width:91px!important}
+ .cc-standings-card .cc-tbl th:nth-child(7),.cc-standings-card .cc-tbl td:nth-child(7){width:34px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="maintenance-screen" role="status" aria-live="polite" aria-label="Site în mentenanță"><div class="maintenance-card"><div class="maintenance-mark" aria-hidden="true">⚙️</div><p class="maintenance-kicker">România FC · Mentenanță</p><h1>Revenim în curând!</h1><p class="maintenance-copy">Se lucrează la îmbunătățirea și adăugarea unor noi funcții și surprize pentru voi.<br>Rămâneți aproape!</p><p class="maintenance-sign">Cu respect,<br>Admini România FC</p><div id="maintenance-admin-controls"></div></div></div>
@@ -3338,8 +3379,7 @@ function vCampionatCupa(){
           <table class="cc-tbl">
             <thead><tr>
               <th class="cc-pos">#</th><th>Jucător</th>
-              <th>MJ</th><th>V</th><th>E</th><th>Î</th>
-              <th class="hide">GM</th><th class="hide">GP</th><th>GA</th><th>PCT</th>
+              <th>MJ</th><th>V</th><th>E</th><th>Î</th><th>GM:GP</th><th>±</th><th>PCT</th>
             </tr></thead>
             <tbody id="cc-tbl"></tbody>
           </table>
@@ -4272,7 +4312,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
       const cls = r.ga>0?'cc-gd-pos':(r.ga<0?'cc-gd-neg':'');
       tr.innerHTML = `<td class="cc-pos">${pos+1}</td><td class="cc-name"><span class="cc-pl-cell">${playerEmblem(r.i, 22)}<span>${esc(r.n)}</span>${euZoneBadge(pos+1, t.length)}</span></td>
         <td>${r.mj}</td><td>${r.v}</td><td>${r.e}</td><td>${r.p}</td>
-        <td class="hide">${r.gm}</td><td class="hide">${r.gp}</td>
+        <td class="cc-goals">${r.gm}:${r.gp}</td>
         <td class="${cls}">${r.ga>0?'+'+r.ga:r.ga}</td><td class="cc-pts">${r.pct}</td>`;
       tb.appendChild(tr);
     });
