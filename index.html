@@ -376,8 +376,23 @@ img,svg{max-width:100%}
   .steps{grid-template-columns:1fr 1fr}
   #view{padding:22px 22px 60px}
 }
-/* telefon și tabletă mică */
+/* Navigație mobilă: scurtături esențiale + sertar „Mai multe” */
+.mobile-nav,.mobile-more-panel{display:none}
 @media (max-width:860px){
+  .desktop-nav{display:none!important}
+  .mobile-nav{display:flex!important;flex-direction:row;justify-content:space-around;gap:2px}
+  .mobile-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 1px 6px;border:0;background:transparent;color:var(--muted);font-size:10px}
+  .mobile-nav button svg{width:19px;height:19px;flex:none}
+  .mobile-nav button .sl{display:block;white-space:nowrap;font-size:9.5px;line-height:1.1}
+  .mobile-nav button.on{background:rgba(255,196,51,.13);color:var(--acc)}
+  .mobile-more-panel{display:none;position:absolute;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:62;padding:10px;background:rgba(22,19,29,.98);border:1px solid var(--border2);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #sidebar.mobile-more-open .mobile-more-panel{display:grid}
+  .mobile-more-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:3px 4px 8px;color:var(--text);font-size:13px;font-weight:800}
+  .mobile-more-title button{border:0;background:transparent;color:var(--muted);padding:5px}
+  .mobile-more-panel>button{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);text-align:left;font-size:12px}
+  .mobile-more-panel>button svg:last-child{margin-left:auto;opacity:.55}
+  .mobile-more-panel>button:active{border-color:var(--acc)}
+
   body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
   #app{display:block}
   #sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:60;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--border);background:rgba(13,11,18,.96);backdrop-filter:blur(12px);display:block;overflow:visible}
@@ -1462,6 +1477,51 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 .cc-palmares-plus:hover{background:var(--acc);color:#211800}
 .cc-palmares-minus{width:19px;height:19px;display:inline-grid;place-items:center;padding:0;border:1px solid rgba(220,90,90,.75);border-radius:50%;background:var(--panel2);color:#e77b7b;font-size:15px;line-height:1;font-weight:900;cursor:pointer;flex:none}.cc-palmares-minus:hover:not(:disabled){background:#b83d3d;color:#fff}.cc-palmares-minus:disabled{opacity:.25;cursor:not-allowed}
 @media(max-width:520px){.cc-palmares-admin{align-items:flex-start}.cc-palmares-admin .btn{width:100%}.cc-palmares-cup>span{font-size:9px}.cc-palmares-plus{width:21px;height:21px}}
+
+
+/* V9 — clasament campionat optimizat pentru telefon: carduri aerisite, cu statistici etichetate */
+@media (max-width:560px){
+  .cc-standings-card{padding:12px!important;width:100%!important;max-width:100%;margin:0!important;box-sizing:border-box}
+  .cc-standings-card .tw{overflow:visible!important;width:100%;max-width:100%;}
+  .cc-standings-card .cc-tbl{display:block;width:100%!important;min-width:0!important;table-layout:auto;border-collapse:separate;border-spacing:0 8px;font-size:13px}
+  .cc-standings-card .cc-tbl thead{display:none}
+  .cc-standings-card .cc-tbl tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+  .cc-standings-card .cc-tbl tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 7px;align-items:center;width:100%;min-width:0;padding:10px 9px;border:1px solid var(--border);border-radius:10px;background:var(--panel);box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+  .cc-standings-card .cc-tbl tbody tr:hover td{background:transparent}
+  .cc-standings-card .cc-tbl td{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;width:auto!important;min-height:31px;padding:5px 4px!important;border:0!important;border-radius:6px;background:var(--panel2);box-sizing:border-box;text-align:center!important;white-space:normal!important;font-size:12px;line-height:1.2}
+  .cc-standings-card .cc-tbl td:before{display:block;flex:none;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.35px;text-transform:uppercase}
+  .cc-standings-card .cc-tbl td:nth-child(1){grid-column:1;grid-row:1;justify-content:center;background:transparent;color:var(--muted);font-size:15px;font-weight:900}
+  .cc-standings-card .cc-tbl td:nth-child(1):before{content:'#';font-size:10px}
+  .cc-standings-card .cc-tbl td:nth-child(2){grid-column:2/4;grid-row:1;justify-content:flex-start;min-width:0;background:transparent;text-align:left!important;font-size:13px;font-weight:800}
+  .cc-standings-card .cc-tbl td:nth-child(2):before{content:'';display:none}
+  .cc-standings-card .cc-tbl .cc-pl-cell{display:flex!important;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px;width:100%;min-width:0}
+  .cc-standings-card .cc-tbl .cc-pl-cell>span:nth-child(2){min-width:0;overflow-wrap:anywhere;line-height:1.2}
+  .cc-standings-card .cc-tbl .cc-pl-cell .eu-qual-badge{flex-basis:auto;grid-column:auto;justify-self:auto;margin:2px 0 0!important;padding:3px 6px;font-size:8px;line-height:1.1;letter-spacing:.3px;white-space:nowrap}
+  .cc-standings-card .cc-tbl .cc-pl-cell .cc-emb{width:20px!important;height:20px!important}
+  .cc-standings-card .cc-tbl td:nth-child(3){grid-column:auto;grid-row:2}
+  .cc-standings-card .cc-tbl td:nth-child(3):before{content:'MJ'}
+  .cc-standings-card .cc-tbl td:nth-child(4):before{content:'V'}
+  .cc-standings-card .cc-tbl td:nth-child(5):before{content:'E'}
+  .cc-standings-card .cc-tbl td:nth-child(6):before{content:'Î'}
+  .cc-standings-card .cc-tbl td:nth-child(7){display:flex!important}
+  .cc-standings-card .cc-tbl td:nth-child(7):before{content:'GM'}
+  .cc-standings-card .cc-tbl td:nth-child(8){display:flex!important}
+  .cc-standings-card .cc-tbl td:nth-child(8):before{content:'GP'}
+  .cc-standings-card .cc-tbl td:nth-child(9):before{content:'GA'}
+  .cc-standings-card .cc-tbl td:nth-child(10){grid-column:4;grid-row:1;justify-content:center;min-height:34px;background:rgba(255,196,51,.12);color:var(--acc);font-size:16px;font-weight:900}
+  .cc-standings-card .cc-tbl td:nth-child(10):before{content:'PCT';font-size:9px}
+  .cc-standings-card .cc-tbl td:nth-child(7),.cc-standings-card .cc-tbl td:nth-child(8),.cc-standings-card .cc-tbl td:nth-child(9){font-size:12px}
+  .cc-standings-card .cc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px;font-size:11px}
+  .cc-standings-card .cc-stats span{padding:8px;border-radius:7px;background:var(--panel2);line-height:1.35}
+  .cc-standings-card .cc-stats b{font-size:13px}
+}
+@media(max-width:380px){
+  .cc-standings-card .cc-tbl tbody tr{gap:5px;padding:8px 7px}
+  .cc-standings-card .cc-tbl td{font-size:11px}
+  .cc-standings-card .cc-tbl td:nth-child(2){font-size:12px}
+  .cc-standings-card .cc-tbl .cc-pl-cell .eu-qual-badge{font-size:7px;padding:3px 5px}
+}
+
 </style>
 </head>
 <body>
@@ -1977,7 +2037,15 @@ function renderSidebar(){
     <div class="brand"><div class="logo">${ic('ball')}</div><div><b>Arena FC MOBILE</b><small>Creata de ROMANIA FC</small></div></div>
     <div class="tsel"><label>Turneu</label>${t ? `<button class="tcard ${ui.view === 'tournaments' ? 'on' : ''}" data-act="go" data-v="tournaments"><div style="min-width:0;flex:1"><b>${esc(t.name)}</b><span><span class="chip ${tInfo(t).status.cls}" style="padding:1px 7px;font-size:10.5px">${tInfo(t).status.txt}</span> ${esc(t.season)}</span></div>${ic('chev', 16)}</button>` : ''}
       <button class="tlink" data-act="go" data-v="tournaments">${ic('trophy', 14)}Toate turneele (${state.tournaments.length})</button></div>
-    <nav class="nav">${NAV.map(([k, i, l, sl]) => { const o = NAVLBL()?.[k]; if (o) [l, sl] = o; return [k, i, l, sl]; }).map(([k, i, l, sl]) => `<button class="${navKey === k ? 'on' : ''}" data-act="go" data-v="${k}" title="${l}">${ic(i)}<span class="fl">${l}</span><span class="sl">${sl}</span></button>`).join('')}</nav>
+    <nav class="nav desktop-nav">${NAV.map(([k, i, l, sl]) => { const o = NAVLBL()?.[k]; if (o) [l, sl] = o; return [k, i, l, sl]; }).map(([k, i, l, sl]) => `<button class="${navKey === k ? 'on' : ''}" data-act="go" data-v="${k}" title="${l}">${ic(i)}<span class="fl">${l}</span><span class="sl">${sl}</span></button>`).join('')}</nav>
+    <nav class="nav mobile-nav">
+      ${[['dashboard','home','Panou'],['standings','trophy','Clasament'],['cupa','star','Campionat'],['palmares','award','Palmares'],['schedule','cal','Program']].map(([k,i,l])=>`<button class="${navKey===k?'on':''}" data-act="go" data-v="${k}" title="${l}">${ic(i)}<span class="sl">${l}</span></button>`).join('')}
+      <button class="${['create','players','leagues','stats','settings','tournaments','rules'].includes(navKey)?'on':''}" data-act="mobileMore" title="Mai multe">${ic('menu')}<span class="sl">Mai multe</span></button>
+    </nav>
+    <div class="mobile-more-panel" id="mobileMorePanel">
+      <div class="mobile-more-title">Mai multe secțiuni <button type="button" data-act="mobileMoreClose" aria-label="Închide">${ic('x',16)}</button></div>
+      ${[['create','plus-square','Creare turneu'],['leagues','shield','Ligi & embleme'],['players','users','Jucători'],['stats','chart','Statistici'],['settings','cog',isAdmin()?'Setări turneu':'Regulament'],['tournaments','trophy','Toate turneele']].map(([k,i,l])=>`<button data-act="go" data-v="${k}">${ic(i,17)}<span>${l}</span>${ic('chev',14)}</button>`).join('')}
+    </div>
     <div class="side-foot">${Sync.mode === 'cloud' ? 'Date sincronizate live în baza de date. Orice scor introdus apare imediat la toți.' : 'Mod local: datele rămân doar în acest browser.'}</div>`;
 }
 document.getElementById('topbar')?.addEventListener('click', e => {
@@ -1986,6 +2054,7 @@ document.getElementById('topbar')?.addEventListener('click', e => {
   }
 });
 document.addEventListener('click', e => {
+  if(window.matchMedia('(max-width:860px)').matches && document.getElementById('sidebar')?.classList.contains('mobile-more-open') && !e.target.closest('#sidebar .mobile-more-panel') && !e.target.closest('#sidebar .mobile-nav [data-act="mobileMore"]')) document.getElementById('sidebar')?.classList.remove('mobile-more-open');
   if(window.matchMedia('(max-width:800px)').matches && document.getElementById('app')?.classList.contains('mobile-menu-open') && !e.target.closest('#sidebar') && !e.target.closest('#topbar')) document.getElementById('app')?.classList.remove('mobile-menu-open');
   if(e.target.closest('#sidebar [data-act="go"]')) document.getElementById('app')?.classList.remove('mobile-menu-open');
 });
@@ -2978,10 +3047,12 @@ const NEED_EDIT = new Set(['roundDl', 'duelDl', 'togglePick', 'resetPick', 'clea
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act;
+  if (act === 'mobileMore'){ e.preventDefault(); document.getElementById('sidebar')?.classList.toggle('mobile-more-open'); return; }
+  if (act === 'mobileMoreClose'){ e.preventDefault(); document.getElementById('sidebar')?.classList.remove('mobile-more-open'); return; }
   if (act === 'closeModal' && el.classList.contains('overlay') && e.target !== el) return;
   if (el.disabled) return;
   if ((NEED_ADMIN.has(act) && !isAdmin()) || (NEED_EDIT.has(act) && !canEdit())){ e.preventDefault(); return toast(NEED_ADMIN.has(act) ? 'Doar administratorul poate face asta' : isFinished() && loggedIn() ? 'Turneul e încheiat — rezultatele sunt blocate' : 'Autentifică-te ca administrator pentru a modifica', 'warn'); }
-  if (A[act]){ e.preventDefault(); A[act](el.dataset, el); }
+  if (A[act]){ e.preventDefault(); if(act==='go') document.getElementById('sidebar')?.classList.remove('mobile-more-open'); A[act](el.dataset, el); }
 });
 document.addEventListener('change', async e => {
   const el = e.target, t = T();
