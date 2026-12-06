@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Arena FC MOBILE · Creata de ROMANIA FC</title>
 <meta name="theme-color" content="#171422">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1703,6 +1706,11 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
   .cc-standings-card .cc-zone-legend i {width:8px !important;height:8px !important}
 }
 
+</style>
+
+<style id="pwa-install-style">
+#pwa-install{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9998;border:1px solid rgba(255,196,51,.55);border-radius:999px;background:#ffc433;color:#171422;font:800 13px Manrope,Arial,sans-serif;padding:11px 15px;box-shadow:0 6px 24px #0008;display:none}
+#pwa-install[aria-hidden="false"]{display:block}
 </style>
 </head>
 <body>
@@ -5585,6 +5593,32 @@ Sync.init(); render();
   });
 })();
 
+</script>
+
+<button id="pwa-install" type="button" aria-hidden="true">＋ Instalează aplicația</button>
+<script id="pwa-bootstrap">
+(()=>{
+  const installButton=document.getElementById('pwa-install');
+  let installPrompt=null;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(installButton && !standalone){
+    window.addEventListener('beforeinstallprompt',event=>{
+      event.preventDefault(); installPrompt=event; installButton.setAttribute('aria-hidden','false');
+    });
+    installButton.addEventListener('click',async()=>{
+      if(!installPrompt) return;
+      installPrompt.prompt();
+      try{await installPrompt.userChoice;}catch(e){}
+      installPrompt=null; installButton.setAttribute('aria-hidden','true');
+    });
+    window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.setAttribute('aria-hidden','true');});
+  }
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(err=>console.warn('PWA service worker:',err));
+    });
+  }
+})();
 </script>
 </body>
 </html>
