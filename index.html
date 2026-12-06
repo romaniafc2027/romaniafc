@@ -1709,8 +1709,7 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 </style>
 
 <style id="pwa-install-style">
-#pwa-install{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9998;border:1px solid rgba(255,196,51,.55);border-radius:999px;background:#ffc433;color:#171422;font:800 13px Manrope,Arial,sans-serif;padding:11px 15px;box-shadow:0 6px 24px #0008;display:none}
-#pwa-install[aria-hidden="false"]{display:block}
+#pwa-install{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9998;border:1px solid rgba(255,196,51,.7);border-radius:999px;background:#ffc433;color:#171422;font:800 13px Manrope,Arial,sans-serif;padding:11px 15px;box-shadow:0 6px 24px #0008;display:block;cursor:pointer}
 </style>
 </head>
 <body>
@@ -5595,23 +5594,30 @@ Sync.init(); render();
 
 </script>
 
-<button id="pwa-install" type="button" aria-hidden="true">＋ Instalează aplicația</button>
+<button id="pwa-install" type="button">＋ Instalează aplicația</button>
 <script id="pwa-bootstrap">
 (()=>{
   const installButton=document.getElementById('pwa-install');
   let installPrompt=null;
   const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
-  if(installButton && !standalone){
-    window.addEventListener('beforeinstallprompt',event=>{
-      event.preventDefault(); installPrompt=event; installButton.setAttribute('aria-hidden','false');
-    });
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();
+    installPrompt=event;
+  });
+  if(installButton){
     installButton.addEventListener('click',async()=>{
-      if(!installPrompt) return;
-      installPrompt.prompt();
-      try{await installPrompt.userChoice;}catch(e){}
-      installPrompt=null; installButton.setAttribute('aria-hidden','true');
+      if(standalone){
+        alert('Aplicația ROMÂNIA FC este deja instalată pe telefon.');
+        return;
+      }
+      if(installPrompt){
+        installPrompt.prompt();
+        try{await installPrompt.userChoice;}catch(e){}
+        installPrompt=null;
+        return;
+      }
+      alert('Pentru instalare pe Android: deschide meniul Chrome (⋮) și alege „Instalează aplicația”. Dacă această opțiune nu apare, alege „Adaugă la ecranul de pornire”.\n\nAplicația PWA se instalează direct din Chrome; nu se descarcă un fișier APK în folderul Descărcări.');
     });
-    window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.setAttribute('aria-hidden','true');});
   }
   if('serviceWorker' in navigator){
     window.addEventListener('load',()=>{
