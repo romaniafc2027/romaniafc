@@ -1793,6 +1793,21 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 <style id="rfc-semi-layout-restored">
 .cc-semi-leg-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 12px 48px minmax(0,1fr);align-items:center;gap:6px}.cc-semi-team{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px}.cc-semi-team:last-child{justify-content:flex-end;text-align:right}.cc-semi-team b{overflow-wrap:anywhere}.cc-semi-leg-row input,.cc-semi-pens input{width:100%;min-width:0;text-align:center}.cc-semi-leg-row i,.cc-semi-pens i{font-style:normal;text-align:center;color:var(--muted)}.cc-semi-pens{display:grid;grid-template-columns:1fr 48px 14px 48px;align-items:center;gap:8px;padding:8px 10px;color:var(--muted);font-size:11px}.cc-semi-aggregate{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(30,144,90,.12);font-size:13px}.cc-semi-aggregate strong{font-weight:900}.cc-semi-aggregate span{display:block;margin-top:4px;color:var(--accent,#e1b34b)}@media(max-width:560px){.cc-semi-leg-row{grid-template-columns:minmax(0,1fr) 40px 10px 40px minmax(0,1fr);gap:4px}.cc-semi-team{font-size:10px}.cc-semi-team img,.cc-semi-team svg{width:17px!important;height:17px!important}}
 </style>
+
+<style id="rfc-semi-baraj-layout-fix">
+.cc-semi-leg{min-width:0;margin:8px 0;padding:9px 10px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:10px;background:rgba(255,255,255,.025)}
+.cc-semi-leg-title{margin:0 0 7px;font-size:11px;font-weight:800;color:var(--muted)}
+.cc-semi-match-row{display:grid!important;grid-template-columns:minmax(0,1fr) 42px 12px 42px minmax(0,1fr)!important;align-items:center;gap:6px!important;min-width:0}
+.cc-semi-match-row .cc-m-home,.cc-semi-match-row .cc-m-away{min-width:0;overflow:hidden}
+.cc-semi-match-row .cc-semi-team,.cc-semi-match-row .cc-pl-cell{display:flex;align-items:center;min-width:0;gap:4px;white-space:nowrap;overflow:hidden}
+.cc-semi-match-row .cc-m-home .cc-semi-team,.cc-semi-match-row .cc-m-home .cc-pl-cell{justify-content:flex-end;text-align:right}
+.cc-semi-match-row .cc-m-away .cc-semi-team,.cc-semi-match-row .cc-m-away .cc-pl-cell{justify-content:flex-start;text-align:left}
+.cc-semi-match-row .cc-pl-cell>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-semi-match-row input[type=number]{display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;height:36px;text-align:center;padding:3px!important;font-size:15px!important;opacity:1!important;pointer-events:auto}
+.cc-semi-match-row input:disabled{opacity:.45!important}
+.cc-semi-match-row .cc-dash{text-align:center}
+@media(max-width:560px){.cc-semi-match-row{grid-template-columns:minmax(0,1fr) 38px 10px 38px minmax(0,1fr)!important;gap:4px!important}.cc-semi-match-row .cc-pl-cell{font-size:10px}.cc-semi-match-row .cc-pl-cell img,.cc-semi-match-row .cc-pl-cell svg{width:16px!important;height:16px!important}.cc-semi-match-row input[type=number]{height:35px!important;font-size:14px!important}}
+</style>
 </head>
 <body>
 <div id="maintenance-screen" role="status" aria-live="polite" aria-label="Site în mentenanță"><div class="maintenance-card"><div class="maintenance-mark" aria-hidden="true">⚙️</div><p class="maintenance-kicker">România FC · Mentenanță</p><h1>Revenim în curând!</h1><p class="maintenance-copy">Se lucrează la îmbunătățirea și adăugarea unor noi funcții și surprize pentru voi.<br>Rămâneți aproape!</p><p class="maintenance-sign">Cu respect,<br>Admini România FC</p><div id="maintenance-admin-controls"></div></div></div>
@@ -5465,24 +5480,29 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const aggHome=firstDone&&secondDone?first.h+second.a:null, aggAway=firstDone&&secondDone?first.a+second.h:null;
     const winner=euResolveSemi(comp,id,home,away), aggregateTied=aggHome!=null&&aggHome===aggAway;
     const homeName=home==null?'Se stabilește după grupe':euPlayerName(comp,home), awayName=away==null?'Se stabilește după grupe':euPlayerName(comp,away);
-    const disabled=!enabled||!live;
-    const score=(leg,field)=>`<input type="number" min="0" max="99" aria-label="Goluri" data-f="${field}" ${disabled?'disabled':''} value="${leg[field]??''}">`;
-    const team=(pid,name,icon)=>`<span class="cc-semi-team">${icon}<b>${esc(name)}</b></span>`;
-    const matchRow=(leg,legId,label,legHomeName,legAwayName,homeScore,awayScore,homeIcon,awayIcon)=>{
+    const team=(pid,name,icon)=>`<span class="cc-pl-cell">${icon}<span>${esc(name)}</span></span>`;
+    const matchRow=(leg,legId,label,legHomeName,legAwayName,homeIcon,awayIcon,legLive)=>{
       const legDone=leg.h!=null&&leg.a!=null;
+      const disabled=!enabled||!legLive;
       return `<div class="cc-semi-leg" data-euid="${legId}" data-eucomp="${comp}">
         <div class="cc-semi-leg-title">${label}</div>
-        <div class="cc-semi-leg-row">${team(null,legHomeName,homeIcon)}${score(leg,homeScore)}<i>–</i>${score(leg,awayScore)}${team(null,legAwayName,awayIcon)}</div>
+        <div class="cc-tie-row cc-semi-match-row">
+          <div class="cc-m-home"><span class="cc-semi-team">${team(null,legHomeName,homeIcon)}</span></div>
+          <input type="number" min="0" max="99" aria-label="Goluri ${esc(legHomeName)}" data-f="h" ${disabled?'disabled':''} value="${leg.h??''}">
+          <div class="cc-dash">–</div>
+          <input type="number" min="0" max="99" aria-label="Goluri ${esc(legAwayName)}" data-f="a" ${disabled?'disabled':''} value="${leg.a??''}">
+          <div class="cc-m-away"><span class="cc-semi-team">${team(null,legAwayName,awayIcon)}</span></div>
+        </div>
         ${legDone?'<div class="cc-match-status">✓ Meci încheiat</div>':''}
       </div>`;
     };
     const teamAIcon=home==null?'':playerEmblem(home,22), teamBIcon=away==null?'':playerEmblem(away,22);
-    const pens=aggregateTied?`<div class="cc-semi-pens" data-euid="${id}_retur" data-eucomp="${comp}"><span>Penalty-uri în retur</span>${score(second,'ph')}<i>–</i>${score(second,'pa')}</div>`:'';
+    const pens=aggregateTied?`<div class="cc-semi-pens" data-euid="${id}_retur" data-eucomp="${comp}"><span>Penalty-uri în retur</span><input type="number" min="0" max="99" data-f="ph" ${!enabled||!live?'disabled':''} value="${second.ph??''}"><i>–</i><input type="number" min="0" max="99" data-f="pa" ${!enabled||!live?'disabled':''} value="${second.pa??''}"></div>`:'';
     return `<div class="cc-semi-tie" data-eusemi="${id}">
       <div class="cc-tie-h">${title}</div>
       <div class="cc-semi-legs">
-        ${matchRow(first,`${id}_tur`,'⚽ TUR',homeName,awayName,'h','a',teamAIcon,teamBIcon)}
-        ${matchRow(second,`${id}_retur`,'🔁 RETUR',awayName,homeName,'h','a',teamBIcon,teamAIcon)}
+        ${matchRow(first,`${id}_tur`,'⚽ TUR',homeName,awayName,teamAIcon,teamBIcon,live)}
+        ${matchRow(second,`${id}_retur`,'🔁 RETUR',awayName,homeName,teamBIcon,teamAIcon,live)}
       </div>
       ${pens}
       <div class="cc-semi-aggregate"><strong>Scor general (${esc(homeName)} – ${esc(awayName)}):</strong> ${aggHome==null?'—':`${aggHome} – ${aggAway}`} ${winner!=null?`<span>Calificată: ${esc(euPlayerName(comp,winner))}</span>`:live&&secondDone&&aggregateTied?'<span>La egalitate – departajare la penalty-uri în retur</span>':''}</div>
@@ -5724,8 +5744,8 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         ${euKnockoutHTML('uel','uel_playoff1','Baraj 1 · Locul 3 UCL Grupa A vs Locul 2 UEL Grupa B',playoff1Home,playoff1Away,playoffsReady)}
         ${euKnockoutHTML('uel','uel_playoff2','Baraj 2 · Locul 3 UCL Grupa B vs Locul 2 UEL Grupa A',playoff2Home,playoff2Away,playoffsReady)}</div>
         <div class="cc-stage"><div class="cc-stage-t">🏆 Semifinale Europa League<span class="fill"></span></div>
-        ${euSemiHTML('uel','uel_semi1','Semifinala 1 · Locul 1 UEL Grupa A vs Câștigător Baraj 2',semi1Home,semi1Away,enabled&&playoffsDone)}
-        ${euSemiHTML('uel','uel_semi2','Semifinala 2 · Locul 1 UEL Grupa B vs Câștigător Baraj 1',semi2Home,semi2Away,enabled&&playoffsDone)}</div>
+        ${euSemiHTML('uel','uel_semi1','Semifinala 1 · Locul 1 UEL Grupa A vs Câștigător Baraj 2',semi1Home,semi1Away,enabled)}
+        ${euSemiHTML('uel','uel_semi2','Semifinala 2 · Locul 1 UEL Grupa B vs Câștigător Baraj 1',semi2Home,semi2Away,enabled)}</div>
         <div class="cc-stage"><div class="cc-stage-t">🥇 Finala Europa League<span class="fill"></span></div>
         ${euKnockoutHTML('uel','uel_final','Finala competiției',semi1Winner,semi2Winner,enabled&&playoffsDone&&semi1Winner!=null&&semi2Winner!=null)}</div>`;
     }
