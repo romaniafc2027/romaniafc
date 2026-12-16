@@ -5537,14 +5537,17 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const disabled=!enabled||!live;
     const score=(leg,field)=>`<input type="number" min="0" max="99" aria-label="Goluri" data-f="${field}" ${disabled?'disabled':''} value="${leg[field]??''}">`;
     const team=(pid,name,icon)=>`<span class="cc-semi-team">${icon}<b>${esc(name)}</b></span>`;
-    const matchRow=(leg,label,legHomeName,legAwayName,homeScore,awayScore,homeIcon,awayIcon)=>`<div class="cc-semi-leg"><div class="cc-semi-leg-title">${label}</div><div class="cc-semi-leg-row">${team(null,legHomeName,homeIcon)}${score(leg,homeScore)}<i>–</i>${score(leg,awayScore)}${team(null,legAwayName,awayIcon)}</div></div>`;
+    const matchRow=(leg,label,legId,legHomeName,legAwayName,homeScore,awayScore,homeIcon,awayIcon)=>{
+      const done=leg.h!=null&&leg.a!=null;
+      return `<div class="cc-semi-leg ${done?'done':''}" data-euid="${legId}" data-eucomp="${comp}"><div class="cc-semi-leg-title">${label}${done?'<span class="cc-match-status">✓ Meci încheiat</span>':''}</div><div class="cc-semi-leg-row">${team(null,legHomeName,homeIcon)}${score(leg,homeScore)}<i>–</i>${score(leg,awayScore)}${team(null,legAwayName,awayIcon)}</div></div>`;
+    };
     const teamAIcon=home==null?'':playerEmblem(home,22), teamBIcon=away==null?'':playerEmblem(away,22);
     const pens=aggregateTied?`<div class="cc-semi-pens" data-euid="${id}_retur" data-eucomp="${comp}"><span>Penalty-uri în retur</span>${score(second,'ph')}<i>–</i>${score(second,'pa')}</div>`:'';
     return `<div class="cc-semi-tie" data-eusemi="${id}">
       <div class="cc-tie-h">${title}</div>
       <div class="cc-semi-legs">
-        ${matchRow(first,'⚽ TUR',homeName,awayName,'h','a',teamAIcon,teamBIcon)}
-        ${matchRow(second,'🔁 RETUR',awayName,homeName,'h','a',teamBIcon,teamAIcon)}
+        ${matchRow(first,'⚽ TUR',`${id}_tur`,homeName,awayName,'h','a',teamAIcon,teamBIcon)}
+        ${matchRow(second,'🔁 RETUR',`${id}_retur`,awayName,homeName,'h','a',teamBIcon,teamAIcon)}
       </div>
       ${pens}
       <div class="cc-semi-aggregate"><strong>Scor general (${esc(homeName)} – ${esc(awayName)}):</strong> ${aggHome==null?'—':`${aggHome} – ${aggAway}`} ${winner!=null?`<span>Calificată: ${esc(euPlayerName(comp,winner))}</span>`:live&&secondDone&&aggregateTied?'<span>La egalitate – departajare la penalty-uri în retur</span>':''}</div>
@@ -5569,6 +5572,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         <input type="number" min="0" max="99" data-f="a" ${disabled ? 'disabled' : ''} value="${m.a ?? ''}">
         <div class="cc-m-away ${winner === away && away != null ? 'cc-win' : ''}"><span class="cc-pl-cell">${away == null ? '' : playerEmblem(away,22)}<span>${esc(nameA)}</span></span></div>
       </div>
+      ${winner != null ? '<div class="cc-match-status" style="margin:8px 0 0">✓ Meci încheiat</div>' : ''}
       <div class="cc-pens ${equal ? 'on' : ''}">
         <div class="lbl">după penalty-uri</div>
         <input type="number" min="0" max="99" data-f="ph" ${disabled || !equal ? 'disabled' : ''} value="${m.ph ?? ''}">
@@ -5809,8 +5813,10 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         } else if(id.endsWith('_playoff1')||id.endsWith('_playoff2')){delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
         else if(id.includes('_semi1_')||id.includes('_semi2_'))delete target[`${cName}_final`];
         scheduleCCSave();renderEuComp(cName);if(cName==='ucl')renderEuComp('uel');else renderEuComp('ucl');renderSuperCup();renderStats();renderTrophyShowcase();
-        const again=document.querySelector(`[data-euid="${id}"] input[data-f="${field}"]`);if(again)again.focus();
+        const again=document.querySelector(`[data-euid="${id}"] input[data-f="${field}"]`);if(again){again.focus();again.onchange=()=>flushCCSave();}
       };
+      inp.onchange=()=>flushCCSave();
+      inp.onblur=()=>flushCCSave();
     });
   }
 
