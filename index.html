@@ -2318,51 +2318,7 @@ function renderMaintenanceOverlay(){
 
 /* ---------- randare generală ---------- */
 const NAV = [['dashboard', 'home', 'Panou', 'Panou'], ['create', 'plus-square', 'Creare turneu', 'Creare'], ['palmares', 'award', 'Palmares', 'Palmares'], ['standings', 'trophy', 'Clasament turneu', 'Clasament'], ['cupa', 'star', 'Clasament campionat', 'Campionat'], ['settings', 'cog', 'Setări turneu', 'Setări']];
-// Grupăm randările declanșate de Firebase și de celelalte evenimente.
-// O actualizare nu trebuie să reconstruiască DOM-ul de mai multe ori simultan.
-let __arenaRenderTimer = null;
-let __arenaRenderDeferred = false;
-function __arenaScoreInputFocused(){
-  const el = document.activeElement;
-  return !!(el && el.tagName === 'INPUT' &&
-    (el.closest('#cc-fixtures') || el.closest('[data-euid]')));
-}
-function render(){
-  // Mientras se escribe un resultado, no sustituimos el contenido de la página:
-  // así no se pierde el foco ni cambia la posición del scroll.
-  if (__arenaScoreInputFocused()){
-    __arenaRenderDeferred = true;
-    return;
-  }
-  if (__arenaRenderTimer) return;
-  __arenaRenderTimer = setTimeout(() => {
-    __arenaRenderTimer = null;
-    if (__arenaScoreInputFocused()){
-      __arenaRenderDeferred = true;
-      return;
-    }
-    __arenaRenderDeferred = false;
-    document.body.className = 'role-' + auth.role + (isFinished() ? ' locked' : '');
-    const app = document.getElementById('app');
-    try{
-      if(localStorage.getItem('arenaSidebarCollapsed') === '1') app?.classList.add('sidebar-collapsed');
-      else app?.classList.remove('sidebar-collapsed');
-    }catch(e){}
-    renderSidebar();
-    renderTop();
-    renderView();
-    renderMaintenanceOverlay();
-  }, 55);
-}
-// După ce administratorul iese din câmpul de scor, aplicăm actualizările Firebase
-// care au fost amânate în timpul tastării.
-document.addEventListener('focusout', (event) => {
-  if (__arenaRenderDeferred && event.target && event.target.tagName === 'INPUT'){
-    setTimeout(() => {
-      if (__arenaRenderDeferred && !__arenaScoreInputFocused()) render();
-    }, 0);
-  }
-}, true);
+function render(){ document.body.className = 'role-' + auth.role + (isFinished() ? ' locked' : ''); const app=document.getElementById('app'); try{if(localStorage.getItem('arenaSidebarCollapsed')==='1')app?.classList.add('sidebar-collapsed');}catch(e){} renderSidebar(); renderTop(); renderView(); renderMaintenanceOverlay(); }
 const NAVLBL = () => isAdmin() ? null : {settings: ['Regulament', 'Regulam.']};
 function renderSidebar(){
   const t = T(); const navKey = ui.view === 'tournaments' ? '' : ui.view === 'fixture' ? 'schedule' : ui.view === 'league' ? 'leagues' : ui.view === 'rules' ? 'settings' : ui.view;
