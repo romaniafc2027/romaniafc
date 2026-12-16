@@ -1801,7 +1801,7 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 @media(max-width:560px){.rf-ai-avatar-full{padding:9px}.rf-ai-avatar-stage{min-height:250px}.rf-ai-avatar-stage img{max-height:460px}}
 
 .cc-semi-tie{margin:12px 0;padding:10px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px}.cc-semi-tie>.cc-tie-h{font-weight:800;margin:2px 0 8px}.cc-semi-aggregate{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(30,144,90,.12);font-size:13px}.cc-semi-aggregate span{display:inline-block;margin-left:6px;color:var(--accent,#e1b34b)}
-.cc-semi-teams{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:8px;padding:10px 8px;border-radius:10px;background:var(--panel2);margin-bottom:9px}.cc-semi-teams>div{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;text-align:center}.cc-semi-teams b{font-size:13px;overflow-wrap:anywhere}.cc-semi-teams>span{font-size:10px;font-weight:900;color:var(--muted);text-align:center}.cc-semi-scoreline{display:grid;grid-template-columns:1fr 52px 18px 52px;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--border)}.cc-semi-scoreline>b{font-size:11px;letter-spacing:.8px;color:var(--acc)}.cc-semi-scoreline input,.cc-semi-pens input{width:100%;min-width:0;text-align:center}.cc-semi-scoreline i,.cc-semi-pens i{font-style:normal;text-align:center;color:var(--muted)}.cc-semi-pens{display:grid;grid-template-columns:1fr 48px 14px 48px;align-items:center;gap:8px;padding:8px 10px;color:var(--muted);font-size:11px}.cc-semi-aggregate{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(30,144,90,.12);font-size:13px}.cc-semi-aggregate span{display:inline-block;margin-left:6px;color:var(--accent,#e1b34b)}@media(max-width:560px){.cc-semi-teams{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:4px}.cc-semi-teams b{font-size:12px}.cc-semi-scoreline{grid-template-columns:1fr 48px 14px 48px;gap:6px;padding:7px 4px}}
+.cc-semi-legs{display:grid;gap:8px}.cc-semi-leg{padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--panel2)}.cc-semi-leg-title{margin:0 0 7px;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.8px}.cc-semi-leg-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 12px 48px minmax(0,1fr);align-items:center;gap:6px}.cc-semi-team{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px}.cc-semi-team:last-child{justify-content:flex-end;text-align:right}.cc-semi-team b{overflow-wrap:anywhere}.cc-semi-leg-row input,.cc-semi-pens input{width:100%;min-width:0;text-align:center}.cc-semi-leg-row i,.cc-semi-pens i{font-style:normal;text-align:center;color:var(--muted)}.cc-semi-pens{display:grid;grid-template-columns:1fr 48px 14px 48px;align-items:center;gap:8px;padding:8px 10px;color:var(--muted);font-size:11px}.cc-semi-aggregate{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(30,144,90,.12);font-size:13px}.cc-semi-aggregate strong{font-weight:900}.cc-semi-aggregate span{display:block;margin-top:4px;color:var(--accent,#e1b34b)}@media(max-width:560px){.cc-semi-leg-row{grid-template-columns:minmax(0,1fr) 40px 10px 40px minmax(0,1fr);gap:4px}.cc-semi-team{font-size:10px}.cc-semi-team img,.cc-semi-team svg{width:17px!important;height:17px!important}}
 </style>
 
 </head>
@@ -1986,7 +1986,7 @@ const LOCAL_KEY = 'fcm-interligi-v2';
    Drepturile reale sunt impuse de regulile bazei de date (database.rules.json),
    nu de acest cod — interfața doar ascunde butoanele. */
 const auth = { role: 'viewer', name: '', email: '', uid: null, signedIn: false, checking: false };
-const isAdmin = () => auth.role === 'admin' && (!maintenanceActive || auth.uid === MAINTENANCE_ADMIN_UID);
+const isAdmin = () => auth.role === 'admin';
 const isMaintenanceAdmin = () => auth.role === 'admin' && auth.uid === MAINTENANCE_ADMIN_UID;
 const loggedIn = isAdmin;
 const isFinished = t => (t || T())?.status === 'incheiat';
@@ -2310,8 +2310,9 @@ function renderMaintenanceOverlay(){
   const controls = document.getElementById('maintenance-admin-controls');
   const adminBar = document.getElementById('maintenance-admin-bar');
   if (!screen) return;
-  const allowedDuringMaintenance = isMaintenanceAdmin();
-  // În timpul mentenanței, doar UID-ul desemnat poate folosi site-ul; inclusiv ceilalți admini văd ecranul.
+  const allowedDuringMaintenance = isAdmin();
+  const canControlMaintenance = isMaintenanceAdmin();
+  // În mentenanță, vizitatorii sunt blocați; toți cei 5 administratori pot continua să folosească site-ul.
   const blockVisitors = maintenanceActive && !allowedDuringMaintenance;
   screen.classList.toggle('active', blockVisitors);
   screen.setAttribute('aria-hidden', blockVisitors ? 'false' : 'true');
@@ -2326,7 +2327,7 @@ function renderMaintenanceOverlay(){
       ? `<p class="maintenance-copy" style="margin-top:24px">Accesul este disponibil momentan doar administratorului autorizat.</p>`
       : `<button type="button" class="maintenance-admin" data-act="login">Autentificare administrator</button>`)
     : '';
-  if (adminBar) adminBar.classList.toggle('active', maintenanceActive && allowedDuringMaintenance);
+  if (adminBar) adminBar.classList.toggle('active', maintenanceActive && canControlMaintenance);
   document.body.style.overflow = blockVisitors ? 'hidden' : '';
 }
 
@@ -2368,7 +2369,7 @@ function renderTop(){
   const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
   $('#topbar').innerHTML = `<button type="button" class="mobile-menu-btn" aria-label="Deschide meniul" title="Meniu">${ic('menu',18)}</button><div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
     <div class="sp"></div><button type="button" class="theme-btn" data-act="toggleTheme" title="Comută între versiunea de zi și versiunea de noapte"><span class="ticon" id="themeIcon">${currentTheme() === 'light' ? '🌙' : '☀️'}</span><span class="tlbl" id="themeLabel">${currentTheme() === 'light' ? 'Noapte' : 'Zi'}</span></button><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
-    ${isAdmin() ? `<button type="button" class="btn sm" data-act="maintenanceToggle" title="Închide temporar site-ul pentru vizitatori">${ic('wrench',15)}<span>Mentenanță</span></button>` : ''}
+    ${isMaintenanceAdmin() ? `<button type="button" class="btn sm" data-act="maintenanceToggle" title="Închide temporar site-ul pentru vizitatori">${ic('wrench',15)}<span>Mentenanță</span></button>` : ''}
     ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : esc(auth.name || (auth.email || '').split('@')[0] || (isAdmin() ? 'Admin' : 'Jucător'))}</span></button>`
       : `<button class="btn sm primary" data-act="login">${ic('lock', 15)}<span class="btxt">Autentificare</span></button>`}`;
   if (radioDockElement) {
@@ -3092,7 +3093,7 @@ const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
 const A = {
   toggleSidebar: () => { document.getElementById('app')?.classList.toggle('sidebar-collapsed'); try{ localStorage.setItem('arenaSidebarCollapsed', document.getElementById('app')?.classList.contains('sidebar-collapsed') ? '1' : '0'); }catch(e){} },
   maintenanceEdit: () => {
-    if (!isAdmin()) return toast('Doar administratorul autorizat poate edita mesajul', 'warn');
+    if (!isMaintenanceAdmin()) return toast('Doar administratorul desemnat poate edita mesajul de mentenanță', 'warn');
     if (Sync.mode !== 'cloud' || !fdb) return toast('Editarea mesajului necesită conexiune la Firebase', 'warn');
     modal('Mesajul afișat vizitatorilor', `
       <p class="muted" style="margin-top:0">Poți modifica mesajul existent și poți adăuga orice informații dorești. Modificările se văd la toți vizitatorii.</p>
@@ -3116,7 +3117,7 @@ const A = {
     }});
   },
   maintenanceToggle: () => {
-    if (!isAdmin()) return toast('Doar administratorii pot activa mentenanța', 'warn');
+    if (!isMaintenanceAdmin()) return toast('Doar administratorul desemnat poate activa mentenanța', 'warn');
     if (Sync.mode !== 'cloud' || !fdb) return toast('Mentenanța globală necesită conexiune la Firebase', 'warn');
     modal('Activează mentenanța', `
       <p class="muted" style="margin-top:0">Editează mesajul care va apărea tuturor vizitatorilor. Poți păstra textul existent sau poți adăuga detalii.</p>
@@ -4099,6 +4100,13 @@ const CC = (() => {
     seedCloudIfEmpty();
   }
 
+  let ccSaveTimer = null;
+  function scheduleCCSave(){
+    clearTimeout(ccSaveTimer);
+    ccSaveTimer = setTimeout(()=>{ ccSaveTimer=null; save(true); }, 450);
+  }
+  function flushCCSave(){ if(ccSaveTimer){ clearTimeout(ccSaveTimer); ccSaveTimer=null; save(true); } }
+
   function save(silent){
     if(!canEditCC()) return false;
     const data = getState();
@@ -4624,8 +4632,9 @@ function getPlayerCompetitionStats(comp){
         players[i] = inp.value || ('Jucător '+(i+1));
         if(draw && draw.order[i] !== undefined) draw.order[i] = players[i];
         embBtn.innerHTML = playerEmblem(i, 24);
-        save(true); renderDrawInfo(); renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
+        scheduleCCSave(); renderDrawInfo(); renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); renderSuperCup(); renderStats();
       };
+      inp.addEventListener('change',flushCCSave);
       row.appendChild(inp);
       el.appendChild(row);
     });
@@ -4675,18 +4684,43 @@ function getPlayerCompetitionStats(comp){
     overlay.querySelector('.cc-palmares-close').onclick=close;
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();}); document.addEventListener('keydown',onKey);
   }
+  function euChampionPid(comp){
+    const groups=getEuGroups(comp);
+    if(!groups || !euGroupComplete(comp,'A') || !euGroupComplete(comp,'B')) return null;
+    const a=euGroupTable(comp,'A',groups.A), b=euGroupTable(comp,'B',groups.B);
+    let semi1Home,semi1Away,semi2Home,semi2Away;
+    if(comp==='ucl'){
+      semi1Home=a[0]?.pid??null; semi1Away=b[1]?.pid??null;
+      semi2Home=b[0]?.pid??null; semi2Away=a[1]?.pid??null;
+    }else{
+      const ug=getEuGroups('ucl'); if(!ug || !euGroupComplete('ucl','A') || !euGroupComplete('ucl','B')) return null;
+      const ua=euGroupTable('ucl','A',ug.A), ub=euGroupTable('ucl','B',ug.B);
+      const p1=euResolveKnockout('uel','uel_playoff1',ua[2]?.pid??null,b[1]?.pid??null);
+      const p2=euResolveKnockout('uel','uel_playoff2',ub[2]?.pid??null,a[1]?.pid??null);
+      if(p1==null||p2==null) return null;
+      semi1Home=a[0]?.pid??null; semi1Away=p2;
+      semi2Home=b[0]?.pid??null; semi2Away=p1;
+    }
+    const w1=euResolveSemi(comp,`${comp}_semi1`,semi1Home,semi1Away);
+    const w2=euResolveSemi(comp,`${comp}_semi2`,semi2Home,semi2Away);
+    if(w1==null||w2==null) return null;
+    return euResolveKnockout(comp,`${comp}_final`,w1,w2);
+  }
+
   function currentCompetitionWinners(){
     const winners={};
     if(isLeagueFinished()){const table=computeTable();if(table[0]?.i!=null)winners.liga=players[table[0].i];}
-    ['ucl','uel'].forEach(comp=>{if(euLeagueComplete(comp)){const first=euLeagueTable(comp)[0];if(first)winners[comp]=euPlayerName(comp,first.pid);}});
-    const uclWinner=euLeagueComplete('ucl')?euLeagueTable('ucl')[0]?.pid:null;
-    const uelWinner=euLeagueComplete('uel')?euLeagueTable('uel')[0]?.pid:null;
+    const uclWinner=euChampionPid('ucl');
+    const uelWinner=euChampionPid('uel');
+    if(uclWinner!=null) winners.ucl=euPlayerName('ucl',uclWinner);
+    if(uelWinner!=null) winners.uel=euPlayerName('uel',uelWinner);
     if(uclWinner!=null&&uelWinner!=null&&supercup.homePid===uclWinner&&supercup.awayPid===uelWinner&&supercup.h!=null&&supercup.a!=null){
       const pid=supercup.h>supercup.a?uclWinner:supercup.a>supercup.h?uelWinner:(supercup.ph==null||supercup.pa==null||supercup.ph===supercup.pa?null:(supercup.ph>supercup.pa?uclWinner:uelWinner));
-      if(pid!=null)winners.supercup=players[pid];
+      if(pid!=null)winners.supercup=euPlayerName(pid===uclWinner?'ucl':'uel',pid);
     }
     return winners;
   }
+
   function saveHistoricalPalmares(){
     const LEGACY_ADMIN_UID = 'HBjGEH55JFhRDEOQU58eSsPNogy2';
     if(auth.uid !== LEGACY_ADMIN_UID) return Promise.resolve(false);
@@ -4916,7 +4950,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         const a = ins[0].value, b = ins[1].value;
         if(a==='' || b==='') delete scores[i];
         else scores[i] = [Math.max(0,+a), Math.max(0,+b)];
-        save(true); renderTable(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
+        scheduleCCSave(); renderTable(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats();
         const done = a!=='' && b!=='';
         row.classList.toggle('done', done);
         row.querySelector('.cc-m-home').classList.toggle('cc-win', done && +a>+b);
@@ -4926,6 +4960,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         if(!done && status) status.remove();
         const stage=inp.closest('.cc-collapsible-stage'); if(stage) refreshStage(stage,true);
       };
+      inp.addEventListener('change',flushCCSave);
     });
   }
 
@@ -5063,8 +5098,8 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
 
   function renderSuperCup(){
     const el=document.getElementById('cc-supercup-content');if(!el)return;
-    const u=euLeagueComplete('ucl')?euLeagueTable('ucl')[0]?.pid:null;
-    const e=euLeagueComplete('uel')?euLeagueTable('uel')[0]?.pid:null;
+    const u=euChampionPid('ucl');
+    const e=euChampionPid('uel');
     if(u==null||e==null){el.innerHTML=`<div class="cc-card"><h3>🏆 Supercupa</h3><div class="empty">Supercupa va fi disponibilă după încheierea campionatelor Champions League și Europa League.</div><div class="cc-eu-seeds"><span class="cc-eu-seed">⭐ Champions League: ${u==null?'în așteptare':esc(euPlayerName('ucl',u))}</span><span class="cc-eu-seed">🟠 Europa League: ${e==null?'în așteptare':esc(euPlayerName('uel',e))}</span></div></div>`;return;}
     const hasCurrentFinalists=supercup.homePid===u&&supercup.awayPid===e;
     if(!hasCurrentFinalists&&isAdmin()){supercup={homePid:u,awayPid:e};save(true);}
@@ -5101,14 +5136,22 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const scrollY = window.scrollY;
     const active = document.activeElement;
     const focusData = active && active.matches && active.matches('#cc-fixtures input[data-i]')
-      ? { index: active.dataset.i, side: Array.from(active.parentElement.querySelectorAll('input')).indexOf(active) }
-      : null;
+      ? { type:'score', index:active.dataset.i, side:Array.from(active.parentElement.querySelectorAll('input')).indexOf(active), start:active.selectionStart, end:active.selectionEnd }
+      : active && active.matches && active.matches('#cc-players input')
+        ? { type:'player', index:Array.from(document.querySelectorAll('#cc-players input')).indexOf(active), start:active.selectionStart, end:active.selectionEnd }
+        : null;
     renderCountSelect(); renderPlayerAccess(); renderSeason2(); renderPlayers(); renderDrawInfo();
     renderTable(); renderFixtures(); renderEuComp('ucl'); renderEuComp('uel'); updateEuropeanTabs(); renderSuperCup(); renderStats(); renderTrophyShowcase();
     if (focusData) {
-      const inputs = document.querySelectorAll(`#cc-fixtures input[data-i="${focusData.index}"]`);
-      const target = inputs[focusData.side] || inputs[0];
-      if (target) target.focus({preventScroll:true});
+      let target=null;
+      if(focusData.type==='score'){
+        const inputs=document.querySelectorAll(`#cc-fixtures input[data-i="${focusData.index}"]`);
+        target=inputs[focusData.side]||inputs[0];
+      }else target=document.querySelectorAll('#cc-players input')[focusData.index]||null;
+      if(target){
+        target.focus({preventScroll:true});
+        try{if(focusData.start!=null)target.setSelectionRange(focusData.start,focusData.end??focusData.start);}catch(e){}
+      }
     }
     requestAnimationFrame(() => window.scrollTo({top:scrollY, left:window.scrollX, behavior:'auto'}));
     if(ui.view === 'palmares') renderView();
@@ -5492,15 +5535,19 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const winner=euResolveSemi(comp,id,home,away), aggregateTied=aggHome!=null&&aggHome===aggAway;
     const homeName=home==null?'Se stabilește după grupe':euPlayerName(comp,home), awayName=away==null?'Se stabilește după grupe':euPlayerName(comp,away);
     const disabled=!enabled||!live;
-    const score=(leg,field,disabledField=false)=>`<input type="number" min="0" max="99" data-f="${field}" ${disabled||disabledField?'disabled':''} value="${leg[field]??''}">`;
-    const pens=aggregateTied?`<div class="cc-semi-pens" data-euid="${id}_retur" data-eucomp="${comp}"><span>Penalty-uri în retur</span>${score(second,'ph') }<i>–</i>${score(second,'pa')}</div>`:'';
+    const score=(leg,field)=>`<input type="number" min="0" max="99" aria-label="Goluri" data-f="${field}" ${disabled?'disabled':''} value="${leg[field]??''}">`;
+    const team=(pid,name,icon)=>`<span class="cc-semi-team">${icon}<b>${esc(name)}</b></span>`;
+    const matchRow=(leg,label,legHomeName,legAwayName,homeScore,awayScore,homeIcon,awayIcon)=>`<div class="cc-semi-leg"><div class="cc-semi-leg-title">${label}</div><div class="cc-semi-leg-row">${team(null,legHomeName,homeIcon)}${score(leg,homeScore)}<i>–</i>${score(leg,awayScore)}${team(null,legAwayName,awayIcon)}</div></div>`;
+    const teamAIcon=home==null?'':playerEmblem(home,22), teamBIcon=away==null?'':playerEmblem(away,22);
+    const pens=aggregateTied?`<div class="cc-semi-pens" data-euid="${id}_retur" data-eucomp="${comp}"><span>Penalty-uri în retur</span>${score(second,'ph')}<i>–</i>${score(second,'pa')}</div>`:'';
     return `<div class="cc-semi-tie" data-eusemi="${id}">
       <div class="cc-tie-h">${title}</div>
-      <div class="cc-semi-teams"><div>${home==null?'':playerEmblem(home,24)}<b>${esc(homeName)}</b></div><span>VS</span><div>${away==null?'':playerEmblem(away,24)}<b>${esc(awayName)}</b></div></div>
-      <div class="cc-semi-scoreline" data-euid="${id}_tur" data-eucomp="${comp}"><b>TUR</b>${score(first,'h')}<i>–</i>${score(first,'a')}</div>
-      <div class="cc-semi-scoreline" data-euid="${id}_retur" data-eucomp="${comp}"><b>RETUR</b>${score(second,'a')}<i>–</i>${score(second,'h')}</div>
+      <div class="cc-semi-legs">
+        ${matchRow(first,'⚽ TUR',homeName,awayName,'h','a',teamAIcon,teamBIcon)}
+        ${matchRow(second,'🔁 RETUR',awayName,homeName,'h','a',teamBIcon,teamAIcon)}
+      </div>
       ${pens}
-      <div class="cc-semi-aggregate"><b>Scor general:</b> ${aggHome==null?'—':`${aggHome} – ${aggAway}`} ${winner!=null?`<span>· Calificat: ${esc(euPlayerName(comp,winner))}</span>`:live&&secondDone&&aggregateTied?'<span>· Egalitate – departajare la penalty-uri în retur</span>':''}</div>
+      <div class="cc-semi-aggregate"><strong>Scor general (${esc(homeName)} – ${esc(awayName)}):</strong> ${aggHome==null?'—':`${aggHome} – ${aggAway}`} ${winner!=null?`<span>Calificată: ${esc(euPlayerName(comp,winner))}</span>`:live&&secondDone&&aggregateTied?'<span>La egalitate – departajare la penalty-uri în retur</span>':''}</div>
     </div>`;
   }
 
@@ -5748,11 +5795,11 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     bracketEl.innerHTML=groupHtml+knockoutHtml;
     noteEl.innerHTML=isUcl?'<span>2 grupe · primele 2 în semifinale UCL · locurile 3 la baraj UEL</span>':'<span>2 grupe · locurile 1 direct în semifinale · locurile 2 la baraj cu locurile 3 UCL · apoi semifinale și finală</span>';
     bracketEl.querySelectorAll('.cc-collapsible-stage').forEach(section=>{const btn=section.querySelector('.cc-stage-toggle');if(btn)btn.addEventListener('click',()=>{section.classList.toggle('is-collapsed');btn.setAttribute('aria-expanded',String(!section.classList.contains('is-collapsed')));});});
-    bracketEl.querySelectorAll('.cc-match[data-euid] input, .cc-tie[data-euid] input, .cc-semi-scoreline[data-euid] input, .cc-semi-pens input').forEach(inp=>{
+    bracketEl.querySelectorAll('.cc-match[data-euid] input, .cc-tie[data-euid] input, .cc-semi-score-cell[data-euid] input, .cc-semi-pens input').forEach(inp=>{
       if(!isAdmin())inp.disabled=true;
       inp.oninput=()=>{
         if(!canEditCC())return;
-        const card=inp.closest('.cc-match[data-euid], .cc-tie[data-euid], .cc-semi-scoreline[data-euid], .cc-semi-pens');if(!card)return;
+        const card=inp.closest('.cc-match[data-euid], .cc-tie[data-euid], .cc-semi-score-cell[data-euid], .cc-semi-pens');if(!card)return;
         const id=card.dataset.euid, cName=card.dataset.eucomp, target=cName==='ucl'?ucl:uel, field=inp.dataset.f;
         if(!target[id])target[id]={};target[id][field]=inp.value===''?null:Math.max(0,+inp.value);
         if(id.includes('_group_')){
@@ -5761,7 +5808,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
           else {delete uel.uel_playoff1;delete uel.uel_playoff2;delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
         } else if(id.endsWith('_playoff1')||id.endsWith('_playoff2')){delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
         else if(id.includes('_semi1_')||id.includes('_semi2_'))delete target[`${cName}_final`];
-        save(true);renderEuComp(cName);if(cName==='ucl')renderEuComp('uel');else renderEuComp('ucl');renderSuperCup();renderStats();renderTrophyShowcase();
+        scheduleCCSave();renderEuComp(cName);if(cName==='ucl')renderEuComp('uel');else renderEuComp('ucl');renderSuperCup();renderStats();renderTrophyShowcase();
         const again=document.querySelector(`[data-euid="${id}"] input[data-f="${field}"]`);if(again)again.focus();
       };
     });
