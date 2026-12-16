@@ -5538,11 +5538,11 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     const score=(leg,field)=>`<input type="number" min="0" max="99" aria-label="Goluri" data-f="${field}" ${disabled?'disabled':''} value="${leg[field]??''}">`;
     const team=(pid,name,icon)=>`<span class="cc-semi-team">${icon}<b>${esc(name)}</b></span>`;
     const matchRow=(leg,legId,label,legHomeName,legAwayName,homeScore,awayScore,homeIcon,awayIcon)=>{
-      const done=leg.h!=null&&leg.a!=null;
-      return `<div class="cc-semi-leg cc-semi-score-cell ${done?'done':''}" data-euid="${legId}" data-eucomp="${comp}">
+      const legDone=leg.h!=null&&leg.a!=null;
+      return `<div class="cc-semi-leg" data-euid="${legId}" data-eucomp="${comp}">
         <div class="cc-semi-leg-title">${label}</div>
         <div class="cc-semi-leg-row">${team(null,legHomeName,homeIcon)}${score(leg,homeScore)}<i>–</i>${score(leg,awayScore)}${team(null,legAwayName,awayIcon)}</div>
-        ${done?'<div class="cc-match-status">✓ Meci încheiat</div>':''}
+        ${legDone?'<div class="cc-match-status">✓ Meci încheiat</div>':''}
       </div>`;
     };
     const teamAIcon=home==null?'':playerEmblem(home,22), teamBIcon=away==null?'':playerEmblem(away,22);
@@ -5583,6 +5583,7 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
         <input type="number" min="0" max="99" data-f="pa" ${disabled || !equal ? 'disabled' : ''} value="${m.pa ?? ''}">
         <div class="note">la egalitate, departajare la penalty-uri</div>
       </div>
+      ${winner != null?'<div class="cc-match-status">✓ Meci încheiat</div>':''}
     </div>`;
   }
 
@@ -5802,11 +5803,11 @@ function winnerCard(title, pid, variant, subtitle, compact=false){
     bracketEl.innerHTML=groupHtml+knockoutHtml;
     noteEl.innerHTML=isUcl?'<span>2 grupe · primele 2 în semifinale UCL · locurile 3 la baraj UEL</span>':'<span>2 grupe · locurile 1 direct în semifinale · locurile 2 la baraj cu locurile 3 UCL · apoi semifinale și finală</span>';
     bracketEl.querySelectorAll('.cc-collapsible-stage').forEach(section=>{const btn=section.querySelector('.cc-stage-toggle');if(btn)btn.addEventListener('click',()=>{section.classList.toggle('is-collapsed');btn.setAttribute('aria-expanded',String(!section.classList.contains('is-collapsed')));});});
-    bracketEl.querySelectorAll('.cc-match[data-euid] input, .cc-tie[data-euid] input, .cc-semi-score-cell[data-euid] input, .cc-semi-pens input').forEach(inp=>{
+    bracketEl.querySelectorAll('.cc-match[data-euid] input, .cc-tie[data-euid] input, .cc-semi-leg[data-euid] input, .cc-semi-pens input').forEach(inp=>{
       if(!isAdmin())inp.disabled=true;
       inp.oninput=()=>{
         if(!canEditCC())return;
-        const card=inp.closest('.cc-match[data-euid], .cc-tie[data-euid], .cc-semi-score-cell[data-euid], .cc-semi-pens');if(!card)return;
+        const card=inp.closest('.cc-match[data-euid], .cc-tie[data-euid], .cc-semi-leg[data-euid], .cc-semi-pens');if(!card)return;
         const id=card.dataset.euid, cName=card.dataset.eucomp, target=cName==='ucl'?ucl:uel, field=inp.dataset.f;
         if(!target[id])target[id]={};target[id][field]=inp.value===''?null:Math.max(0,+inp.value);
         if(id.includes('_group_')){
