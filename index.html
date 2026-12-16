@@ -1789,6 +1789,68 @@ html[data-theme="light"] #cc-tbl .eu-qual-uel{color:#fff;background:linear-gradi
 @media(max-width:600px){.rf-profile-panel{padding:18px 14px}.rf-profile-tabs{padding:12px 14px}.rf-profile-tab{padding:10px 16px}.rf-season-comp{align-items:flex-start;flex-direction:column}.rf-season-comp strong{text-align:left}}
 </style>
 
+
+<style id="rfc-semi-layout-fix">
+/* Semifinale UCL/UEL: păstrăm echipele și cele două scoruri pe același rând,
+   la fel ca rândurile de meci din campionat. */
+.cc-semi-leg-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 48px 14px 48px minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  width:100%;
+}
+.cc-semi-leg-row .cc-semi-team{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  max-width:100%;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.cc-semi-leg-row .cc-semi-team:first-child{justify-content:flex-end;text-align:right}
+.cc-semi-leg-row .cc-semi-team:last-child{justify-content:flex-start;text-align:left}
+.cc-semi-leg-row .cc-semi-team b{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.cc-semi-leg-row input[type="number"]{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:38px;
+  text-align:center;
+}
+.cc-semi-leg-row > i{
+  display:block;
+  text-align:center;
+  font-style:normal;
+  color:var(--muted);
+  font-weight:800;
+}
+.cc-semi-leg{
+  min-width:0;
+}
+.cc-semi-leg-title{
+  margin-bottom:8px;
+}
+@media(max-width:560px){
+  .cc-semi-leg-row{
+    grid-template-columns:minmax(0,1fr) 40px 10px 40px minmax(0,1fr);
+    gap:5px;
+  }
+  .cc-semi-leg-row .cc-semi-team{font-size:10px;gap:3px}
+  .cc-semi-leg-row input[type="number"]{height:36px;font-size:14px}
+}
+</style>
+
 </head>
 <body>
 <div id="maintenance-screen" role="status" aria-live="polite" aria-label="Site în mentenanță"><div class="maintenance-card"><div class="maintenance-mark" aria-hidden="true">⚙️</div><p class="maintenance-kicker">România FC · Mentenanță</p><h1>Revenim în curând!</h1><p class="maintenance-copy">Se lucrează la îmbunătățirea și adăugarea unor noi funcții și surprize pentru voi.<br>Rămâneți aproape!</p><p class="maintenance-sign">Cu respect,<br>Admini România FC</p><div id="maintenance-admin-controls"></div></div></div>
