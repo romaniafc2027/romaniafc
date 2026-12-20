@@ -2345,7 +2345,7 @@ return fdb.ref(DB_ROOT).update({[`tournaments/${id}`]: null, activeId: nextActiv
 .then(() => true).catch(e => { this.fail(e); return false; });
 },
 setActive(id){ state.activeId = id; ui.viewT = null; return this.w(`${DB_ROOT}/activeId`, id); },
-replaceAll(){ const o = {activeId: state.activeId, tournaments: {}}; state.tournaments.forEach(t => { o.tournaments[t.id] = t; }); if(this.mode !== 'cloud' || !fdb) return this.w(DB_ROOT, o); return fdb.ref(DB_ROOT).once('value').then(s => { const old = s.val() || {}; if(old.championship) o.championship = old.championship; if(old.maintenance) o.maintenance = old.maintenance; return this.w(DB_ROOT, o); }); },
+replaceAll(){ const o = {activeId: state.activeId || null, tournaments: {}}; state.tournaments.forEach(t => { o.tournaments[t.id] = t; }); if(this.mode !== 'cloud' || !fdb) return Promise.resolve(false); return fdb.ref(DB_ROOT).update(o).catch(e=>this.fail(e)); },
 audit(msg){ if (!isAdmin() || this.mode !== 'cloud') return; const e = {at: Date.now(), role: auth.role, who: auth.name || auth.email || '', uid: auth.uid || '', msg};
 if (this.mode === 'cloud') fdb.ref(AUDIT_ROOT).push(e).catch(() => {});
 else { try { const l = JSON.parse(localStorage.getItem(LOCAL_KEY + '-audit') || '[]'); l.push(e); localStorage.setItem(LOCAL_KEY + '-audit', JSON.stringify(l.slice(-200))); } catch {} } },
@@ -4302,6 +4302,33 @@ SCHEDULE = buildSchedule(nP());
 FLAT = [];
 SCHEDULE.forEach((L, ri) => L.matches.forEach(m => FLAT.push({round:ri, h:m[0], a:m[1]})));
 }
+let rfCloudBaseline = null;
+function rfCanonical(v){
+  if(v==null)return null;
+  if(typeof v!=='object')return v;
+  const out={}; for(const k of Object.keys(v).sort()){const x=rfCanonical(v[k]);if(x!==null)out[k]=x;}
+  return Object.keys(out).length?out:null;
+}
+function rfEqual(a,b){return JSON.stringify(rfCanonical(a))===JSON.stringify(rfCanonical(b));}
+function rfSaveScoped(data){
+  const ref=fdb.ref(CLOUD_KEY);
+  if(isMaintenanceAdmin())return ref.set(clean(data));
+  if(!rfCloudBaseline)return Promise.reject(new Error('Sincronizarea inițială nu este disponibilă'));
+  const patch={};
+  function diff(path,a,b){
+    if(rfEqual(a,b))return;
+    if(a!=null && b!=null && typeof a==='object' && typeof b==='object'){
+      for(const k of new Set([...Object.keys(a),...Object.keys(b)]))diff(path+'/'+k,a[k],b[k]);
+    }else patch[path]=b==null?null:clean(b);
+  }
+  for(const k of ['scores','cup','cupUnlocked','ucl','uel','supercup','euRosterOverrides','euStart','draw','customTur','players','emblems'])diff(k,rfCloudBaseline[k],data[k]);
+  const a=rfCloudBaseline.trophyHistory||[],b=data.trophyHistory||[];
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+    if(!rfEqual(a[k],b[k]))patch['trophyHistory/'+k]=b[k]==null?null:clean(b[k]);
+  }
+  if(!Object.keys(patch).length)return Promise.resolve();
+  return ref.update(patch);
+}
 function getState(){ ensureEmblems(); return {...(ARCHIVE_S1?{s1RecoveryDone}:{}),players, emblems, scores, cup, cupUnlocked, ucl, uel, supercup, euRosterOverrides, euStart, draw, customTur, trophyHistory, palmaresExtraPlayers, currentSeason, seasonHistory, seasonArchives, season2Signup, seasonStatus, seasonBackup}; }
 function canEditCC(){
 return isAdmin() && (ARCHIVE_S1 || seasonStatus==="active") && (Sync.mode !== 'cloud' || cloudChecked);
@@ -4327,11 +4354,12 @@ seasonArchives = Array.isArray(d.seasonArchives) ? d.seasonArchives : [];
 season2Signup = d.season2Signup && typeof d.season2Signup === 'object' ? {open:!!d.season2Signup.open, players:Array.isArray(d.season2Signup.players)?d.season2Signup.players.filter(x=>typeof x==='string' && x.trim()).slice(0,MAX_P):[]} : {open:false,players:[]};
 rebuildSchedule();
 try{ localStorage.setItem(KEY, JSON.stringify(getState())); }catch(e){}
+rfCloudBaseline = clean(getState());
 cloudApplying = false;
 return true;
 }
 function seedCloudIfEmpty(){
-if(cloudSeedStarted || !cloudChecked || !canEditCC() || !cloudRef || Sync.mode !== 'cloud') return;
+if(cloudSeedStarted || !cloudChecked || !canEditCC() || !cloudRef || Sync.mode !== 'cloud' || !isMaintenanceAdmin()) return;
 cloudSeedStarted = true;
 const ref = cloudRef, initial = clean(getState());
 ref.transaction(current => current || initial, (err, committed, snap) => {
@@ -4379,7 +4407,7 @@ catch(e){ if(!silent) toast('Nu pot salva local', 'err'); }
 if(cloudApplying) return true;
 if(Sync.mode === 'cloud' && fdb){
 if(!cloudChecked){ connectCloud(); return true; }
-return fdb.ref(CLOUD_KEY).set(clean(data)).then(()=>{
+return rfSaveScoped(data).then(()=>{
 if(!silent) toast('Campionat sincronizat în Firebase ✓');
 return true;
 }).catch(e=>{ console.error('Firebase championship write:', e); toast('Salvarea în Firebase a eșuat. Verifică regulile bazei de date.', 'err'); return false; });
