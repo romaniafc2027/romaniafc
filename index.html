@@ -2079,6 +2079,11 @@ body:has(#sidebar.mobile-more-open) #radioDock.header-radio{visibility:hidden!im
   <main>
     <header id="topbar"></header>
     <section id="view"></section>
+    <footer id="rf-copyright" aria-label="Drepturi de autor">
+      <div class="rf-copyright-brand">© <span id="rf-copyright-year">2026</span> România FC</div>
+      <div>Toate drepturile rezervate pentru conținutul original.</div>
+      <div class="rf-copyright-note">Platformă independentă dedicată comunității FC Mobile.</div>
+    </footer>
   </main>
 </div>
 <div id="modal-root"></div>
@@ -6649,5 +6654,14 @@ html[data-theme="light"] #cc-p-supercup .cc-eu-champ[style*="flex-wrap"]{backgro
 #cc-p-supercup .cc-eu-champ[style*="flex-wrap"] .lbl .rf-uefa-logo{display:block!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;flex:none!important;margin:0 auto!important;background-color:transparent!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;box-shadow:none!important;border:0!important;}
 @media(max-width:600px){#cc-p-supercup .cc-eu-champ[style*="flex-wrap"] .lbl .rf-uefa-logo{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;}}
 </style>
+
+<style id="rf-copyright-style">
+#rf-copyright{box-sizing:border-box;max-width:1344px;margin:0 28px 20px;padding:16px 10px 12px;text-align:center;border-top:1px solid var(--border,#344155);color:var(--muted,#aab5c5);font-size:12px;line-height:1.6;overflow-wrap:anywhere;}
+#rf-copyright .rf-copyright-brand{font-size:14px;font-weight:800;letter-spacing:.025em;color:#e5bf62;}
+#rf-copyright .rf-copyright-note{font-size:11px;}
+html[data-theme="light"] #rf-copyright .rf-copyright-brand{color:#805600;}
+@media(max-width:900px){#rf-copyright{margin:0 12px 12px;padding:12px 8px;}}
+</style>
+<script id="rf-copyright-auto-year">document.getElementById('rf-copyright-year').textContent=String(new Date().getFullYear());</script>
 </body>
 </html>
