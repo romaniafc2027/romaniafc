@@ -12,11 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://campionat-romania-fc-37855-default-rtdb.europe-west1.firebasedatabase.app" crossorigin>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2285,11 +2286,11 @@ const t = newTournament('Turneu Interligi FC Mobile');
 addDefaultLeagues(t, count);
 return t;
 }
-let fdb = null, fstorage = null; const duelTimers = {};
+let fdb = null; const duelTimers = {};
 const Sync = {
 mode: 'local', loaded: false, online: false, pending: false, err: '',
 init(){
-try { if (FIREBASE_READY && window.firebase && firebase.initializeApp){ if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); if (!window.__rfAppCheckInitialized) { try { firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6Legk0wuAAAAAKQ8LxK0goVfXUMn2eK5RsbjFH5X'), true); window.__rfAppCheckInitialized = true; } catch (error) { console.error('Firebase App Check initialization failed:', error); } } fdb = firebase.database(); fauth = firebase.auth(); fstorage = firebase.storage(); this.mode = 'cloud'; } }
+try { if (FIREBASE_READY && window.firebase && firebase.initializeApp){ if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); if (!window.__rfAppCheckInitialized) { try { firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6Legk0wuAAAAAKQ8LxK0goVfXUMn2eK5RsbjFH5X'), true); window.__rfAppCheckInitialized = true; } catch (error) { console.error('Firebase App Check initialization failed:', error); } } fdb = firebase.database(); fauth = firebase.auth(); this.mode = 'cloud'; } }
 catch(e){ console.error(e); }
 if (this.mode !== 'cloud') return this.initLocal();
 fauth.onAuthStateChanged(setAuthUser);
@@ -2307,8 +2308,13 @@ render();
 });
 fdb.ref('.info/connected').on('value', s => { this.online = !!s.val(); renderTop(); });
 this.to = setTimeout(() => { if (!this.loaded){ this.err = 'Conexiunea la baza de date durează prea mult. Verifică internetul.'; renderView(); } }, 15000);
-fdb.ref(DB_ROOT).on('value', snap => {
-const v = snap.val();
+const tournamentData = {tournaments:null, activeId:null};
+let tournamentsReady=false, activeReady=false, tournamentFrame=0;
+const refreshTournaments=()=>{
+ if(!tournamentsReady || !activeReady || tournamentFrame) return;
+ tournamentFrame=requestAnimationFrame(()=>{
+ tournamentFrame=0;
+ const v=tournamentData;
 if (!v || !v.tournaments || !Object.keys(v.tournaments).length){
 clearTimeout(this.to); this.err = ''; this.empty = true;
 state.tournaments = []; state.activeId = null; this.loaded = true;
@@ -2319,7 +2325,10 @@ clearTimeout(this.to); this.err = ''; this.empty = false;
 state.tournaments = Object.values(v.tournaments).filter(Boolean).map(normT).sort((a, b) => a.createdAt - b.createdAt);
 state.activeId = v.activeId && v.tournaments[v.activeId] ? v.activeId : state.tournaments[0]?.id;
 this.loaded = true; softRender();
-}, e => this.fail(e));
+ });
+};
+fdb.ref(DB_ROOT+'/tournaments').on('value',snap=>{tournamentData.tournaments=snap.val();tournamentsReady=true;refreshTournaments();},e=>this.fail(e));
+fdb.ref(DB_ROOT+'/activeId').on('value',snap=>{tournamentData.activeId=snap.val();activeReady=true;refreshTournaments();},e=>this.fail(e));
 },
 initLocal(){
 try { const d = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); if (d && d.tournaments?.length){ d.tournaments = d.tournaments.map(normT); state = d; } } catch {}
@@ -2513,13 +2522,13 @@ return (f[key] || defaultLineup(t, lid)).filter(id => valid.has(id));
 };
 function emblem(l, size = 40){
 if (!l) return `<span style="width:${size}px;height:${size}px;display:inline-block"></span>`;
-if (l.emblem) return `<img class="emb" src="${l.emblem}" alt="" style="width:${size}px;height:${size}px">`;
+if (l.emblem) return `<img class="emb" decoding="async" src="${l.emblem}" alt="" style="width:${size}px;height:${size}px">`;
 const ini = esc((l.short || l.name || '?').slice(0, 3).toUpperCase());
 return `<svg class="emb" width="${size}" height="${size}" viewBox="0 0 40 44"><defs><linearGradient id="g${l.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${esc(l.color)}"/><stop offset="1" stop-color="${esc(l.color)}" stop-opacity=".6"/></linearGradient></defs><path d="M20 1.5 L37.5 7.5 V20 C37.5 31.5 30 38.5 20 42.5 C10 38.5 2.5 31.5 2.5 20 V7.5 Z" fill="url(#g${l.id})" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/><text x="20" y="25.5" text-anchor="middle" font-family="system-ui,Arial" font-size="${ini.length > 2 ? 10.5 : 13}" font-weight="900" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="2">${ini}</text></svg>`;
 }
 function avatar(t, p, size = 32){
 if (!p) return '';
-if (p.avatar) return `<img class="av" src="${p.avatar}" alt="" style="width:${size}px;height:${size}px">`;
+if (p.avatar) return `<img class="av" decoding="async" src="${p.avatar}" alt="" style="width:${size}px;height:${size}px">`;
 const l = Lg(t, p.leagueId), ini = esc(p.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
 return `<span class="av" style="width:${size}px;height:${size}px;background:${esc(l?.color || '#475569')};font-size:${Math.round(size * .38)}px">${ini}</span>`;
 }
@@ -2684,7 +2693,7 @@ const countsByPlayer=new Map(names.map(name=>[name,{liga:0,ucl:0,uel:0,supercup:
 history.forEach(record=>{const winners=record&&record.winners;if(!winners)return;Object.keys(labels).forEach(key=>{const winner=String(winners[key]||'').trim().toLocaleLowerCase('ro'),actual=names.find(n=>n.toLocaleLowerCase('ro')===winner);if(actual)countsByPlayer.get(actual)[key]++;});});
 const rows=names.map((name,i)=>{
 const key=CC.playerKey(name),profile=profiles[key]||{},photo=profile.avatarUrl||photos[key]||'',st=stats.find(x=>x.name.toLocaleLowerCase('ro')===name.toLocaleLowerCase('ro'))||{d:0,gf:0},counts=countsByPlayer.get(name),total=Object.values(counts).reduce((a,b)=>a+b,0);
-return `<article class="cc-palmares-row" role="button" tabindex="0" data-profile-player="${esc(name)}" onclick="CC.openPlayerProfile(this.dataset.profilePlayer)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();CC.openPlayerProfile(this.dataset.profilePlayer)}"><div class="cc-palmares-avatar">${photo?`<img src="${photo}" alt="">`:esc(name.slice(0,1).toUpperCase())}</div><div style="min-width:0;flex:1"><div class="cc-pname">${esc(name)}</div></div><span class="muted" style="font-size:11px;font-weight:800">VEZI PROFIL →</span></article>`;
+return `<article class="cc-palmares-row" role="button" tabindex="0" data-profile-player="${esc(name)}" onclick="CC.openPlayerProfile(this.dataset.profilePlayer)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();CC.openPlayerProfile(this.dataset.profilePlayer)}"><div class="cc-palmares-avatar">${photo?`<img loading="lazy" decoding="async" src="${photo}" alt="">`:esc(name.slice(0,1).toUpperCase())}</div><div style="min-width:0;flex:1"><div class="cc-pname">${esc(name)}</div></div><span class="muted" style="font-size:11px;font-weight:800">VEZI PROFIL →</span></article>`;
 }).join('');
 return `<div class="cc-palmares-page"><div class="ph"><div><h2>🏆 Palmares jucători</h2>${CC.identityAllowed()?`<button class="btn primary sm" onclick="CC.manageIdentity()">Redenumește / unifică profiluri</button> <button class="btn danger sm" onclick="CC.manageHiddenPalmares()">Șterge / restaurează jucător</button>`:''}<p class="muted">Deschide profilul unui jucător pentru avatar, fotografie, naționalitate, statistici și trofee.</p></div></div><div class="card cc-palmares-intro"><div><b>${names.length} jucători înregistrați</b><div class="muted" style="font-size:12px">Jucătorii din lot și cei din istoricul competițiilor sunt preluați automat.</div></div><span class="chip">${history.length} înregistrări</span></div>${'<div class="hint" style="margin:10px 0">Apasă pe un jucător pentru a-i deschide profilul.</div>'}<div class="cc-palmares-list">${rows||'<div class="empty">Nu există încă jucători în palmares.</div>'}</div></div>`;
 }
@@ -3880,7 +3889,7 @@ const em = emblems[idx] || defaultEmblem(idx);
 const remoteImg = remotePlayerEmblems[playerKey(name)];
 const displayImg = remoteImg || em.img;
 if (displayImg) {
-return `<img class="cc-emb" src="${displayImg}" alt="" style="width:${size}px;height:${size}px">`;
+return `<img class="cc-emb" decoding="async" src="${displayImg}" alt="" style="width:${size}px;height:${size}px">`;
 }
 const cleanIni = (em.short || name.replace(/[^a-zA-Z0-9ĂÂÎȘȚăâîșț]/g, '').slice(0, 3) || ('J' + (idx + 1))).slice(0, 3).toUpperCase();
 const uidG = 'ccg_' + idx + '_' + size;
@@ -3905,7 +3914,11 @@ const totalMatches = () => nP() * (nP() - 1);
 const playerKey = name => btoa(unescape(encodeURIComponent(String(name || '')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 const ownedPlayerIndex = () => ownedPlayerKey ? players.findIndex(name => playerKey(name) === ownedPlayerKey) : -1;
 const canEditPlayerEmblem = idx => isAdmin() || (auth.signedIn && !auth.checking && ownedPlayerIndex() === idx);
+let boundAccessSignature=null;
 function bindPlayerAccess(){
+const signature=JSON.stringify([Sync.mode,auth.uid,auth.signedIn,auth.checking,isAdmin()]);
+if(Sync.mode==='cloud' && fdb && playerEmblemsRef && playerProfilesRef && boundAccessSignature===signature)return;
+boundAccessSignature=signature;
 if(ownerRef){ ownerRef.off(); ownerRef = null; }
 if(playerEmblemsRef){ playerEmblemsRef.off(); playerEmblemsRef = null; }
 if(playerProfilesRef){ playerProfilesRef.off(); playerProfilesRef = null; }
@@ -4047,7 +4060,7 @@ box.innerHTML = `<details class="cc-player-admin-collapse"><summary><span>Admini
           </div>
           <div class="hint">Acești jucători nu intră în clasament și nu modifică programul. UID-ul asociat le permite să încarce numai fotografia propriului profil.</div>
           <div class="cc-extra-list">${outsideList.length ? outsideList.map(([key,p]) => `<div class="cc-extra-row">
-            ${remotePlayerEmblems[key] ? `<img class="cc-emb" src="${remotePlayerEmblems[key]}" alt="">` : `<span class="cc-emb" style="display:grid;place-items:center;background:var(--panel3);font-size:10px;font-weight:900">${esc(String(p.name).slice(0,2).toUpperCase())}</span>`}
+            ${remotePlayerEmblems[key] ? `<img class="cc-emb" decoding="async" src="${remotePlayerEmblems[key]}" alt="">` : `<span class="cc-emb" style="display:grid;place-items:center;background:var(--panel3);font-size:10px;font-weight:900">${esc(String(p.name).slice(0,2).toUpperCase())}</span>`}
             <div class="name">${esc(p.name)}<div class="uid">UID: ${esc(p.uid || '—')}</div></div>
             <div class="actions"><button type="button" class="btn sm" data-extra-photo="${esc(key)}">Fotografie</button><button type="button" class="btn sm danger" data-extra-remove="${esc(key)}" title="Elimină jucătorul">✕</button></div>
           </div>`).join('') : '<div class="hint">Nu ai adăugat încă jucători din afara campionatului.</div>'}</div>
@@ -4131,7 +4144,7 @@ return;
 if(ownedPlayerKey && ownedExtraPlayer && playerKey(ownedExtraPlayer.name) === ownedPlayerKey){
 const image = remotePlayerEmblems[ownedPlayerKey] || '';
 box.innerHTML = `<b>Profil extern asociat:</b> ${esc(ownedExtraPlayer.name)}. Acest profil nu face parte din campionat, iar tu poți modifica doar fotografia proprie.
-        <div class="cc-extra-profile">${image ? `<img class="cc-emb" src="${image}" alt="Fotografia ta">` : `<span class="cc-emb" style="display:grid;place-items:center;background:var(--panel3);font-size:12px;font-weight:900">${esc(String(ownedExtraPlayer.name).slice(0,2).toUpperCase())}</span>`}
+        <div class="cc-extra-profile">${image ? `<img class="cc-emb" decoding="async" src="${image}" alt="Fotografia ta">` : `<span class="cc-emb" style="display:grid;place-items:center;background:var(--panel3);font-size:12px;font-weight:900">${esc(String(ownedExtraPlayer.name).slice(0,2).toUpperCase())}</span>`}
         <button type="button" class="btn sm primary" id="cc-own-extra-photo">${image ? 'Schimbă fotografia' : 'Încarcă fotografia ta'}</button></div>`;
 document.getElementById('cc-own-extra-photo')?.addEventListener('click', () => editExternalPlayerEmblem(ownedPlayerKey, ownedExtraPlayer.name));
 return;
@@ -4875,7 +4888,7 @@ const flag=(String(profile.nationality||'România').toLocaleLowerCase('ro').incl
 const trophyHtml=Object.keys(wins).map(k=>`<article class="rf-profile-trophy ${wins[k]?'has':''}"><img src="${CC_WINNER_ART[k]}" alt="${k}"><strong>${({liga:'CAMPIONAT ROMÂNIA FC',ucl:'UEFA CHAMPIONS LEAGUE',uel:'UEFA EUROPA LEAGUE',supercup:'SUPERCUPA ROMÂNIA FC'})[k]}</strong><span class="count">${wins[k]} ${wins[k]===1?'TROFEU':'TROFEE'}</span></article>`).join('');
 const seasonHtml=seasons.length?seasons.map((item,i)=>{const d=item.data,comps=d.competitions||{};return `<details class="rf-season-card" ${i===seasons.length-1?'open':''}><summary><span>🏆 Sezonul ${esc(item.season)}</span><small>${d.goals||0} goluri · ${Object.keys(comps).length} competiții</small></summary><div class="rf-season-comps">${Object.keys(comps).length?Object.entries(comps).map(([k,c])=>`<article class="rf-season-comp"><div><b>${esc(c.name)}</b><small>${c.matches||0} meciuri · ${c.goals||0} goluri</small></div><strong>${esc(c.result||'Participare')}</strong></article>`).join(''):'<p class="rf-season-empty">Nu există participări înregistrate în acest sezon.</p>'}</div></details>`;}).join(''):'<div class="rf-season-empty">Nu există încă statistici arhivate pentru acest jucător.</div>';
 const overlay=document.createElement('div'); overlay.className='rf-profile-overlay';
-overlay.innerHTML=`<section class="rf-profile-shell" role="dialog" aria-modal="true" aria-label="Profil ${esc(name)}"><header class="rf-profile-topbar"><div class="rf-profile-brand">⚽ ROMÂNIA<span> FC</span> <small style="color:#71838b;font-weight:700;letter-spacing:.7px"> / PLAYER PROFILE</small></div><button class="rf-profile-close" type="button" aria-label="Închide">×</button></header><div class="rf-profile-hero"><div class="rf-profile-portrait">${photo?`<img src="${photo}" alt="Fotografia lui ${esc(name)}">`:`<span class="rf-profile-initial">${esc(name.slice(0,1).toUpperCase())}</span>`}</div><div class="rf-profile-identity"><div class="rf-profile-eyebrow">ROMÂNIA FC · <span class="rf-profile-role-label">${esc(roleDisplay)}</span></div>${isMaintenanceAdmin()?`<div class="rf-profile-role-control"><span>Statut profil (poți selecta mai multe):</span><div class="rf-profile-role-options">${roleOptions.map(role=>`<label class="rf-profile-role-option"><input type="checkbox" class="rf-profile-role-check" value="${role}" ${savedRoleTitles.includes(role)?'checked':''}>${role==='JUCĂTOR'?'Jucător':role==='ADMIN'?'Admin':role==='ADMINISTRATOR SITE'?'Administrator site':'Lider ligă'}</label>`).join('')}</div></div>`:''}<h2 class="rf-profile-name">${esc(name)}</h2><div class="rf-profile-nationality"><span class="flag">${flag}</span><span>${esc(profile.nationality||'România')}</span></div>${canEdit?'<button type="button" class="rf-profile-edit">✎ Editează fotografia și naționalitatea</button>':''}</div><div class="rf-profile-stats"><div class="rf-profile-stat"><span class="rf-profile-stat-icon">▣</span><div><b>${seasons.reduce((a,x)=>a+(Number(x.data.matches)||0),0)}</b><small>Meciuri</small></div></div><div class="rf-profile-stat"><span class="rf-profile-stat-icon">⚽</span><div><b>${totalGoals}</b><small>Goluri totale</small></div></div><div class="rf-profile-stat"><span class="rf-profile-stat-icon">🏆</span><div><b>${totalTrophies}</b><small>Trofee</small></div></div></div></div><nav class="rf-profile-tabs"><button type="button" class="rf-profile-tab active" data-profile-tab="intro">Prezentare</button><button type="button" class="rf-profile-tab" data-profile-tab="palmares">Palmares</button><button type="button" class="rf-profile-tab" data-profile-tab="stats">Statistici</button></nav><section class="rf-profile-panel" data-profile-panel="intro"><div class="rf-profile-section-head"><div><h3>👤 Despre jucător</h3><p>Prezentare personală · România FC</p></div></div><div class="rf-player-bio">${profile.bio?esc(profile.bio).replace(/\n/g,"<br>"):'Acest jucător nu a adăugat încă o prezentare personală.'}</div>${canEdit?'<button type="button" class="rf-profile-edit rf-profile-edit-bio">✎ Editează prezentarea</button>':''}</section><section class="rf-profile-panel" data-profile-panel="palmares" hidden><div class="rf-profile-section-head"><div><h3>🏆 Dulapul de trofee</h3><p>Palmares & distincții · România FC</p></div><span class="rf-profile-total">${totalTrophies} TROFEE ÎN TOTAL</span></div><div class="rf-profile-trophies">${trophyHtml}</div>${isMaintenanceAdmin()?`<div class="rf-trophy-admin-tools"><div class="rf-trophy-admin-title">Administrare trofee · doar UID mentenanță</div><div class="rf-trophy-admin-grid">${Object.entries({liga:'Campionat',ucl:'Champions League',uel:'Europa League',supercup:'Supercupă'}).map(([key,label])=>`<div class="rf-trophy-admin-row"><span>${label}</span><div><button type="button" class="rf-trophy-add" data-trophy-comp="${key}">＋ Adaugă</button><button type="button" class="rf-trophy-remove" data-trophy-comp="${key}">− Șterge</button></div></div>`).join('')}</div><p>Poți corecta manual trofeele atribuite greșit. Modificarea afectează doar palmaresul, nu rezultatele competiției.</p></div>`:''}</section><section class="rf-profile-panel" data-profile-panel="stats" hidden><div class="rf-profile-section-head"><div><h3>📊 Statistici pe sezoane</h3><p>Rezultate și goluri în toate competițiile</p></div></div><div class="rf-season-list">${seasonHtml}</div></section></section>`;
+overlay.innerHTML=`<section class="rf-profile-shell" role="dialog" aria-modal="true" aria-label="Profil ${esc(name)}"><header class="rf-profile-topbar"><div class="rf-profile-brand">⚽ ROMÂNIA<span> FC</span> <small style="color:#71838b;font-weight:700;letter-spacing:.7px"> / PLAYER PROFILE</small></div><button class="rf-profile-close" type="button" aria-label="Închide">×</button></header><div class="rf-profile-hero"><div class="rf-profile-portrait">${photo?`<img loading="lazy" decoding="async" src="${photo}" alt="Fotografia lui ${esc(name)}">`:`<span class="rf-profile-initial">${esc(name.slice(0,1).toUpperCase())}</span>`}</div><div class="rf-profile-identity"><div class="rf-profile-eyebrow">ROMÂNIA FC · <span class="rf-profile-role-label">${esc(roleDisplay)}</span></div>${isMaintenanceAdmin()?`<div class="rf-profile-role-control"><span>Statut profil (poți selecta mai multe):</span><div class="rf-profile-role-options">${roleOptions.map(role=>`<label class="rf-profile-role-option"><input type="checkbox" class="rf-profile-role-check" value="${role}" ${savedRoleTitles.includes(role)?'checked':''}>${role==='JUCĂTOR'?'Jucător':role==='ADMIN'?'Admin':role==='ADMINISTRATOR SITE'?'Administrator site':'Lider ligă'}</label>`).join('')}</div></div>`:''}<h2 class="rf-profile-name">${esc(name)}</h2><div class="rf-profile-nationality"><span class="flag">${flag}</span><span>${esc(profile.nationality||'România')}</span></div>${canEdit?'<button type="button" class="rf-profile-edit">✎ Editează fotografia și naționalitatea</button>':''}</div><div class="rf-profile-stats"><div class="rf-profile-stat"><span class="rf-profile-stat-icon">▣</span><div><b>${seasons.reduce((a,x)=>a+(Number(x.data.matches)||0),0)}</b><small>Meciuri</small></div></div><div class="rf-profile-stat"><span class="rf-profile-stat-icon">⚽</span><div><b>${totalGoals}</b><small>Goluri totale</small></div></div><div class="rf-profile-stat"><span class="rf-profile-stat-icon">🏆</span><div><b>${totalTrophies}</b><small>Trofee</small></div></div></div></div><nav class="rf-profile-tabs"><button type="button" class="rf-profile-tab active" data-profile-tab="intro">Prezentare</button><button type="button" class="rf-profile-tab" data-profile-tab="palmares">Palmares</button><button type="button" class="rf-profile-tab" data-profile-tab="stats">Statistici</button></nav><section class="rf-profile-panel" data-profile-panel="intro"><div class="rf-profile-section-head"><div><h3>👤 Despre jucător</h3><p>Prezentare personală · România FC</p></div></div><div class="rf-player-bio">${profile.bio?esc(profile.bio).replace(/\n/g,"<br>"):'Acest jucător nu a adăugat încă o prezentare personală.'}</div>${canEdit?'<button type="button" class="rf-profile-edit rf-profile-edit-bio">✎ Editează prezentarea</button>':''}</section><section class="rf-profile-panel" data-profile-panel="palmares" hidden><div class="rf-profile-section-head"><div><h3>🏆 Dulapul de trofee</h3><p>Palmares & distincții · România FC</p></div><span class="rf-profile-total">${totalTrophies} TROFEE ÎN TOTAL</span></div><div class="rf-profile-trophies">${trophyHtml}</div>${isMaintenanceAdmin()?`<div class="rf-trophy-admin-tools"><div class="rf-trophy-admin-title">Administrare trofee · doar UID mentenanță</div><div class="rf-trophy-admin-grid">${Object.entries({liga:'Campionat',ucl:'Champions League',uel:'Europa League',supercup:'Supercupă'}).map(([key,label])=>`<div class="rf-trophy-admin-row"><span>${label}</span><div><button type="button" class="rf-trophy-add" data-trophy-comp="${key}">＋ Adaugă</button><button type="button" class="rf-trophy-remove" data-trophy-comp="${key}">− Șterge</button></div></div>`).join('')}</div><p>Poți corecta manual trofeele atribuite greșit. Modificarea afectează doar palmaresul, nu rezultatele competiției.</p></div>`:''}</section><section class="rf-profile-panel" data-profile-panel="stats" hidden><div class="rf-profile-section-head"><div><h3>📊 Statistici pe sezoane</h3><p>Rezultate și goluri în toate competițiile</p></div></div><div class="rf-season-list">${seasonHtml}</div></section></section>`;
 overlay.querySelector(".rf-profile-shell")?.insertAdjacentHTML("beforeend",rfRadar(name)+rfRecords(name)+motmProfile(name));
 document.body.appendChild(overlay);
 if(isMaintenanceAdmin()){
@@ -5598,7 +5611,7 @@ const strength=.35*ratio(form(sa),form(sb))+.20*ratio(avg(sa.g,sa.p),avg(sb.g,sb
 const draw=Math.round(100*(sa.e+sb.e+2)/(sa.p+sb.p+8)), win=Math.round((100-draw)*strength), loss=100-draw-win;
 const dots=x=>x.form.map(v=>`<span title="${v>0?'Victorie':v===0?'Egal':'Înfrângere'}" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin:2px;background:${v>0?'#22c55e':v===0?'#9ca3af':'#ef4444'}"></span>`).join('');
 const prediction=sa.p>=3&&sb.p>=3&&A!==B?`<div style="display:flex;justify-content:space-around;text-align:center;margin:12px 0">${[[win,'Victorie','#22c55e'],[draw,'Egal','#9ca3af'],[loss,'Înfrângere','#ef4444']].map(([v,t,c])=>`<div><b style="font-size:24px;color:${c}">${v}%</b><br><small>${t}</small></div>`).join('')}</div><div style="display:flex;height:8px;overflow:hidden;border-radius:8px">${[[win,'#22c55e'],[draw,'#9ca3af'],[loss,'#ef4444']].map(([v,c])=>`<span style="width:${v}%;background:${c}"></span>`).join('')}</div>`:'<p>Insuficiente rezultate: minimum 3 meciuri pentru fiecare jucător.</p>';
-function arenaBadge(n){const img=remotePlayerEmblems[playerKey(n)];const idx=players.findIndex(p=>norm(p)===n);return img?`<img class="rf-duel-emblem" src="${esc(img)}" alt="">`:idx>=0?playerEmblem(idx,24):`<span class="rf-duel-fallback">${esc(String(n||'?').replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase())}</span>`;}
+function arenaBadge(n){const img=remotePlayerEmblems[playerKey(n)];const idx=players.findIndex(p=>norm(p)===n);return img?`<img class="rf-duel-emblem" decoding="async" src="${esc(img)}" alt="">`:idx>=0?playerEmblem(idx,24):`<span class="rf-duel-fallback">${esc(String(n||'?').replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase())}</span>`;}
 const records=names.map(n=>{let v=0,g=0,c=0,p=0,st=0,best=0,last=null;matches.filter(m=>m.home===n||m.away===n).forEach(m=>{if(last!==m.season)st=0;last=m.season;const [x,y]=m.home===n?m.score:[m.score[1],m.score[0]];p++;g+=x;c+=y;if(x>y){v++;best=Math.max(best,++st)}else st=0;});return {n,v,g,c,p,best,t:combinedTrophies().filter(r=>Number(String(r.season).replace(/^sezon(?:ul)?\s*/i,''))===selectedNumber).filter(r=>Object.values(r.winners||{}).some(x=>norm(x)===n)).length};});
 const leader=(k,rate=false)=>{const a=records.filter(r=>rate?r.p>0:r[k]>0).sort((a,b)=>rate?a.c/a.p-b.c/b.p:b[k]-a[k])[0];return a?`${esc(a.n)} · ${rate?(a.c/a.p).toFixed(2):a[k]}`:'—';};
 const current=selected;
