@@ -2287,6 +2287,24 @@ addDefaultLeagues(t, count);
 return t;
 }
 let fdb = null; const duelTimers = {};
+const siteDefaults={topTitle:'Arena FC MOBILE',topSub:'Turnee interligi',topLogo:'',heroLabel:'ARENA FC MOBILE',heroTitle:'România FC',heroMessage:'Bine ați venit, membri România FC!',heroLogo:''};
+let siteBrand={...siteDefaults};
+const brandFields=[['topTitle','Titlu antet',80],['topSub','Subtitlu antet',120],['topLogo','Siglă antet',0],['heroLabel','Text superior',80],['heroTitle','Titlu bun venit',80],['heroMessage','Mesaj bun venit',200],['heroLogo','Siglă bun venit',0]];
+function brandImage(v){return typeof v==='string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<180000?v:'';}
+function brandImg(v){return `<img src="${esc(v)}" alt="Siglă" style="width:100%;height:100%;object-fit:contain;border-radius:inherit">`;}
+function brandHero(b){return `<header class="rf-home-hero"><div class="romania-fc-emblem">${brandImg(b.heroLogo||'./icons/romania-fc-emblem.png')}</div><div style="min-width:0;overflow-wrap:anywhere"><small>${esc(b.heroLabel)}</small><h2>${esc(b.heroTitle)}</h2><p>${esc(b.heroMessage)}</p></div></header>`;}
+function brandButton(){return isMaintenanceAdmin()?`<button type="button" class="btn sm" onclick="window.rfBrandEdit()">${ic('cog',15)} Personalizare site</button>`:'';}
+window.rfBrandEdit=function(){
+ if(!isMaintenanceAdmin()||!fdb)return;
+ let draft={...siteBrand};
+ modal('Personalizare site',`<div id="rf-brand-preview"></div><p class="muted">Editează textele și siglele. Imaginile sunt redimensionate automat.</p>${brandFields.map(([k,label,max])=>`<div class="fg"><label>${label}</label>${max?`<input data-brand="${k}" maxlength="${max}" value="${esc(draft[k])}">`:`<input type="file" accept="image/png,image/jpeg,image/webp" data-brand-file="${k}"><button type="button" class="btn sm" data-brand-clear="${k}">Siglă originală</button>`}</div>`).join('')}<button type="button" class="btn" id="rf-brand-reset">Revino la original</button><p id="rf-brand-status" role="status"></p>`,{wide:true,onSubmit:async()=>{if(!isMaintenanceAdmin())return false;try{await fdb.ref(`${DB_ROOT}/siteBrand`).set(draft);return true;}catch(e){document.getElementById('rf-brand-status').textContent='Salvarea a eșuat: '+e.message;return false;}}});
+ const form=document.getElementById('mform'); let pending=0; const preview=()=>{form.querySelector('#rf-brand-preview').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:10px"><div class="mlogo">${draft.topLogo?brandImg(draft.topLogo):ic('ball')}</div><div><b>${esc(draft.topTitle)}</b><div class="muted">${esc(draft.topSub)}</div></div></div>${brandHero(draft)}`;};
+ form.querySelectorAll('[data-brand]').forEach(el=>el.oninput=()=>{draft[el.dataset.brand]=el.value;preview();});
+ form.querySelectorAll('[data-brand-clear]').forEach(el=>el.onclick=()=>{draft[el.dataset.brandClear]='';preview();});
+ form.querySelectorAll('[data-brand-file]').forEach(el=>el.onchange=async()=>{const file=el.files[0];if(!file)return;const submit=form.querySelector('[type=submit]');pending++;submit.disabled=true;try{const bitmap=await createImageBitmap(file);const c=document.createElement('canvas');const scale=Math.min(1,256/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();const v=brandImage(c.toDataURL('image/webp',.85));if(!v)throw Error('Imagine prea mare');draft[el.dataset.brandFile]=v;preview();}catch(e){form.querySelector('#rf-brand-status').textContent='Imaginea nu a putut fi încărcată.';}finally{pending--;submit.disabled=!!pending;}});
+ form.querySelector('#rf-brand-reset').onclick=()=>{draft={...siteDefaults};form.querySelectorAll('[data-brand]').forEach(el=>el.value=draft[el.dataset.brand]);form.querySelectorAll('[data-brand-file]').forEach(el=>el.value='');preview();};preview();
+};
+
 const Sync = {
 mode: 'local', loaded: false, online: false, pending: false, err: '',
 init(){
@@ -2294,6 +2312,7 @@ try { if (FIREBASE_READY && window.firebase && firebase.initializeApp){ if (!fir
 catch(e){ console.error(e); }
 if (this.mode !== 'cloud') return this.initLocal();
 fauth.onAuthStateChanged(setAuthUser);
+fdb.ref(`${DB_ROOT}/siteBrand`).on('value',snap=>{const v=snap.val()||{};siteBrand={...siteDefaults};for(const [k,label,max] of brandFields){if(typeof v[k]==='string')siteBrand[k]=max?v[k].slice(0,max):brandImage(v[k]);}renderTop();if(ui.view==='dashboard'||ui.view==='settings')render();});
 maintenanceRef = fdb.ref(`${DB_ROOT}/maintenance`);
 maintenanceRef.on('value', snap => {
 const value = snap.val() || {};
@@ -2638,7 +2657,7 @@ window.matchMedia('(max-width:860px)').addEventListener('change', () => { if(rad
 function renderTop(){
 const t = T();
 const st = Sync.mode !== 'cloud' ? ['local', 'Local'] : !Sync.loaded ? ['wait', 'Se conectează'] : Sync.online ? ['ok', 'Live'] : ['off', 'Offline'];
-$('#topbar').innerHTML = `<button type="button" class="mobile-menu-btn" aria-label="Deschide meniul" title="Meniu">${ic('menu',18)}</button><div class="mlogo">${ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || 'Arena FC MOBILE')} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : 'Turnee interligi'}</div></div>
+$('#topbar').innerHTML = `<button type="button" class="mobile-menu-btn" aria-label="Deschide meniul" title="Meniu">${ic('menu',18)}</button><div class="mlogo">${siteBrand.topLogo?brandImg(siteBrand.topLogo):ic('ball')}</div><div class="ttl clickable" data-act="go" data-v="tournaments" title="Toate turneele"><h1>${esc(t?.name || siteBrand.topTitle)} <span class="tchev">${ic('chev', 14)}</span></h1><div class="sub">${t ? `${isFinished(t) ? 'Încheiat · ' : ''}Sezon ${esc(t.season)} · ${t.leagues.length} ligi · ${t.players.length} jucători` : esc(siteBrand.topSub)}</div></div>
     <div class="sp"></div><button type="button" class="theme-btn" data-act="toggleTheme" title="Comută între versiunea de zi și versiunea de noapte"><span class="ticon" id="themeIcon">${currentTheme() === 'light' ? '🌙' : '☀️'}</span><span class="tlbl" id="themeLabel">${currentTheme() === 'light' ? 'Noapte' : 'Zi'}</span></button><span class="live ${st[0]}" title="${Sync.mode === 'cloud' ? 'Starea conexiunii la baza de date' : 'Fără bază de date'}"><i></i><span class="btxt">${st[1]}</span></span>
     ${isMaintenanceAdmin() ? `<button type="button" class="btn sm" data-act="maintenanceToggle" title="Închide temporar site-ul pentru vizitatori">${ic('wrench',15)}<span>Mentenanță</span></button>` : ''}
     ${auth.signedIn || isAdmin() ? `<button class="rolechip ${auth.role}" data-act="account" title="Cont">${ic(isAdmin() ? 'shield' : 'users', 15)}<span>${auth.checking ? 'Se verifică…' : esc(auth.name || (auth.email || '').split('@')[0] || (isAdmin() ? 'Admin' : 'Jucător'))}</span></button>`
@@ -2658,6 +2677,7 @@ return;
 }
 if (ui.view === 'community') { v.innerHTML = `<div class="cc-wrap"><div class="ph"><div><h2>${ic('users')} Arena comunității</h2><p>România FC · Performanță, rivalitate și comunitate</p></div></div><div id="rf-arena-community"></div></div>`; CC.mountCommunity(); return; }
 if (!t){
+if (ui.view === 'settings' && isMaintenanceAdmin()){v.innerHTML=`<div class="card"><h3>Personalizare site</h3>${brandButton()}</div>`;return;}
 if (ui.view === 'tournaments') { v.innerHTML = vTournaments(null); return; }
 if (ui.view === 'cupa') { v.innerHTML = vCampionatCupa(); mountCampionatCupa(); return; }
 if (ui.view === 'palmares') { v.innerHTML = vPalmares(null); return; }
@@ -2713,7 +2733,7 @@ return [
 }
 function vDashboard(t){
 const cards=[['cupa','medalStar','Campionat','Clasamente, rezultate · UCL, UEL și Supercupa','#eac15b'],['community','users','Arena comunității','Performanțe, rivalități și statistici','#68b6ff'],['palmares','award','Palmares','Profiluri, trofee și distincții','#f18c61'],['tournaments','trophy','Turnee Inter Ligi',t?'Competiții contra altor ligi':'Competiții contra altor ligi · niciun turneu selectat','#c29bff']];
-return `<div class="rf-home-premium"><header class="rf-home-hero"><div class="romania-fc-emblem"><img src="./icons/romania-fc-emblem.png" alt="Emblema România FC"></div><div><small>ARENA FC MOBILE</small><h2>România FC</h2><p>Bine ați venit, membri România FC!</p></div></header><div class="rf-home-heading"><h3>Explorează comunitatea</h3><p>Competiție, performanță și fair-play.</p></div><div class="rf-home-grid">${cards.map(([view,icon,title,desc,color])=>`<button type="button" class="rf-premium-card" style="--category-color:${color}" data-act="go" data-v="${view}"><span class="rf-premium-icon">${ic(icon,25)}</span><span class="rf-premium-copy"><strong>${title}</strong><small>${desc}</small></span><span class="rf-premium-arrow">${ic('chev',18)}</span></button>`).join('')}</div>${t && !isPublished(t) && isAdmin()?`<div class="rf-home-note">${ic('shield',16)}<span>Turneu Inter Ligi în pregătire.</span><button class="btn sm" data-act="go" data-v="create">Continuă pregătirea</button></div>`:!t?`<div class="rf-home-note">${ic('trophy',16)}<span>Momentan nu există un turneu Inter Ligi selectat.</span></div>`:''}</div>`;
+return `<div class="rf-home-premium">${brandHero(siteBrand)}${brandButton()}<div class="rf-home-heading"><h3>Explorează comunitatea</h3><p>Competiție, performanță și fair-play.</p></div><div class="rf-home-grid">${cards.map(([view,icon,title,desc,color])=>`<button type="button" class="rf-premium-card" style="--category-color:${color}" data-act="go" data-v="${view}"><span class="rf-premium-icon">${ic(icon,25)}</span><span class="rf-premium-copy"><strong>${title}</strong><small>${desc}</small></span><span class="rf-premium-arrow">${ic('chev',18)}</span></button>`).join('')}</div>${t && !isPublished(t) && isAdmin()?`<div class="rf-home-note">${ic('shield',16)}<span>Turneu Inter Ligi în pregătire.</span><button class="btn sm" data-act="go" data-v="create">Continuă pregătirea</button></div>`:!t?`<div class="rf-home-note">${ic('trophy',16)}<span>Momentan nu există un turneu Inter Ligi selectat.</span></div>`:''}</div>`;
 }
 function vCreateTournament(t){
 const steps = setupSteps(t);
@@ -2980,7 +3000,7 @@ return `<div class="ph"><div><h2>Setări turneu</h2><p>Toate valorile se pot mod
       <p class="muted" style="margin-top:0">${Sync.mode === 'cloud' ? `Datele sunt în Firebase (nodul <code>${DB_ROOT}</code>) și se sincronizează live pe toate dispozitivele. Fă din când în când un backup JSON.` : 'Aplicația rulează în mod local (fără conexiune la Firebase). Datele rămân doar în acest browser.'}</p>
       <div class="row"><button class="btn" data-act="exportJSON">${ic('down')}Descarcă backup</button><button class="btn" data-act="importJSON">${ic('up')}Restaurează din backup</button><button class="btn" data-act="showAudit">${ic('list')}Jurnal modificări</button></div>
       <div class="row" style="margin-top:12px"><button class="btn danger adm" data-act="resetResults">${ic('undo')}Șterge rezultatele</button><button class="btn danger adm" data-act="resetApp">${ic('trash')}Resetează tot</button></div></div>
-    <div class="card"><h3>${ic('lock')}Acces & roluri</h3>
+    ${isMaintenanceAdmin()?`<div class="card"><h3>Personalizare site</h3>${brandButton()}</div>`:''}<div class="card"><h3>${ic('lock')}Acces & roluri</h3>
       <div class="list">
         <div class="li"><span class="rolechip admin">${ic('shield', 14)}<span>Administrator</span></span><div class="sp muted" style="font-size:12.5px">Cont personal (email + parolă). Tot: ligi, jucători, program, perechi, scoruri, setări, turnee, backup.</div></div>
         <div class="li"><span class="rolechip viewer">${ic('users', 14)}<span>Vizitator</span></span><div class="sp muted" style="font-size:12.5px">Fără cont: vede programul, rezultatele, clasamentul, statisticile și poate face capturi.</div></div>
