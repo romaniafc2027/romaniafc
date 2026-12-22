@@ -4711,8 +4711,8 @@ if(gDone){resolved('ucl_semi1_tur',gA[0]?.pid,gB[1]?.pid);resolved('ucl_semi1_re
 const ug=getEuGroups('ucl'),uA=ug?euGroupTable('ucl','A',ug.A):[],uB=ug?euGroupTable('ucl','B',ug.B):[];
 const uDone=!!ug&&euGroupComplete('ucl','A')&&euGroupComplete('ucl','B');
 const p1h=uDone?uA[2]?.pid:null,p1a=gDone?gB[1]?.pid:null,p2h=uDone?uB[2]?.pid:null,p2a=gDone?gA[1]?.pid:null;
-resolved('uel_playoff1',p1h,p1a);resolved('uel_playoff2',p2h,p2a);
-const pw1=euResolveKnockout('uel','uel_playoff1',p1h,p1a),pw2=euResolveKnockout('uel','uel_playoff2',p2h,p2a);
+if(euHasPlayoff()){resolved('uel_playoff1',p1h,p1a);resolved('uel_playoff2',p2h,p2a);}
+const pw1=euHasPlayoff()?euResolveKnockout('uel','uel_playoff1',p1h,p1a):p2a,pw2=euHasPlayoff()?euResolveKnockout('uel','uel_playoff2',p2h,p2a):p1a;
 if(gDone&&pw1!=null&&pw2!=null){resolved('uel_semi1_tur',gA[0]?.pid,pw2);resolved('uel_semi1_retur',pw2,gA[0]?.pid);resolved('uel_semi2_tur',gB[0]?.pid,pw1);resolved('uel_semi2_retur',pw1,gB[0]?.pid);const sw1=euResolveSemi('uel','uel_semi1',gA[0]?.pid,pw2),sw2=euResolveSemi('uel','uel_semi2',gB[0]?.pid,pw1);resolved('uel_final',sw1,sw2);}
 }
 }
@@ -4743,7 +4743,7 @@ if(comp==='ucl'){
 const a=euGroupTable('ucl','A',groups.A),b=euGroupTable('ucl','B',groups.B),w1=euResolveSemi('ucl','ucl_semi1',a[0]?.pid,b[1]?.pid),w2=euResolveSemi('ucl','ucl_semi2',b[0]?.pid,a[1]?.pid),fw=euResolveKnockout('ucl','ucl_final',w1,w2);
 if(pid===fw)return 'Câștigător Champions League';if(pid===w1||pid===w2)return 'Finalist Champions League';
 }else{
-const ug=getEuGroups('ucl'),ua=ug?euGroupTable('ucl','A',ug.A):[],ub=ug?euGroupTable('ucl','B',ug.B):[],p1=euResolveKnockout('uel','uel_playoff1',ua[2]?.pid,tableAt('uel','B',groups)?.[1]?.pid),p2=euResolveKnockout('uel','uel_playoff2',ub[2]?.pid,tableAt('uel','A',groups)?.[1]?.pid);
+const ug=getEuGroups('ucl'),ua=ug?euGroupTable('ucl','A',ug.A):[],ub=ug?euGroupTable('ucl','B',ug.B):[],p1=euHasPlayoff()?euResolveKnockout('uel','uel_playoff1',ua[2]?.pid,tableAt('uel','B',groups)?.[1]?.pid):tableAt('uel','A',groups)?.[1]?.pid,p2=euHasPlayoff()?euResolveKnockout('uel','uel_playoff2',ub[2]?.pid,tableAt('uel','A',groups)?.[1]?.pid):tableAt('uel','B',groups)?.[1]?.pid;
 const w1=euResolveSemi('uel','uel_semi1',euGroupTable('uel','A',groups.A)[0]?.pid,p2),w2=euResolveSemi('uel','uel_semi2',euGroupTable('uel','B',groups.B)[0]?.pid,p1),fw=euResolveKnockout('uel','uel_final',w1,w2);
 if(pid===fw)return 'Câștigător Europa League';if(pid===w1||pid===w2)return 'Finalist Europa League';
 }
@@ -4751,10 +4751,10 @@ if(pid===fw)return 'Câștigător Europa League';if(pid===w1||pid===w2)return 'F
 if(!done)return `Grupa ${group} · în desfășurare`;
 if(comp==='ucl'){
 if(pos<=2){const a=euGroupTable('ucl','A',groups.A),b=euGroupTable('ucl','B',groups.B),pair1=[a[0]?.pid,b[1]?.pid],pair2=[b[0]?.pid,a[1]?.pid],semi1=euResolveSemi('ucl','ucl_semi1',pair1[0],pair1[1]),semi2=euResolveSemi('ucl','ucl_semi2',pair2[0],pair2[1]);if(pid===semi1||pid===semi2)return 'Calificat în finala UCL';if((ucl.ucl_semi1_tur&&ucl.ucl_semi1_tur.h!=null&&ucl.ucl_semi1_retur&&ucl.ucl_semi1_retur.h!=null&&pair1.includes(pid))||(ucl.ucl_semi2_tur&&ucl.ucl_semi2_tur.h!=null&&ucl.ucl_semi2_retur&&ucl.ucl_semi2_retur.h!=null&&pair2.includes(pid)))return 'Eliminat în semifinalele UCL';return 'Calificat în semifinalele UCL';}
-return `Grupa ${group} · locul ${pos}${pos===3?' · baraj UEL':' · eliminat'}`;
+return `Grupa ${group} · locul ${pos}${pos===3&&euHasPlayoff()?' · baraj UEL':' · eliminat'}`;
 }
 if(pos===1)return 'Calificat direct în semifinalele UEL';
-if(pos===2)return euSlots()[0]===4?'Calificat în semifinalele UEL':'Baraj UEL';
+if(pos===2)return !euHasPlayoff()?'Calificat în semifinalele UEL':'Baraj UEL';
 return `Grupa ${group} · locul ${pos} · eliminat`;
 }
 function tableAt(comp,g,groups){return groups?euGroupTable(comp,g,groups[g]):[];}
@@ -5081,10 +5081,10 @@ if(comp==='ucl'){
 semi1Home=a[0]?.pid??null; semi1Away=b[1]?.pid??null;
 semi2Home=b[0]?.pid??null; semi2Away=a[1]?.pid??null;
 }else{
-const ug=getEuGroups('ucl'); if(!ug || !euGroupComplete('ucl','A') || !euGroupComplete('ucl','B')) return null;
+const ug=getEuGroups('ucl'); if(euHasPlayoff()&&(!ug || !euGroupComplete('ucl','A') || !euGroupComplete('ucl','B'))) return null;
 const ua=euGroupTable('ucl','A',ug.A), ub=euGroupTable('ucl','B',ug.B);
-const p1=euResolveKnockout('uel','uel_playoff1',ua[2]?.pid??null,b[1]?.pid??null);
-const p2=euResolveKnockout('uel','uel_playoff2',ub[2]?.pid??null,a[1]?.pid??null);
+const p1=euHasPlayoff()?euResolveKnockout('uel','uel_playoff1',ua[2]?.pid??null,b[1]?.pid??null):a[1]?.pid;
+const p2=euHasPlayoff()?euResolveKnockout('uel','uel_playoff2',ub[2]?.pid??null,a[1]?.pid??null):b[1]?.pid;
 if(p1==null||p2==null) return null;
 semi1Home=a[0]?.pid??null; semi1Away=p2;
 semi2Home=b[0]?.pid??null; semi2Away=p1;
@@ -5604,7 +5604,7 @@ const pick=(comp,g,i)=>done[comp][g]?tables[comp][g][i]:null;
 function single(comp,id,h,v,label){const m=cd[comp]?.[id];if(h==null||v==null||!valid(m))return null;add(comp,h,v,m,label);return +m.h>+m.a?h:+m.h<+m.a?v:m.ph!=null&&m.pa!=null&&+m.ph!==+m.pa?(+m.ph>+m.pa?h:v):null;}
 function semi(comp,i,h,v){const id=comp+'_semi'+i, m=cd[comp]?.[id+'_tur'], n=cd[comp]?.[id+'_retur'];if(h==null||v==null)return null;add(comp,h,v,m,'Semifinala '+i+' · Tur');add(comp,v,h,n,'Semifinala '+i+' · Retur');if(!valid(m)||!valid(n))return null;const x=+m.h + +n.a,y=+m.a + +n.h;return x>y?h:x<y?v:n.ph!=null&&n.pa!=null&&+n.ph!==+n.pa?(+n.ph>+n.pa?h:v):null;}
 const u1=semi('ucl',1,pick('ucl','A',0),pick('ucl','B',1)),u2=semi('ucl',2,pick('ucl','B',0),pick('ucl','A',1));single('ucl','ucl_final',u1,u2,'Finala');
-const p1=slots[0]===4?pick('uel','B',1):single('uel','uel_playoff1',pick('ucl','A',2),pick('uel','B',1),'Baraj 1'),p2=slots[0]===4?pick('uel','A',1):single('uel','uel_playoff2',pick('ucl','B',2),pick('uel','A',1),'Baraj 2');const e1=semi('uel',1,pick('uel','A',0),p2),e2=semi('uel',2,pick('uel','B',0),p1);single('uel','uel_final',e1,e2,'Finala');const sc=cd.supercup; if(sc)add('supercup',sc.homePid,sc.awayPid,sc,'Finala');return out;
+const p1=!euHasPlayoff(ps.length)?pick('uel','A',1):single('uel','uel_playoff1',pick('ucl','A',2),pick('uel','B',1),'Baraj 1'),p2=!euHasPlayoff(ps.length)?pick('uel','B',1):single('uel','uel_playoff2',pick('ucl','B',2),pick('uel','A',1),'Baraj 2');const e1=semi('uel',1,pick('uel','A',0),p2),e2=semi('uel',2,pick('uel','B',0),p1);single('uel','uel_final',e1,e2,'Finala');const sc=cd.supercup; if(sc)add('supercup',sc.homePid,sc.awayPid,sc,'Finala');return out;
 }
 const motmComp=c=>c==='ucl'?'Champions League':c==='uel'?'Europa League':c||'Campionat';
 function motmInter(){return state.tournaments.filter(t=>isAdmin()||isPublished(t)).flatMap(t=>(t.fixtures||[]).flatMap(f=>(f.duels||[]).filter(d=>!d.forfeit).flatMap(d=>(d.games||[]).flatMap((g,i)=>{const h=Pl(t,d.homePid)?.name,a=Pl(t,d.awayPid)?.name;return h&&a&&g.h!=null&&g.a!=null?[{home:h,away:a,score:[+g.h,+g.a],season:t.id,round:d.id+'-'+i,competition:'Inter Ligi'}]:[]}))));}
@@ -5990,6 +5990,7 @@ if(n<10)return [0,0];
 const total=Math.min(16,2*Math.floor((n-2)/2));
 const a=Math.min(8,2*Math.ceil(total/4));return [a,total-a];
 }
+function euHasPlayoff(n=players.length){return euSlots(n)[0]>=8;}
 function getEuParticipants(comp){
 const ranked = computeTable().map(r => r.i);
 const [a,b]=euSlots(ranked.length); return comp==='ucl'?ranked.slice(0,a):ranked.slice(a,a+b);
@@ -6102,7 +6103,7 @@ round.every((_, mi) => { const m = store[euGroupMatchId(comp, group, ri, mi)]; r
 );
 }
 function euResolveKnockout(comp, id, home, away){
-if(comp==='uel' && /^uel_playoff[12]$/.test(id) && euSlots()[0]===4)return away??null;
+if(comp==='uel' && /^uel_playoff[12]$/.test(id) && !euHasPlayoff())return null;
 if (home == null || away == null) return null;
 const store = comp === 'ucl' ? ucl : uel;
 const m = store[id];
@@ -6185,14 +6186,18 @@ return `<div class="cc-tie ${id.includes("final")?"rf-gala":""} ${live ? '' : 'p
       ${winner != null?'<div class="cc-match-status">✓ Meci încheiat</div>':''}${live&&m.h!=null&&m.a!=null?motmCard({home:nameH,away:nameA,score:[m.h,m.a],season:currentSeason,competition:comp,round:id.includes('playoff')?'Baraj '+id.slice(-1):'Finala'}):''}
     </div>`;
 }
+function euQualificationLegend(comp,n){
+const playoff=euHasPlayoff(), direct=comp==='ucl'||!playoff?2:1, last=direct+(playoff?1:0), label=comp.toUpperCase();
+return `<span class="cc-eu-legend-item qualify">🟩 ${direct===2?'Locurile 1–2':'Locul 1'} – semifinale ${label}</span>`+(playoff?`<span class="cc-eu-legend-item" style="background:rgba(225,166,35,.14);color:#e1a623">🟨 Locul ${direct+1} – ${comp==='ucl'?'baraj UEL':'baraj cu UCL'}</span>`:'')+(n>last?`<span class="cc-eu-legend-item out">🟥 ${n===last+1?'Locul '+n+' – eliminat':'Locurile '+(last+1)+'–'+n+' – eliminate'}</span>`:'');
+}
 function euGroupHTML(comp, group, ids, enabled){
 const store = comp === 'ucl' ? ucl : uel;
 const rounds = euGroupRounds(ids);
 const table = euGroupTable(comp, group, ids);
 const allDone = euGroupComplete(comp, group);
 const rows = table.map((r, i) => {
-const qualified = comp === 'ucl' || euSlots()[0]===4 ? i < 2 : i === 0;
-const playoff = euSlots()[0]>4 && (comp === 'ucl' ? i === 2 : i === 1);
+const qualified = comp === 'ucl' || !euHasPlayoff() ? i < 2 : i === 0;
+const playoff = euHasPlayoff() && (comp === 'ucl' ? i === 2 : i === 1);
 const zone = qualified ? 'cc-eu-qualified' : playoff ? 'cc-eu-playoff' : 'cc-eu-eliminated';
 return `<tr class="${zone}">
         <td class="cc-pos">${i+1}</td><td class="cc-name"><span class="cc-pl-cell">${playerEmblem(r.pid,20)}<span class="rf-form-name"><span class="cc-player-name">${esc(euPlayerName(comp,r.pid))}</span>${recentFormHtml(r.form)}</span></span></td>
@@ -6221,7 +6226,7 @@ return `<section class="cc-stage-pair cc-round-stack cc-stage-combined cc-collap
         <div class="cc-stage-content">${matches}</div></section>`;
 }).join('');
 return `<div class="cc-eu-group"><div class="cc-stage-t">GRUPA ${group}<span class="fill"></span><span class="cc-leg">${allDone?'COMPLETĂ':'ÎN DESFĂȘURARE'}</span></div>
-      <div class="cc-card cc-standings-card"><h3>🏆 Clasament – Grupa ${group}</h3><div class="cc-eu-legend">${comp==='ucl'?'<span class="cc-eu-legend-item qualify">🟩 Locurile 1–2 – semifinale UCL</span><span class="cc-eu-legend-item" style="background:rgba(225,166,35,.14);color:#e1a623">🟨 Locul 3 – baraj UEL</span><span class="cc-eu-legend-item out">🟥 Locul 4 – eliminat</span>':'<span class="cc-eu-legend-item qualify">🟩 Locul 1 – semifinală UEL</span><span class="cc-eu-legend-item" style="background:rgba(225,166,35,.14);color:#e1a623">🟨 Locul 2 – baraj cu UCL</span><span class="cc-eu-legend-item out">🟥 Locurile 3–4 – eliminate</span>'}</div><div class="tw"><table class="cc-tbl"><thead><tr><th>#</th><th>Jucător</th><th>MJ</th><th>V</th><th>E</th><th>Î</th><th>GM:GP</th><th>GD</th><th>PCT</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="cc-card cc-standings-card"><h3>🏆 Clasament – Grupa ${group}</h3><div class="cc-eu-legend">${euQualificationLegend(comp,ids.length)}</div><div class="tw"><table class="cc-tbl"><thead><tr><th>#</th><th>Jucător</th><th>MJ</th><th>V</th><th>E</th><th>Î</th><th>GM:GP</th><th>GD</th><th>PCT</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <div class="cc-card"><h3>📅 Meciuri – Grupa ${group}</h3><div class="cc-eu-rounds">${stages}</div></div></div>`;
 }
 function buildEuBracket(comp){
@@ -6337,7 +6342,7 @@ const enoughPlayers=euSlots()[0]>=4, enabled=finished&&enoughPlayers&&euStart[co
 seedsEl.innerHTML=entrants.length?entrants.map((pid,idx)=>`<span class="cc-eu-seed"><b>${idx+1}.</b> ${esc(euPlayerName(comp,pid))}</span>`).join(''):'';
 statusEl.innerHTML=`<div class="cc-eu-banner ${enabled?'ready':''} ${!isUcl?'uel':''}">
       <div><b>${title}</b> · ${isUcl?`Locurile 1–${euSlots()[0]}`:`Locurile ${euSlots()[0]+1}–${euSlots().reduce((a,b)=>a+b,0)}`}  din campionat
-        <div class="muted" style="font-size:12px;margin-top:2px">${!enoughPlayers?'Sunt necesari minimum 10 jucători în campionat pentru calificarea în competițiile europene.':!finished?`Calificarea se stabilește după ultima etapă (${playedCount()}/${totalMatches()} meciuri jucate). Rezultatele europene sunt blocate până atunci.`:euStart[comp]===false?'Calificare confirmată · competiția este pusă în așteptare de administrator.':isUcl?'participanți în Grupa A și B · primele 2 merg în semifinalele UCL · locul 3 intră în barajul pentru Europa League.':'participanți în Grupa A și B · locul 1 merge direct în semifinalele UEL · locul 2 joacă baraj cu locul 3 din UCL.'}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">${!enoughPlayers?'Sunt necesari minimum 10 jucători în campionat pentru calificarea în competițiile europene.':!finished?`Calificarea se stabilește după ultima etapă (${playedCount()}/${totalMatches()} meciuri jucate). Rezultatele europene sunt blocate până atunci.`:euStart[comp]===false?'Calificare confirmată · competiția este pusă în așteptare de administrator.':!euHasPlayoff()?'participanți în Grupa A și B · primele 2 locuri din fiecare grupă merg direct în semifinale.':isUcl?'participanți în Grupa A și B · primele 2 merg în semifinalele UCL · locul 3 intră în barajul pentru Europa League.':'participanți în Grupa A și B · locul 1 merge direct în semifinalele UEL · locul 2 joacă baraj cu locul 3 din UCL.'}</div>
       </div><div class="row" style="gap:6px;flex-wrap:wrap">
         <button type="button" class="btn sm primary adm" onclick="CC.euRoster('${comp}')">👥 Gestionează jucătorii</button>
         <button type="button" class="btn sm adm" onclick="CC.euStart('${comp}',true)">▶ Start / Reia</button>
@@ -6368,27 +6373,27 @@ const uclDone=!!uclGroups&&euGroupComplete('ucl','A')&&euGroupComplete('ucl','B'
 const playoff1Home=uclDone?uclA[2]?.pid:null, playoff1Away=euGroupComplete('uel','B')?groupB[1]?.pid:null;
 const playoff2Home=uclDone?uclB[2]?.pid:null, playoff2Away=euGroupComplete('uel','A')?groupA[1]?.pid:null;
 const playoffsReady=enabled&&uclDone&&groupsDone;
-const playoff1Winner=euResolveKnockout('uel','uel_playoff1',playoff1Home,playoff1Away);
-const playoff2Winner=euResolveKnockout('uel','uel_playoff2',playoff2Home,playoff2Away);
+const playoff1Winner=euHasPlayoff()?euResolveKnockout('uel','uel_playoff1',playoff1Home,playoff1Away):groupsDone?groupA[1]?.pid:null;
+const playoff2Winner=euHasPlayoff()?euResolveKnockout('uel','uel_playoff2',playoff2Home,playoff2Away):groupsDone?groupB[1]?.pid:null;
 semi1Home=groupsDone?groupA[0]?.pid:null; semi1Away=playoff2Winner;
 semi2Home=groupsDone?groupB[0]?.pid:null; semi2Away=playoff1Winner;
 const playoffsDone=playoff1Winner!=null&&playoff2Winner!=null;
 semi1Winner=euResolveSemi('uel','uel_semi1',semi1Home,semi1Away);
 semi2Winner=euResolveSemi('uel','uel_semi2',semi2Home,semi2Away);
 finalWinner=euResolveKnockout('uel','uel_final',semi1Winner,semi2Winner);
-knockoutHtml=`<div ${euSlots()[0]===4?'hidden style="display:none"':''} class="cc-stage"><div class="cc-stage-t"><span class="rf-uefa-logo rf-uefa-uel" aria-hidden="true"></span>Baraj pentru Europa League<span class="fill"></span></div>
+knockoutHtml=(euHasPlayoff()?`<div class="cc-stage"><div class="cc-stage-t"><span class="rf-uefa-logo rf-uefa-uel" aria-hidden="true"></span>Baraj pentru Europa League<span class="fill"></span></div>
         ${euKnockoutHTML('uel','uel_playoff1','Baraj 1 · Locul 3 UCL Grupa A vs Locul 2 UEL Grupa B',playoff1Home,playoff1Away,playoffsReady)}
-        ${euKnockoutHTML('uel','uel_playoff2','Baraj 2 · Locul 3 UCL Grupa B vs Locul 2 UEL Grupa A',playoff2Home,playoff2Away,playoffsReady)}</div>
+        ${euKnockoutHTML('uel','uel_playoff2','Baraj 2 · Locul 3 UCL Grupa B vs Locul 2 UEL Grupa A',playoff2Home,playoff2Away,playoffsReady)}</div>`: '')+`
         <div class="cc-stage"><div class="cc-stage-t"><span class="rf-uefa-logo rf-uefa-uel" aria-hidden="true"></span>Semifinale Europa League<span class="fill"></span></div>
-        ${euSemiHTML('uel','uel_semi1','Semifinala 1 · Locul 1 UEL Grupa A vs Câștigător Baraj 2',semi1Home,semi1Away,enabled)}
-        ${euSemiHTML('uel','uel_semi2','Semifinala 2 · Locul 1 UEL Grupa B vs Câștigător Baraj 1',semi2Home,semi2Away,enabled)}</div>
+        ${euSemiHTML('uel','uel_semi1',euHasPlayoff()?'Semifinala 1 · Locul 1 UEL Grupa A vs Câștigător Baraj 2':'Semifinala 1 · Locul 1 Grupa A vs Locul 2 Grupa B',semi1Home,semi1Away,enabled)}
+        ${euSemiHTML('uel','uel_semi2',euHasPlayoff()?'Semifinala 2 · Locul 1 UEL Grupa B vs Câștigător Baraj 1':'Semifinala 2 · Locul 1 Grupa B vs Locul 2 Grupa A',semi2Home,semi2Away,enabled)}</div>
         <div class="cc-stage"><div class="cc-stage-t"><span class="rf-uefa-logo rf-uefa-uel" aria-hidden="true"></span>Finala Europa League<span class="fill"></span></div>
         ${euKnockoutHTML('uel','uel_final','Finala competiției',semi1Winner,semi2Winner,enabled&&playoffsDone&&semi1Winner!=null&&semi2Winner!=null)}</div>`;
 }
 champEl.innerHTML=finalWinner!=null?`<div class="cc-eu-champ"><div class="lbl">${isUcl?'<span class="rf-uefa-logo rf-uefa-ucl" aria-hidden="true"></span>CÂȘTIGĂTOR CHAMPIONS LEAGUE':'<span class="rf-uefa-logo rf-uefa-uel" aria-hidden="true"></span>CÂȘTIGĂTOR EUROPA LEAGUE'}</div>${playerEmblem(finalWinner,48)}<div class="who">${esc(euPlayerName(comp,finalWinner))}</div><div class="muted">Câștigător după semifinale și finală</div></div>`:'';
 const groupHtml=`<div class="cc-eu-groups">${euGroupHTML(comp,'A',groups.A,enabled)}${euGroupHTML(comp,'B',groups.B,enabled)}</div>`;
 bracketEl.innerHTML=groupHtml+knockoutHtml;
-noteEl.innerHTML=isUcl?'<span>2 grupe · primele 2 în semifinale UCL · locurile 3 la baraj UEL</span>':'<span>2 grupe · locurile 1 direct în semifinale · locurile 2 la baraj cu locurile 3 UCL · apoi semifinale și finală</span>';
+noteEl.innerHTML=!euHasPlayoff()?'<span>2 grupe · primele 2 locuri din fiecare grupă direct în semifinale · fără baraj · apoi finală</span>':isUcl?'<span>2 grupe · primele 2 în semifinale UCL · locurile 3 la baraj UEL</span>':'<span>2 grupe · locurile 1 direct în semifinale · locurile 2 la baraj cu locurile 3 UCL · apoi semifinale și finală</span>';
 bracketEl.querySelectorAll('.cc-collapsible-stage').forEach(section=>{const btn=section.querySelector('.cc-stage-toggle');if(btn)btn.addEventListener('click',()=>{section.classList.toggle('is-collapsed');btn.setAttribute('aria-expanded',String(!section.classList.contains('is-collapsed')));});});
 bracketEl.querySelectorAll('.cc-match[data-euid] input, .cc-tie[data-euid] input, .cc-semi-leg[data-euid] input, .cc-semi-pens input').forEach(inp=>{
 if(!isAdmin())inp.disabled=true;
@@ -6399,8 +6404,8 @@ const id=card.dataset.euid, cName=card.dataset.eucomp, target=cName==='ucl'?ucl:
 if(!target[id])target[id]={};target[id][field]=inp.value===''?null:Math.max(0,+inp.value);
 if(id.includes('_group_')){
 delete target[`${cName}_semi1_tur`];delete target[`${cName}_semi1_retur`];delete target[`${cName}_semi2_tur`];delete target[`${cName}_semi2_retur`];delete target[`${cName}_final`];
-if(cName==='ucl'){delete uel.uel_playoff1;delete uel.uel_playoff2;delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
-else {delete uel.uel_playoff1;delete uel.uel_playoff2;delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
+if(cName==='ucl'&&euHasPlayoff()){delete uel.uel_playoff1;delete uel.uel_playoff2;delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
+else if(cName==='uel') {delete uel.uel_playoff1;delete uel.uel_playoff2;delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
 } else if(id.endsWith('_playoff1')||id.endsWith('_playoff2')){delete uel.uel_semi1_tur;delete uel.uel_semi1_retur;delete uel.uel_semi2_tur;delete uel.uel_semi2_retur;delete uel.uel_final;}
 else if(id.includes('_semi1_')||id.includes('_semi2_'))delete target[`${cName}_final`];
 scheduleCCSave();
